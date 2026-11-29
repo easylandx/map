@@ -860,15 +860,15 @@ var CATS=[
 ['carrepair','Car repair & garage','🚗','pro',[['shop','car_repair'],['shop','tyres'],['shop','car_parts'],['shop','motorcycle_repair']],"Auto Repair & Mechanics",'why/mech.html'],
 ['bike','Bike shop','🚲','generic',[['shop','bicycle'],['shop','e-bike']],"Auto Repair & Mechanics",'why/mech.html'],
 ['driving','Driving school','🚦','fitness',[['amenity','driving_school']],"Language Schools & Academic Tutoring",'why/learn.html'],
-['boutique','Boutique & fashion','👗','generic',[['shop','boutique'],['shop','clothes'],['shop','shoes'],['shop','bag'],['shop','fashion_accessories']],"Shops & Local Retail",'why/shop.html'],
-['gift','Gifts & decor','🎁','generic',[['shop','gift'],['shop','variety_store'],['shop','houseware'],['shop','stationery']],"Shops & Local Retail",'why/shop.html'],
+['boutique','Boutique & fashion','👗','generic',[['shop','boutique'],['shop','clothes'],['shop','shoes'],['shop','bag'],['shop','fashion_accessories']],"Fashion Boutiques",'why/shop.html'],
+['gift','Gifts & decor','🎁','generic',[['shop','gift'],['shop','variety_store'],['shop','houseware'],['shop','stationery']],"Gift Shops",'why/gift.html'],
 ['local','Local business','🏪','generic',[],"Shops & Local Retail",'why/shop.html'],
-['books','Bookshop','📚','generic',[['shop','books'],['shop','newsagent']],"Shops & Local Retail",'why/shop.html'],
-['toys','Toy shop','🧸','generic',[['shop','toys'],['shop','baby_goods'],['shop','games'],['shop','video_games'],['shop','hobby']],"Shops & Local Retail",'why/shop.html'],
+['books','Bookshop','📚','generic',[['shop','books'],['shop','newsagent']],"Bookstores",'why/book.html'],
+['toys','Toy shop','🧸','generic',[['shop','toys'],['shop','baby_goods'],['shop','games'],['shop','video_games'],['shop','hobby']],"Toy Stores",'why/toys.html'],
 ['interior','Interior design & furniture','🛋️','generic',[['shop','interior_decoration'],['shop','furniture'],['shop','kitchen'],['shop','bed'],['shop','carpet'],['shop','curtain'],['shop','lighting']],"Interior Designers & Home Styling",'why/home.html'],
 ['trades','Building & renovation trades','🛠️','pro',[['craft','carpenter'],['craft','painter'],['craft','roofer'],['craft','handyman'],['craft','tiler'],['craft','plasterer'],['craft','builder']],"Home Renovation Companies",'why/reform.html'],
 ['locksmith','Locksmith','🔑','pro',[['craft','locksmith'],['shop','locksmith']],"24/7 Locksmiths",'why/keys.html'],
-['tailor','Tailor & alterations','🧵','pro',[['craft','tailor'],['shop','tailor'],['craft','shoemaker'],['shop','shoe_repair'],['shop','fabric'],['shop','sewing']],"Jewelry Designers & Makers",'why/jewelry.html'],
+['tailor','Tailor & alterations','🧵','pro',[['craft','tailor'],['shop','tailor'],['craft','shoemaker'],['shop','shoe_repair'],['shop','fabric'],['shop','sewing']],"Modern Yarn & Haberdashery Shops",'why/wool.html'],
 ['laundry','Laundry & dry cleaning','🧺','pro',[['shop','laundry'],['shop','dry_cleaning']],"Cleaning Services",'why/clean.html'],
 ['language','Language school','🗣️','fitness',[['amenity','language_school'],['amenity','prep_school'],['amenity','training'],['office','educational_institution']],"Language Schools & Academic Tutoring",'why/learn.html'],
 ['coworking','Coworking space','💻','generic',[['amenity','coworking_space'],['office','coworking']],'Examples hub','app/hub.html'],
@@ -894,7 +894,7 @@ var CATS=[
 ['band','Musicians & bands','🎸','events',[],"Independent Musicians & Bands",'why/music.html'],
 ['magic','Magicians & illusionists','🪄','events',[],"Magicians & Illusionists",'why/magic.html'],
 ['luthier','Luthier & instrument maker','🎻','events',[['craft','luthier'],['craft','musical_instrument']],"Luthiers",'why/luthier.html'],
-['zerowaste','Eco & zero-waste products','🧼','creative',[['shop','zero_waste'],['shop','bulk_food']],"Eco-Friendly / Zero-Waste Product Makers",'why/zerowaste.html'],
+['zerowaste','Eco & zero-waste products','🧼','creative',[['shop','zero_waste'],['shop','bulk_food']],"Refill & Zero Waste Shops",'why/refill.html'],
 ['mural','Muralists & street artists','🧱','creative',[],"Muralists & Street Artists",'why/mural.html'],
 ['plumber','Plumber','🔧','pro',[['craft','plumber'],['shop','plumbing']],"Plumbers & Drain Unblocking",'why/plumber.html'],
 ['electrician','Electrician','⚡','pro',[['craft','electrician'],['shop','electrical']],"Electricians",'why/elect.html'],
@@ -958,7 +958,7 @@ var ES_EXAMPLE_URLS={
   band:'why/musices.html',
   magic:'why/magices.html',
   luthier:'why/luthieres.html',
-  zerowaste:'why/zerowastees.html',
+  zerowaste:'why/refilles.html',
   mural:'why/murales.html',
   plumber:'why/plumberes.html',
   electrician:'why/electes.html',
@@ -997,15 +997,28 @@ var ES_EXAMPLE_URLS={
   bike:'why/meches.html',
   driving:'why/learnes.html',
   boutique:'why/shopes.html',
-  gift:'why/shopes.html',
-  toys:'why/shopes.html',
-  tailor:'why/jewelryes.html',
+  gift:'why/giftes.html',
+  books:'why/bookes.html',
+  local:'why/shopes.html',
+  toys:'why/toyes.html',
+  tailor:'why/wooles.html',
   laundry:'why/cleanes.html',
   herbal:'why/holistices.html',
   escape:'why/aventura.html'
 };
+// Niches that share a category with other businesses are told apart by name
+var NICHE_EX=[
+  {re:/bubble\s*tea|boba|\bbub+le\b|matcha|taro|t[eé]\s+(de\s+)?burbujas|tapioca|\bbub\b/i,cats:['cafe','restaurant','generic','local','pastry','choc','herbal'],en:'why/bub.html',es:'why/bubes.html'},
+  {re:/skate|sk8|longboard|\bsurf\s*shop\b|patinete|monopat/i,cats:['outdoor','boutique','local','generic','bike','gift','toys','escape'],en:'why/skate.html',es:'why/skates.html'}
+];
+function nicheEx(b,c){
+  var n=String((b&&b.name)||'');
+  for(var i=0;i<NICHE_EX.length;i++){var x=NICHE_EX[i];if(x.re.test(n)&&x.cats.indexOf(c.id)>-1)return LANG==='es'?x.es:x.en;}
+  return '';
+}
 function exampleUrlFor(b){
-  var c=catOf(b);
+  var c=catOf(b),nx=nicheEx(b,c);
+  if(nx)return CONFIG.SITE+nx;
   if(LANG==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');
   return c.exUrl||CONFIG.SITE+'app/hub.html';
 }
