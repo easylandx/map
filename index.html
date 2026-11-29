@@ -16,13 +16,13 @@
 <meta property="og:url" content="https://easylandx.github.io/app/map.html">
 <meta property="og:image" content="https://easylandx.github.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#faf6ef">
+<meta name="theme-color" content="#F4FF3D">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📍</text></svg>">
 <link rel="preconnect" href="https://overpass-api.de">
 <link rel="preconnect" href="https://nominatim.openstreetmap.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{
@@ -545,6 +545,291 @@ html,body,#side,.modal,.mbar,.stage,.panel,.phandle,#mAdd,#mTpl,#toast,#here,#to
 #exEmbed iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 #exBack{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:2;background:#ffd400;color:#1d2b2a;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:800;font-size:.95rem;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
 #exBack:active{transform:scale(.96)}
+
+/* ======================================================================
+   NEON SKIN: look and feel of indexneon.html (yellow grid page, Sora,
+   flat 1px panels, hard-shadow neon buttons). CSS only: no ids, classes
+   or behaviour were changed.
+   ====================================================================== */
+:root{
+  --bg:#F4FF3D; --solid:#FFFEC4; --panel:rgba(255,255,255,.34);
+  --ink:#031A2E; --mute:#14304A; --line:rgba(3,26,46,.45); --grid:rgba(3,26,46,.15);
+  --card:#fff;
+  --teal:#031A2E; --teal2:#FF2BD6; --coral:#B8007A; --amber:#FF9A1F; --sky:#4DA3FF; --green:#2BFF88;
+  --soft-teal:#BFF6FF; --soft-coral:#FFC9F2; --soft-amber:#FFE2B3; --soft-sky:#CFE3FF;
+  --n1:#FF2BD6; --n-cyan:#00E5FF; --n-green:#2BFF88; --n-orange:#FF9A1F; --n-violet:#C98CFF; --n-blue:#4DA3FF; --n-coral:#FF4D5E; --n-yellow:#FFFF00;
+  --font:'Sora',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:3px; --shadow:3px 3px 0 var(--ink);
+  --bar:46px; --top:calc(46px + env(safe-area-inset-top,0px));
+  --ml:max(12px,env(safe-area-inset-left,0px)); --mr:max(12px,env(safe-area-inset-right,0px)); --mb:max(12px,env(safe-area-inset-bottom,0px));
+}
+html{background:var(--bg)}
+body{
+  background:
+    radial-gradient(900px 520px at 50% 40%,rgba(255,255,255,.35),transparent 70%),
+    linear-gradient(var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    linear-gradient(90deg,var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    var(--bg);
+  color:var(--ink); font-family:var(--font); letter-spacing:-.005em; -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+}
+:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+a{color:var(--ink)}
+
+/* ---------- status bar across the top ---------- */
+body::before{content:""; position:fixed; z-index:5; left:0; right:0; top:0; height:var(--top); background:rgba(255,255,255,.35); border-bottom:.5px solid rgba(3,26,46,.4); pointer-events:none}
+body::after{content:"EasyLandX · Map"; position:fixed; z-index:6; right:max(14px,env(safe-area-inset-right,0px)); top:env(safe-area-inset-top,0px); height:var(--bar); display:flex; align-items:center; font-weight:600; font-size:12px; letter-spacing:.01em; color:var(--ink); pointer-events:none}
+#langSw{top:calc(env(safe-area-inset-top,0px) + 7px); left:var(--ml); height:32px; gap:0; padding:0; overflow:hidden; background:none; box-shadow:none; border:1px solid var(--ink); border-radius:99px}
+#langSw button{border-radius:0; height:30px; padding:0 12px 0 5px; gap:6px; color:var(--ink); font-weight:600; font-size:.74rem; background:none}
+#langSw button+button{border-left:1px solid var(--ink)}
+#langSw button.on{background:var(--n-cyan); color:var(--ink)}
+#langSw .flag{width:20px; height:20px; opacity:1; box-shadow:0 0 0 .5px rgba(3,26,46,.5)}
+#langSw button.on .flag{box-shadow:0 0 0 1px var(--ink)}
+
+/* ---------- the two boxes: search panel + map frame ---------- */
+#side{background:var(--panel); border:1px solid var(--ink); border-radius:3px; box-shadow:none}
+#map{border:1px solid var(--ink); background:var(--solid)}
+.maplibregl-ctrl-group{border-radius:3px!important; border:1px solid var(--ink)!important; box-shadow:2px 2px 0 var(--ink)!important; background:#fff}
+.maplibregl-ctrl-group button{border-radius:0!important}
+.maplibregl-ctrl-group button:hover{background:var(--n-cyan)!important}
+.maplibregl-ctrl-attrib{background:rgba(255,254,196,.9)!important; font-family:var(--font)!important}
+.maplibregl-ctrl-attrib a{color:var(--ink)!important}
+
+@media (min-width:821px){
+  #side{top:calc(var(--top) + 12px); left:var(--ml); bottom:var(--mb); width:408px}
+  #map{inset:calc(var(--top) + 12px) var(--mr) var(--mb) calc(var(--ml) + 418px)}
+  #searching{top:calc(var(--top) + 26px); left:calc(((var(--ml) + 418px) + (100vw - var(--mr)))/2)}
+  #here{top:calc(var(--top) + 26px); left:calc(((var(--ml) + 418px) + (100vw - var(--mr)))/2 - 70px)}
+  #tools{top:calc(var(--top) + 124px); right:calc(var(--mr) + 17px)}
+  #legend{right:calc(var(--mr) + 12px); bottom:calc(var(--mb) + 12px)}
+}
+@media (max-width:820px){
+  #map{inset:var(--top) 0 0 0; border:0}
+  #side{background:var(--solid); border:1px solid var(--ink); border-bottom:0; border-radius:3px 3px 0 0}
+  .handle{background:var(--solid)}
+  .handle::after{background:var(--ink)!important}
+  #searching{top:calc(var(--top) + 12px)}
+  #here{top:calc(var(--top) + 12px)}
+  #tools{top:calc(var(--top) + 114px); right:16px}
+  #mPrev .phandle{background:var(--solid); border-top:1px solid var(--ink)}
+  #mPrev .phandle::before{background:rgba(3,26,46,.4)}
+}
+
+/* ---------- brand row ---------- */
+.brand a{font-weight:600}
+.logo{border-radius:3px; border:1px solid var(--ink); background:#fff}
+.helpbtn{border:1px solid var(--ink); background:var(--n-cyan); color:var(--ink); box-shadow:2px 2px 0 var(--ink)}
+.helpbtn:hover{border-color:var(--ink); box-shadow:3px 3px 0 var(--ink)}
+.addbtn{background:var(--n-green); color:var(--ink); border:1px solid var(--ink); border-radius:3px; font-weight:600; box-shadow:2px 2px 0 var(--ink)}
+.brand .tag{background:var(--n1); color:var(--ink); border:1px solid var(--ink); font-weight:600}
+
+/* ---------- inputs ---------- */
+.field input,.field select,.field textarea,#contactBox .cf input,#sendBox textarea,#sMailBox input,#tplText,.lfu input[type=date],.lnotes textarea,.leadbar select,#bizCat,#phSel{
+  border:1px solid var(--ink); border-radius:3px; background:#fff; font-weight:500}
+#bizCat,#phSel{border-radius:3px!important}
+.field input:focus,.field select:focus,.field textarea:focus,#contactBox .cf input:focus,#tplText:focus,.lfu input:focus,.lnotes textarea:focus,.leadbar select:focus,#sendBox textarea:focus,#sMailBox input:focus{
+  border-color:var(--ink); box-shadow:3px 3px 0 var(--n1)}
+.field label,#contactBox .cf label{color:var(--mute); font-weight:600}
+#whereSug{border:1px solid var(--ink); border-radius:3px; box-shadow:3px 3px 0 var(--ink)}
+#whereSug div+div{border-top:.5px solid var(--line)}
+#whereSug div:hover,#whereSug div.on{background:var(--n-cyan)}
+.loc{background:var(--n-cyan); border:1px solid var(--ink); border-radius:3px}
+#contactBox .cf.chg input{background:var(--soft-teal); border-color:var(--ink)}
+#contactBox .cf.bad input{background:var(--soft-coral); border-color:var(--ink)}
+#contactBox .cf .cx:hover{background:var(--n-cyan)}
+.field textarea::placeholder,.field input::placeholder{color:#4C6074}
+
+/* ---------- buttons: hard-shadow neon ---------- */
+.go,.imp,.btn,.pill,#here,#tools button,.arbtn,#exBack,#btnFind,#btnFindOne,.clearrow button,.back,.dnav .pn button,.ex button,.lview .clr,.lview .exp,.lfu .q{
+  border:1px solid var(--ink); color:var(--ink); font-weight:600; box-shadow:2px 2px 0 var(--ink);
+  transition:transform .12s,box-shadow .12s,filter .12s}
+.go,.imp,.btn,#here,.arbtn,#exBack,#btnFind,#btnFindOne,.clearrow button,.back,.ex button{border-radius:3px}
+.go:hover,.imp:hover,.btn:hover,.pill:hover,#here:hover,.arbtn:hover,#exBack:hover,.back:hover,.dnav .pn button:hover:not(:disabled){
+  transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink); filter:saturate(1.15) brightness(1.05)}
+.go:active,.imp:active,.btn:active,.pill:active,#here:active,.arbtn:active,#exBack:active,.back:active{transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink)}
+.go{background:var(--n1)}
+.go.loading{background:var(--n-orange); box-shadow:2px 2px 0 var(--ink)}
+.imp{background:var(--n-cyan)}
+body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-shadow:3px 3px 0 var(--ink)}
+.btn.p,.btn.t{box-shadow:2px 2px 0 var(--ink)}
+.btn.p:hover,.btn.t:hover{box-shadow:4px 4px 0 var(--ink)}
+.btn.p:active,.btn.t:active{box-shadow:1px 1px 0 var(--ink)}
+.btn.p{background:var(--n1); color:var(--ink)}
+.btn.t{background:var(--n-cyan); color:var(--ink)}
+.btn.l{background:rgba(255,255,255,.88); color:var(--ink); border:1px solid var(--ink)}
+#reqWa,#dSend{background:var(--n-green)!important; color:var(--ink)!important; box-shadow:2px 2px 0 var(--ink)!important}
+#webFall{background:var(--n-cyan)!important; color:var(--ink)!important; border:1px solid var(--ink)!important; border-radius:3px!important; box-shadow:2px 2px 0 var(--ink)}
+#btnFindOne,#btnFindOne.busy,#btnFind,#btnFind.busy{background:var(--n-yellow); border-color:var(--ink); color:var(--ink); font-weight:600}
+.clearrow button{background:var(--n-coral); color:var(--ink)}
+#here{background:var(--n-cyan)}
+#tools button{background:var(--n-violet); border-radius:3px; font-weight:600}
+.back,.dnav .pn button{background:var(--n-cyan)}
+.dnav .pn button:disabled{opacity:.35}
+.ex{background:var(--soft-teal); border:1px solid var(--ink); border-radius:3px}
+.ex button{background:var(--n-cyan)}
+.pill{background:var(--n-cyan)}
+.pill.t{background:var(--n-green); border-color:var(--ink); color:var(--ink)}
+.pill.c{background:var(--n1); border-color:var(--ink); color:var(--ink)}
+.pill.play{background:var(--n-violet); color:var(--ink); border-color:var(--ink)}
+.pill.play.playing{background:var(--n-coral); color:var(--ink); border-color:var(--ink)}
+#pEx{background:var(--n-orange); color:var(--ink); border-color:var(--ink)}
+.mbar .pill.pLogo{background:none; border:0; box-shadow:none; transform:none}
+.mbar .pill.pLogo img{border-radius:3px; border:1px solid var(--ink); box-shadow:none}
+#pSendWa{background:var(--n-green)!important; border-color:var(--ink)!important; color:var(--ink)!important}
+#pSendIg{background:var(--n1)!important; border-color:var(--ink)!important; color:var(--ink)!important}
+#pSendFb{background:var(--n-blue)!important; border-color:var(--ink)!important; color:var(--ink)!important}
+#pSendMail{background:var(--n-cyan)!important; border-color:var(--ink)!important; color:var(--ink)!important}
+.sendgrp .pill{box-shadow:none}
+.sendgrp .pill:hover{transform:none; box-shadow:none; filter:brightness(1.08)}
+#exBack{background:var(--n-yellow); font-size:.95rem}
+.arbtn{background:var(--n1); box-shadow:3px 3px 0 var(--ink)}
+
+/* ---------- chips, filters, tabs ---------- */
+.chip{background:rgba(255,255,255,.78); border:1px solid var(--ink); color:var(--ink); font-weight:600}
+.chip.on{background:var(--n-violet); border-color:var(--ink); color:var(--ink)}
+.chip.part{background:rgba(201,140,255,.35); border-color:var(--ink); color:var(--ink)}
+.more{color:var(--ink); text-decoration:underline; text-underline-offset:3px; font-weight:600}
+.bar label,.bar .n{color:var(--ink)}
+.bar .fgrid label span{background:rgba(255,255,255,.78); border:1px solid var(--ink); color:var(--ink); font-weight:600}
+.bar .fgrid input:checked+span{background:var(--n-cyan); border-color:var(--ink); color:var(--ink)}
+.bar .fgrid input:focus-visible+span{outline:2px solid var(--ink)}
+.lhead{color:var(--mute)}
+.lhead .sl,.bar .sl{color:var(--coral)}
+.leadbar .lb{background:rgba(255,255,255,.78); border:1px solid var(--ink); color:var(--ink); font-weight:600}
+.leadbar .lb.on{background:var(--n-cyan); border-color:var(--ink); color:var(--ink)}
+.leadbar .lb.due{background:var(--soft-coral); border-color:var(--ink); color:var(--ink)}
+.seg:not(#chSeg){background:rgba(255,255,255,.55); border:1px solid var(--ink); border-radius:3px; padding:0; gap:0; overflow:hidden}
+.seg:not(#chSeg) button{border-radius:0; color:var(--ink); font-weight:600}
+.seg:not(#chSeg) button+button{border-left:1px solid var(--ink)}
+.seg:not(#chSeg) button.on{background:var(--n-violet); color:var(--ink); box-shadow:none}
+#addTabs{background:rgba(255,255,255,.55); border:1px solid var(--ink); border-radius:3px; padding:0; gap:0; overflow:hidden}
+#addTabs button{border-radius:0; color:var(--ink); font-weight:600}
+#addTabs button+button{border-left:1px solid var(--ink)}
+#addTabs button.on{background:var(--n-violet); color:var(--ink); box-shadow:none}
+.sw button{border:1px solid var(--ink); border-radius:3px; background:rgba(255,255,255,.85); font-weight:600}
+.sw button i{border:1px solid var(--ink)}
+.sw button.on{border-color:var(--ink); box-shadow:3px 3px 0 var(--n1)}
+#tplVars button{background:var(--n-cyan); border:1px solid var(--ink); color:var(--ink)}
+#tplState{color:var(--ink)}
+
+/* ---------- list cards ---------- */
+.biz{background:rgba(255,255,255,.82); border:1px solid var(--ink); border-radius:3px; box-shadow:2px 2px 0 var(--ink)}
+.biz:hover{border-color:var(--ink); box-shadow:4px 4px 0 var(--ink)}
+.biz.on{background:#fff; border-color:var(--ink); box-shadow:4px 4px 0 var(--n1)}
+.ico{background:var(--soft-teal); border:1px solid var(--ink); border-radius:3px}
+.badge,.lt{border:1px solid var(--ink); color:var(--ink); font-weight:600}
+.badge.noweb,.badge.unk{background:var(--n-orange)}
+.badge.social{background:var(--n-blue)}
+.badge.web{background:var(--n-green)}
+.lt.s-new{background:#fff; color:var(--ink)}
+.lt.s-sent{background:var(--n-blue); color:var(--ink)}
+.lt.s-replied{background:var(--n-orange); color:var(--ink)}
+.lt.s-sold{background:var(--n-green); color:var(--ink)}
+.lt.s-due{background:var(--n-coral); color:var(--ink)}
+.lt.s-ask{background:var(--n-violet); color:var(--ink)}
+.lt.s-ok{background:var(--n-cyan); color:var(--ink)}
+.lt.s-dnc{background:var(--n-coral); color:var(--ink)}
+.lview button.lt.on{outline:2px solid var(--ink); outline-offset:1px}
+.ll .lf{color:var(--mute)} .ll .lf.due{color:var(--coral)}
+.empty{background:rgba(255,255,255,.6); border:1px dashed var(--ink); border-radius:3px; color:var(--mute)}
+.skel{border:1px solid var(--line); border-radius:3px; background:linear-gradient(90deg,rgba(255,255,255,.25) 25%,rgba(255,255,255,.65) 50%,rgba(255,255,255,.25) 75%); background-size:200% 100%}
+.foot{border-top:.5px solid var(--ink); color:var(--mute); font-weight:500}
+.foot a{color:var(--ink); text-underline-offset:3px}
+.legalLink{color:var(--ink)!important; font-weight:600}
+
+/* ---------- detail view ---------- */
+.dhead .ico{border-radius:3px}
+.status{border:1px solid var(--ink); border-radius:3px}
+.status.noweb{background:#FFD9A0; color:var(--ink)}
+.status.social{background:#C3DCFF; color:var(--ink)}
+.status.web{background:#BFFFD9; color:var(--ink)}
+.status.unk{background:#E8D6FF; color:var(--ink)}
+.facts{background:rgba(255,255,255,.82); border:1px solid var(--ink); border-radius:3px; box-shadow:none}
+.facts div{border-bottom:.5px solid var(--line)}
+.lead{background:rgba(255,255,255,.82); border:1px solid var(--ink); border-radius:3px; box-shadow:2px 2px 0 var(--ink)}
+.lead .lh b{color:var(--mute); font-weight:600}
+.lseg{background:none; padding:0; gap:6px}
+.lseg button{border:1px solid var(--ink); border-radius:99px; background:rgba(255,255,255,.78); color:var(--ink); font-weight:600}
+.lseg button.on,.lseg button.on.s-new{background:#fff; color:var(--ink); box-shadow:2px 2px 0 var(--ink)}
+.lseg button.on.s-sent{background:var(--n-blue); color:var(--ink)}
+.lseg button.on.s-replied{background:var(--n-orange); color:var(--ink)}
+.lseg button.on.s-sold{background:var(--n-green); color:var(--ink)}
+.lseg button.on.s-ask{background:var(--n-violet); color:var(--ink)}
+.lseg button.on.s-ok{background:var(--n-cyan); color:var(--ink)}
+.lseg button.on.s-dnc{background:var(--n-coral); color:var(--ink)}
+.lwarn,#sendBox .modeNote{border:1px solid var(--ink); border-radius:3px; color:var(--ink)}
+.lwarn,#sendBox .modeNote.warn{background:#FFE9A8}
+.lwarn.ok,#sendBox .modeNote.ok{background:#C8FFE0}
+.lwarn.bad,#sendBox .modeNote.bad{background:#FFC9CF; color:var(--ink)}
+.lfu.due input[type=date]{background:var(--soft-coral); border-color:var(--ink)}
+#brandBox{background:rgba(255,255,255,.82); border:1px solid var(--ink); border-radius:3px}
+#findOneBox .cfsum{color:var(--mute)}
+
+/* ---------- send box: one neon colour per channel ---------- */
+#sendBox,#sendBox[data-ch=wa]{--chc:var(--n-green)}
+#sendBox[data-ch=ig]{--chc:var(--n1)} #sendBox[data-ch=fb]{--chc:var(--n-blue)} #sendBox[data-ch=mail]{--chc:var(--n-cyan)} #sendBox[data-ch=sms]{--chc:var(--n-orange)}
+#sendBox{background:rgba(255,255,255,.82); border:1px solid var(--ink); border-radius:3px; box-shadow:4px 4px 0 var(--chc)}
+#sendBox h3{color:var(--ink)}
+#sendBox #chSeg #chWa{--c:var(--n-green)} #sendBox #chSeg #chIg{--c:var(--n1)} #sendBox #chSeg #chFb{--c:var(--n-blue)} #sendBox #chSeg #chMail{--c:var(--n-cyan)} #sendBox #chSeg #chSms{--c:var(--n-orange)}
+#sendBox #chSeg button{border:1px solid var(--ink); color:var(--ink); background:rgba(255,255,255,.85); font-weight:600}
+#sendBox #chSeg button.on{background:var(--c); color:var(--ink); box-shadow:2px 2px 0 var(--ink)}
+#sendBox #sGo{background:var(--chc); color:var(--ink); border:1px solid var(--ink); border-radius:3px; box-shadow:2px 2px 0 var(--ink); font-weight:600}
+#sendBox .seg{background:rgba(255,255,255,.7)}
+#sendBox .seg button.on{background:var(--n-violet); color:var(--ink)}
+
+/* ---------- floating bits on the map ---------- */
+#searching{background:var(--n-cyan); border:1px solid var(--ink); border-radius:99px; box-shadow:2px 2px 0 var(--ink); font-weight:600; color:var(--ink)}
+#searching::before{background:rgba(255,255,255,.55)}
+#searching::after{background:var(--n1)}
+#legend{background:var(--solid); border:1px solid var(--ink); border-radius:3px; box-shadow:2px 2px 0 var(--ink); font-weight:600}
+#legend i{border:1px solid var(--ink); box-shadow:none}
+#toast{background:var(--ink); color:var(--bg); border-radius:3px; font-weight:600; box-shadow:3px 3px 0 var(--n1)}
+#tip{background:var(--ink); color:var(--bg); border-radius:3px}
+.spin{border-color:rgba(3,26,46,.25); border-top-color:var(--ink)}
+.go .spin,.go.loading .spin{border-color:rgba(3,26,46,.25); border-top-color:var(--ink)}
+#bulkProg{border:1px solid var(--ink); background:#fff}
+#bulkProg i{background:var(--n1)}
+#bulkFail{background:var(--soft-coral); border:1px solid var(--ink); border-radius:3px; color:var(--ink)}
+
+/* ---------- dialogs ---------- */
+#mAdd,#mHelp,#mReq,#mLegal,#mTpl{background:rgba(3,26,46,.55)}
+#addForm,#reqBox,#legalBox,#helpBox,#tplForm{background:var(--solid); border:1px solid var(--ink); border-radius:3px; box-shadow:5px 5px 0 var(--ink)}
+#legalBox .lgHead{background:var(--solid)}
+#legalX{background:var(--n-cyan); color:var(--ink); border:1px solid var(--ink); font-weight:600}
+#legalBody h4{color:var(--ink)} #legalBody p,#legalBody ul{color:var(--mute)}
+#helpBody .hi .why{background:var(--soft-teal); border:1px solid var(--ink); border-radius:3px; color:var(--ink)}
+
+/* ---------- preview + AR + example modals ---------- */
+.modal{background:
+    linear-gradient(var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    linear-gradient(90deg,var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    var(--bg)}
+.mbar{background:rgba(255,255,255,.55); border-bottom:.5px solid var(--ink)}
+.mbar .t{font-weight:600}
+.canvas{background:
+    radial-gradient(700px 420px at 50% 40%,rgba(255,255,255,.35),transparent 70%),
+    linear-gradient(var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    linear-gradient(90deg,var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    var(--bg)}
+.device{border:8px solid var(--ink); border-radius:30px; box-shadow:6px 6px 0 var(--n1)}
+.device.desk{border-width:5px; border-radius:6px}
+.panel{background:var(--panel); border-left:1px solid var(--ink)}
+.panel h3{color:var(--mute); font-weight:600}
+#arStage{background:
+    linear-gradient(var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    linear-gradient(90deg,var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+    var(--bg)}
+.arinfo{background:var(--solid); border:1px solid var(--ink); border-radius:3px; box-shadow:3px 3px 0 var(--ink)}
+.arload{background:rgba(244,255,61,.85); color:var(--ink)}
+@media (max-width:820px){
+  .panel{border-left:0; border-top:1px solid var(--ink)}
+  #mPrev .canvas{background:var(--solid)}
+  #mPrev .canvas:has(.device:not(.desk)){background:
+      linear-gradient(var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+      linear-gradient(90deg,var(--grid) .5px,transparent .5px) 0 0/32px 32px,
+      var(--bg)}
+  #mPrev .device:not(.desk){border:8px solid var(--ink); border-radius:30px; box-shadow:5px 5px 0 var(--n1)}
+}
+@media (prefers-reduced-motion:reduce){.go,.btn,.pill,.biz{transition:none}}
 </style>
 </head>
 <body>
@@ -598,7 +883,7 @@ html,body,#side,.modal,.mbar,.stage,.panel,.phandle,#mAdd,#mTpl,#toast,#here,#to
 <div id="searching" hidden role="status" aria-live="polite"><span class="spin"></span><span id="searchingTxt">Searching…</span></div>
 <button id="here" hidden>↻ Search this area</button>
 <div id="tools"><button id="tilt" title="Toggle 2D / 3D">3D</button></div>
-<div id="legend"><span><i style="background:#16a34a"></i><span id="lg1">Web</span></span><span><i style="background:#3b82f6"></i><span id="lg2">Social</span></span><span><i style="background:#f59e0b"></i><span id="lg3">Other</span></span></div>
+<div id="legend"><span><i style="background:#2BFF88"></i><span id="lg1">Web</span></span><span><i style="background:#4DA3FF"></i><span id="lg2">Social</span></span><span><i style="background:#FF9A1F"></i><span id="lg3">Other</span></span></div>
 <div id="toast"></div>
 
 <!-- Add a business -->
@@ -1446,7 +1731,7 @@ function catOf(b){var o=b&&b.id&&b.id!=='shared'&&catOvr()[b.id];return CAT[o||b
 /* ================= MAP ================= */
 var map=null,results=[],selId=null,lastSearchBounds=null,styleOk=false;
 var FALLBACK={version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#e8efe4'}}]};
-var STATUS_COL=['match',['get','status'],'web','#16a34a','social','#3b82f6','#f59e0b'];   // Web = green, Social = blue, Other (no website / unknown) = amber
+var STATUS_COL=['match',['get','status'],'web','#2BFF88','social','#4DA3FF','#FF9A1F'];   // Web = green, Social = blue, Other (no website / unknown) = amber
 /* ---- Opening position: saved spot -> visitor's approximate location (IP) -> capital of their country -> Madrid ---- */
 var CAPITALS={AD:[1.52,42.51],AE:[54.37,24.45],AF:[69.17,34.53],AG:[-61.85,17.12],AL:[19.82,41.33],AM:[44.51,40.18],AO:[13.23,-8.84],AR:[-58.38,-34.60],AT:[16.37,48.21],AU:[149.13,-35.28],AZ:[49.87,40.41],BA:[18.41,43.86],BB:[-59.62,13.10],BD:[90.41,23.81],BE:[4.35,50.85],BF:[-1.52,12.37],BG:[23.32,42.70],BH:[50.58,26.23],BI:[29.36,-3.38],BJ:[2.63,6.50],BN:[114.94,4.89],BO:[-68.15,-16.50],BR:[-47.93,-15.78],BS:[-77.35,25.05],BT:[89.64,27.47],BW:[25.91,-24.65],BY:[27.57,53.90],BZ:[-88.77,17.25],CA:[-75.70,45.42],CD:[15.31,-4.32],CF:[18.56,4.36],CG:[15.28,-4.27],CH:[7.45,46.95],CI:[-4.02,5.35],CL:[-70.65,-33.45],CM:[11.52,3.87],CN:[116.41,39.90],CO:[-74.07,4.71],CR:[-84.09,9.93],CU:[-82.37,23.13],CV:[-23.51,14.93],CY:[33.38,35.17],CZ:[14.42,50.08],DE:[13.40,52.52],DJ:[43.15,11.59],DK:[12.57,55.68],DM:[-61.39,15.30],DO:[-69.93,18.49],DZ:[3.06,36.75],EC:[-78.47,-0.18],EE:[24.75,59.44],EG:[31.24,30.04],ER:[38.93,15.32],ES:[-3.70,40.42],ET:[38.75,9.03],FI:[24.94,60.17],FJ:[178.44,-18.14],FR:[2.35,48.86],GA:[9.45,0.39],GB:[-0.13,51.51],GD:[-61.75,12.05],GE:[44.79,41.72],GH:[-0.19,5.60],GM:[-16.58,13.45],GN:[-13.71,9.64],GQ:[8.78,3.75],GR:[23.73,37.98],GT:[-90.51,14.63],GW:[-15.60,11.86],GY:[-58.16,6.80],HN:[-87.20,14.07],HR:[15.98,45.81],HT:[-72.34,18.54],HU:[19.04,47.50],ID:[106.85,-6.21],IE:[-6.26,53.35],IL:[35.22,31.77],IN:[77.21,28.61],IQ:[44.36,33.31],IR:[51.39,35.69],IS:[-21.94,64.15],IT:[12.50,41.90],JM:[-76.79,18.00],JO:[35.93,31.95],JP:[139.69,35.69],KE:[36.82,-1.29],KG:[74.59,42.87],KH:[104.92,11.56],KM:[43.26,-11.70],KN:[-62.72,17.30],KP:[125.75,39.02],KR:[126.98,37.57],KW:[47.98,29.38],KZ:[71.43,51.17],LA:[102.60,17.97],LB:[35.50,33.89],LC:[-61.00,14.01],LI:[9.52,47.14],LK:[79.86,6.93],LR:[-10.80,6.30],LS:[27.48,-29.31],LT:[25.28,54.69],LU:[6.13,49.61],LV:[24.11,56.95],LY:[13.19,32.89],MA:[-6.84,34.02],MC:[7.42,43.73],MD:[28.83,47.01],ME:[19.26,42.44],MG:[47.52,-18.88],MK:[21.43,42.00],ML:[-8.00,12.64],MM:[96.13,19.76],MN:[106.92,47.89],MR:[-15.98,18.09],MT:[14.51,35.90],MU:[57.50,-20.16],MV:[73.51,4.18],MW:[33.79,-13.96],MX:[-99.13,19.43],MY:[101.69,3.14],MZ:[32.57,-25.97],NA:[17.08,-22.56],NE:[2.11,13.51],NG:[7.49,9.06],NI:[-86.25,12.13],NL:[4.90,52.37],NO:[10.75,59.91],NP:[85.32,27.72],NZ:[174.78,-41.29],OM:[58.41,23.59],PA:[-79.52,8.98],PE:[-77.04,-12.05],PG:[147.18,-9.44],PH:[120.98,14.60],PK:[73.05,33.69],PL:[21.01,52.23],PT:[-9.14,38.72],PY:[-57.58,-25.28],QA:[51.53,25.29],RO:[26.10,44.43],RS:[20.46,44.79],RU:[37.62,55.76],RW:[30.06,-1.95],SA:[46.68,24.71],SB:[159.95,-9.43],SC:[55.45,-4.62],SD:[32.53,15.50],SE:[18.07,59.33],SG:[103.82,1.35],SI:[14.51,46.06],SK:[17.11,48.15],SL:[-13.23,8.48],SM:[12.45,43.94],SN:[-17.47,14.69],SO:[45.34,2.05],SR:[-55.20,5.85],SS:[31.58,4.85],ST:[6.73,0.34],SV:[-89.22,13.69],SY:[36.29,33.51],SZ:[31.14,-26.31],TD:[15.05,12.11],TG:[1.22,6.13],TH:[100.50,13.76],TJ:[68.78,38.56],TL:[125.57,-8.56],TM:[58.38,37.95],TN:[10.18,36.81],TO:[-175.20,-21.14],TR:[32.85,39.93],TT:[-61.52,10.66],TW:[121.56,25.03],TZ:[35.74,-6.16],UA:[30.52,50.45],UG:[32.58,0.35],US:[-77.04,38.91],UY:[-56.16,-34.90],UZ:[69.24,41.30],VA:[12.45,41.90],VC:[-61.23,13.16],VE:[-66.90,10.49],VN:[105.85,21.03],VU:[168.32,-17.73],WS:[-171.75,-13.83],XK:[21.17,42.66],YE:[44.21,15.37],ZA:[28.19,-25.75],ZM:[28.28,-15.39],ZW:[31.05,-17.83]};
 var posUser=false,posAuto=false;
@@ -1530,9 +1815,9 @@ function geojson(){
 function ensureLayers(){
   if(!map.getSource('biz'))map.addSource('biz',{type:'geojson',data:geojson()});
   if(!map.getLayer('biz-halo'))map.addLayer({id:'biz-halo',type:'circle',source:'biz',paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,9,17,17],'circle-color':'#ffffff','circle-opacity':.95,'circle-pitch-alignment':'viewport'}});
-  if(!map.getLayer('biz-dot'))map.addLayer({id:'biz-dot',type:'circle',source:'biz',paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,5.5,17,11],'circle-color':STATUS_COL,'circle-stroke-width':['match',['get','lead'],'new',2,3.5],'circle-stroke-color':['match',['get','lead'],'new','#fff','#1d2b2a'],'circle-pitch-alignment':'viewport'}});
-  if(!map.getLayer('biz-label'))map.addLayer({id:'biz-label',type:'symbol',source:'biz',minzoom:15.5,layout:{'text-field':['get','name'],'text-size':12,'text-offset':[0,1.5],'text-anchor':'top','text-max-width':9,'text-font':['Noto Sans Bold']},paint:{'text-color':'#1d2b2a','text-halo-color':'#ffffff','text-halo-width':2}});
-  if(!map.getLayer('biz-sel'))map.addLayer({id:'biz-sel',type:'circle',source:'biz',filter:['==',['get','id'],selId||''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,12,17,22],'circle-color':'rgba(244,98,58,.18)','circle-stroke-color':'#f4623a','circle-stroke-width':3,'circle-pitch-alignment':'viewport'}});
+  if(!map.getLayer('biz-dot'))map.addLayer({id:'biz-dot',type:'circle',source:'biz',paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,5.5,17,11],'circle-color':STATUS_COL,'circle-stroke-width':['match',['get','lead'],'new',2,3.5],'circle-stroke-color':['match',['get','lead'],'new','#fff','#031A2E'],'circle-pitch-alignment':'viewport'}});
+  if(!map.getLayer('biz-label'))map.addLayer({id:'biz-label',type:'symbol',source:'biz',minzoom:15.5,layout:{'text-field':['get','name'],'text-size':12,'text-offset':[0,1.5],'text-anchor':'top','text-max-width':9,'text-font':['Noto Sans Bold']},paint:{'text-color':'#031A2E','text-halo-color':'#FFFEC4','text-halo-width':2}});
+  if(!map.getLayer('biz-sel'))map.addLayer({id:'biz-sel',type:'circle',source:'biz',filter:['==',['get','id'],selId||''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,12,17,22],'circle-color':'rgba(255,43,214,.22)','circle-stroke-color':'#FF2BD6','circle-stroke-width':3,'circle-pitch-alignment':'viewport'}});
 }
 function pushData(){if(map&&map.getSource('biz'))map.getSource('biz').setData(geojson());}
 function setSel(id){selId=id;if(map&&map.getLayer('biz-sel'))map.setFilter('biz-sel',['==',['get','id'],id||'']);}
@@ -2166,7 +2451,7 @@ function fitLeads(){
   try{
     var bb=new maplibregl.LngLatBounds();rows.forEach(function(b){bb.extend([b.lon,b.lat]);});
     var wide=window.innerWidth>820;
-    map.fitBounds(bb,{padding:wide?{top:70,bottom:70,left:450,right:70}:{top:80,bottom:Math.round(window.innerHeight*0.6)+20,left:30,right:30},maxZoom:16,duration:900});
+    map.fitBounds(bb,{padding:wide?{top:70,bottom:70,left:70,right:70}:{top:80,bottom:Math.round(window.innerHeight*0.6)+20,left:30,right:30},maxZoom:16,duration:900});
   }catch(e){}
 }
 
@@ -2734,7 +3019,7 @@ var cur=null;
 function select(id,fly){
   var b=byId(id);if(!b)return;cur=b;setSel(id);
   openSheet();
-  if(fly&&map)map.flyTo({center:[b.lon,b.lat],zoom:17.6,pitch:66,duration:1100,essential:true,offset:window.innerWidth>820?[200,0]:[0,-sheetOffset()]});
+  if(fly&&map)map.flyTo({center:[b.lon,b.lat],zoom:17.6,pitch:66,duration:1100,essential:true,offset:window.innerWidth>820?[0,0]:[0,-sheetOffset()]});
   renderDetail(b);
   enrich(b).then(function(c1){return gEnrich(b).then(function(c2){return c1||c2;});}).then(function(ch){if(ch&&cur===b){renderDetail(b);pushData();}}).then(function(){return guessWeb(b);}).then(function(ch){if(ch&&cur===b){renderDetail(b);}});
 }
