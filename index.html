@@ -433,6 +433,9 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
 #btnFindOne.busy::before{background:transparent}
 #btnFindOne:active{filter:brightness(.95)}
 #findOneBox .note{margin:6px 0 0}
+#findOneBox .cfsum{font-size:.68rem;line-height:1.4;color:var(--mute);margin:4px 2px 10px;word-break:break-word}
+#findOneBox .cfsum b{font-weight:700;color:inherit}
+#findOneBox .cfsum:empty{display:none}
 .fstop{margin-left:2px;font-weight:800;opacity:.7}
 .fspin{width:13px;height:13px;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:fspin .8s linear infinite;flex:none}
 .fdots i{font-style:normal;opacity:.2;animation:fdot 1.2s infinite}
@@ -677,7 +680,7 @@ html,body,#side,.modal,.mbar,.stage,.panel,.phandle,#mAdd,#mTpl,#toast,#here,#to
     <div class="canvas"><div class="device" id="device"><iframe id="pFrame" title="Concept preview" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></div></div>
     <button class="phandle" id="pHandle" type="button" aria-label="Resize panel"><span id="pHandleTxt">Options</span></button>
     <div class="panel">
-      <div id="findOneBox" hidden><button class="btn l sm" id="btnFindOne" type="button">🔎 Find data</button><p class="note" id="findOneNote"></p></div>
+      <div id="findOneBox" hidden><button class="btn l sm" id="btnFindOne" type="button">🔎 Find data</button><p class="note" id="findOneNote"></p><p class="cfsum" id="cfSum"></p></div>
       <div id="sendBox" data-ch="wa" hidden>
         <h3>Send proposal</h3>
         <div class="seg" id="chSeg"><button id="chWa" type="button">💬 WhatsApp</button><button id="chIg" type="button">📸 Instagram</button><button id="chFb" type="button">👍 Facebook</button><button id="chMail" type="button">✉️ Email</button><button id="chSms" type="button">📱 SMS</button></div>
@@ -2665,10 +2668,23 @@ $('btnFind').onclick=findWebsites;
    Same search as "Find data", but only for the business on screen. The preview, the detail card and the message are refreshed when it ends. */
 var foBusy={},foRes={},FO_LBL={u:'website',e:'email',ig:'Instagram',fb:'Facebook',wa:'WhatsApp'};
 (function(){var X={'🔎 Find data':'🔎 Buscar datos','Searching this business':'Buscando datos','Searches only this business and updates the preview.':'Busca solo este negocio y actualiza la vista previa.','Nothing new found for this business.':'No se encontró nada nuevo para este negocio.','Could not search right now. Try again in a moment.':'No se pudo buscar ahora. Inténtalo de nuevo en un momento.','website':'web','Found: {0}':'Encontrado: {0}'};Object.keys(X).forEach(function(k){if(ES[k]==null)ES[k]=X[k];});})();
+/* One-line summary of the contact data (small text, right under "Find data") so it is visible without scrolling to the fields */
+function cfSummary(b){
+  var el=$('cfSum');if(!el)return;
+  if(!b||b.id==='shared'){el.innerHTML='';return;}
+  var c;try{c=cfCurrent(b);}catch(e){el.innerHTML='';return;}
+  var L={phone:T('Phone'),wa:'WhatsApp',fb:'Facebook',ig:'Instagram',email:'Email',web:T('Website'),addr:T('Address')},out=[];
+  ['phone','wa','fb','ig','email','web','addr'].forEach(function(k){
+    var v=String(c[k]||'').replace(/^https?:\/\/(www\.)?/i,'').replace(/\/+$/,'');
+    if(v)out.push('<b>'+esc(L[k])+':</b> '+esc(v));
+  });
+  el.innerHTML=out.length?out.join(' · '):esc(T('No contact data'));
+}
 function updFindOne(){
   var box=$('findOneBox'),btn=$('btnFindOne');if(!box||!btn)return;
   var b=pvB;box.hidden=!b||b.id==='shared';
   if(box.hidden)return;
+  cfSummary(b);
   var busy=!!foBusy[b.id],r=foRes[b.id],note=$('findOneNote');
   btn.classList.toggle('busy',busy);btn.style.pointerEvents=busy?'none':'';btn.setAttribute('aria-busy',busy?'true':'false');
   if(busy){btn.style.setProperty('--prog','100%');btn.innerHTML='<span class="fspin" aria-hidden="true"></span><span>'+esc(T('Searching this business'))+'</span><span class="fdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>';}
@@ -4120,6 +4136,7 @@ function cfFill(b){
   });
   $('cMsg').textContent='';
   $('cReset').hidden=!Object.keys(o).length;
+  cfSummary(b);
 }
 var cfTimer=null;
 function cfCommit(k){
@@ -4132,7 +4149,7 @@ function cfCommit(k){
   var o=OVR[b.id]||(OVR[b.id]={});
   if(o[k]===r.v)return;
   o[k]=r.v;saveOvr();
-  cfApply(b,k,r.v);
+  cfApply(b,k,r.v);cfSummary(b);
   w.classList.add('chg');$('cReset').hidden=false;
   if(k==='email')$('sMailTo').value=emailOf(b);
   if(!sendEdited)sendDrafts={};
@@ -4159,7 +4176,7 @@ $('cReset').onclick=function(){
   toast('Found data restored');
 };
 STATIC.push(['#hContact',0,'Contact details'],['#contactNote',0,'Pre-filled with what was found. Paste the right data (e.g. from Google Maps) and the preview updates by itself.'],['#lblCPhone',0,'Phone'],['#lblCWa',0,'WhatsApp'],['#lblCFb',0,'Facebook'],['#lblCIg',0,'Instagram'],['#lblCMail',0,'Email'],['#lblCWeb',0,'Website'],['#lblCAddr',0,'Address'],['#cReset',0,'↺ Restore found data']);
-Object.assign(ES,{'Contact details':'Datos de contacto','Pre-filled with what was found. Paste the right data (e.g. from Google Maps) and the preview updates by itself.':'Rellenado con lo que se encontró. Pega los datos correctos (p. ej. de Google Maps) y la maqueta se actualiza sola.','Phone':'Teléfono','Address':'Dirección','↺ Restore found data':'↺ Restaurar datos encontrados','Found data restored':'Datos encontrados restaurados','That phone number does not look right.':'Ese teléfono no parece correcto.','That WhatsApp number does not look right.':'Ese número de WhatsApp no parece correcto.','That Facebook link does not look right.':'Ese enlace de Facebook no parece correcto.','That Instagram link or @handle does not look right.':'Ese enlace o @usuario de Instagram no parece correcto.','That email does not look right.':'Ese email no parece correcto.','That website does not look right.':'Esa web no parece correcta.'});
+Object.assign(ES,{'No contact data':'Sin datos de contacto','Contact details':'Datos de contacto','Pre-filled with what was found. Paste the right data (e.g. from Google Maps) and the preview updates by itself.':'Rellenado con lo que se encontró. Pega los datos correctos (p. ej. de Google Maps) y la maqueta se actualiza sola.','Phone':'Teléfono','Address':'Dirección','↺ Restore found data':'↺ Restaurar datos encontrados','Found data restored':'Datos encontrados restaurados','That phone number does not look right.':'Ese teléfono no parece correcto.','That WhatsApp number does not look right.':'Ese número de WhatsApp no parece correcto.','That Facebook link does not look right.':'Ese enlace de Facebook no parece correcto.','That Instagram link or @handle does not look right.':'Ese enlace o @usuario de Instagram no parece correcto.','That email does not look right.':'Ese email no parece correcto.','That website does not look right.':'Esa web no parece correcta.'});
 function elxCatUI(){
   var sel=$('bizCat');if(!sel||!pvB)return;
   var es=LANG==='es',loc=es?'es':'en',used={},opt=function(c){used[c.id]=1;return '<option value="'+c.id+'">'+esc(lbl(c))+'</option>';};
