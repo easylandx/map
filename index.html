@@ -381,6 +381,34 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
   .btn{padding:15px}
 }
 
+/* ===== Compact search panel ===== */
+#form{padding:6px 16px 4px;gap:8px}
+#form .field label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#form .field input{padding:11px 12px;font-size:16px;text-overflow:ellipsis}
+#form #qWhere{padding-right:48px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.frow2 .field{min-width:0}
+.arow{display:flex;gap:8px}
+.arow .go{flex:1 1 auto;min-width:0;padding:11px}
+.arow .imp{flex:none;padding:11px 16px;white-space:nowrap;font-size:.9rem}
+#side .bar{padding:2px 16px 6px}
+.bar .flt{flex:1;min-width:0}
+.bar .fgrid{display:flex;flex-wrap:wrap;gap:6px}
+.bar .fgrid label{position:relative;padding:0;font-size:.8rem;flex:none}
+.bar .fgrid input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.bar .fgrid label span{display:block;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.bar .fgrid input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.bar .fgrid input:focus-visible+span{outline:2px solid var(--teal2);outline-offset:2px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;padding:0 18px 4px;font-size:.78rem;font-weight:700;color:var(--mute)}
+.lhead .sl{border:0;background:none;font-weight:700;color:var(--coral);padding:0;font-size:.8rem}
+.lhead .sl[hidden]{display:none}
+.foot{padding:5px 18px 7px;font-size:.74rem;text-align:center}
+#side.indetail .lhead{display:none}
+@media (min-width:821px){
+  #side{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  #list,#detail{flex:none;overflow:visible;padding-bottom:24px}
+}
+
 /* ===== Lead tracker ===== */
 .leadbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;padding:0 18px 8px 18px}
 .leadbar .lb{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px 6px 12px;font-weight:700;font-size:.8rem;white-space:nowrap}
@@ -529,17 +557,22 @@ html,body,#side,.modal,.mbar,.stage,.panel,.phandle,#mAdd,#mTpl,#toast,#here,#to
     <button class="addbtn" id="btnAdd" type="button">＋ Add</button>
     <span class="tag" id="tagOut" hidden>OUTREACH</span>
   </div>
+  <div id="qwrap">
   <form id="form" autocomplete="off">
-    <div class="field"><label for="qName">Name</label><input id="qName" placeholder="Business name or word" enterkeyhint="search"></div>
-    <div class="field"><label for="qWhat">What</label><input id="qWhat" list="cats" placeholder="Hair salon, café, yoga…"><datalist id="cats"></datalist></div>
+    <div class="frow2">
+      <div class="field"><label for="qName">Name</label><input id="qName" placeholder="Name" enterkeyhint="search"></div>
+      <div class="field"><label for="qWhat">What</label><input id="qWhat" list="cats" placeholder="What: café, yoga…"><datalist id="cats"></datalist></div>
+    </div>
     <div class="field"><label for="qWhere">Where</label><input id="qWhere" placeholder="City or neighbourhood" role="combobox" aria-autocomplete="list" aria-controls="whereSug" aria-expanded="false" autocapitalize="off" spellcheck="false"><button class="loc" type="button" id="btnLoc" title="Use my location" aria-label="Use my location">📍</button></div>
-    <button class="go" id="goBtn" type="submit">Search businesses</button>
-    <button class="imp" id="btnImp" type="button" title="Choose a CSV file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.">📥 Import CSV</button>
+    <div class="arow">
+      <button class="go" id="goBtn" type="submit">Search businesses</button>
+      <button class="imp" id="btnImp" type="button" title="Choose a CSV file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.">📥 CSV</button>
+    </div>
     <input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain,application/vnd.ms-excel" multiple hidden>
-    <p class="imphint" id="impHint">Drop a CSV here or tap the button. Useful columns: name, phone, website, @instagram, address.</p>
   </form>
   <div class="chips" id="chips"></div>
   <button class="more" id="chipMore" type="button"></button>
+  </div>
   <div class="bar">
     <div class="flt">
       <div class="fgrid">
@@ -550,14 +583,13 @@ html,body,#side,.modal,.mbar,.stage,.panel,.phandle,#mAdd,#mTpl,#toast,#here,#to
         <label><input type="checkbox" id="fFb"> <span id="lblFb">Facebook</span></label>
       </div>
     </div>
-    <button class="sl" id="btnSaved" type="button" hidden>★ Saved (0)</button>
-    <span class="n" id="count"></span>
   </div>
   <div class="leadbar" id="leadbar"></div>
   <div class="clearrow" id="clearRow" hidden><button type="button" id="btnClear">🗑 Clear all</button> <button type="button" id="btnFind">🔎 Find data</button></div>
+  <div class="lhead"><span class="n" id="count"></span><button class="sl" id="btnSaved" type="button" hidden>★ Saved (0)</button></div>
   <section id="list"></section>
   <section id="detail" hidden></section>
-  <div class="foot" id="foot">Business data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors. "No website listed" means none is recorded on the map, so it can be incomplete.</div>
+  <div class="foot" id="foot">© <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> · <a href="#" id="legalLink" class="legalLink">Legal notice and privacy</a></div>
 </aside>
 
 <div id="searching" hidden role="status" aria-live="polite"><span class="spin"></span><span id="searchingTxt">Searching…</span></div>
@@ -739,7 +771,7 @@ var ES={"Name": "Nombre", "Business name or word": "Nombre del negocio o palabra
 ES['Zoomed out far: zooming in automatically to search.']='Vista muy alejada: se acerca el mapa automáticamente para buscar.';
 ES['Mention what I found (Instagram, website)']='Mencionar lo que he encontrado (Instagram, web)';ES['Found details line']='Línea con lo encontrado';
 ES['No web']='Sin Web';ES['All of these already have a website']='Todos estos ya tienen web';ES['Untick "No web" to see them, or search another category.']='Desmarca "Sin Web" para verlos, o busca otra categoría.';ES['One by one']='Uno a uno';ES['Bulk list']='Lista en bloque';ES['Instagram handles or websites, one per line']='@usuarios de Instagram o webs, uno por línea';ES['Add all']='Añadir todos';ES['Adding…']='Añadiendo…';ES['Stop']='Parar';ES['Close']='Cerrar';ES['{0} detected']='{0} detectados';ES['Adding {0} of {1} · {2}']='Añadiendo {0} de {1} · {2}';ES['Done: {0} of {1} added']='Listo: {0} de {1} añadidos';ES['Stopped: {0} of {1} added']='Detenido: {0} de {1} añadidos';ES['Could not add: {0}']='No se pudo añadir: {0}';ES['Already on the map: {0}']='Ya en el mapa: {0}';ES['Paste at least one handle or website first.']='Pega primero al menos un perfil o web.';ES['Nothing new to add.']='No hay nada nuevo que añadir.';ES['Added {0} businesses']='Añadidos {0} negocios';ES['Message']='Mensaje';ES['Searching… tap to stop']='Buscando… toca para parar';ES['Stop search']='Parar búsqueda';ES['Search stopped']='Búsqueda detenida';ES['Close leads']='Cerrar leads';ES['Clear all leads']='Borrar todos los leads';ES['Clear {0}']='Borrar {0}';ES['Leads deleted: {0}']='Leads eliminados: {0}';ES['Delete all {0} leads? Their status, notes and follow-up dates will be lost and this cannot be undone. Tip: press Export CSV first to keep a backup.']='¿Eliminar los {0} leads? Se perderán su estado, notas y fechas de seguimiento y no se puede deshacer. Consejo: pulsa Exportar CSV antes para guardar una copia.';ES['Delete the {0} leads in "{1}"? Their status, notes and follow-up dates will be lost and this cannot be undone. Tip: press Export CSV first to keep a backup.']='¿Eliminar los {0} leads de «{1}»? Se perderán su estado, notas y fechas de seguimiento y no se puede deshacer. Consejo: pulsa Exportar CSV antes para guardar una copia.';ES['Follow-up due']=ES['Follow-up due']||'Seguimiento pendiente';ES['Opened, no reply']=ES['Opened, no reply']||'Abierto, sin respuesta';ES['✏️ Edit templates']='✏️ Editar plantillas';ES['Message templates']='Plantillas de mensajes';ES['Edit the message for each channel and category. Tap a tag to insert it; it is replaced for every business.']='Edita el mensaje de cada canal y categoría. Toca una etiqueta para insertarla; se sustituye en cada negocio.';ES['Reset']='Restablecer';ES['Save']='Guardar';ES['📸 Copy message and open Instagram']='📸 Copiar mensaje y abrir Instagram';ES['✉️ Open email app']='✉️ Abrir app de correo';ES['💬 Open SMS app']='💬 Abrir app de SMS';ES[' (looks like a landline, so it may not receive texts)']=' (parece un teléfono fijo, puede que no reciba SMS)';ES['No phone number listed for this business. The message will be copied.']='Este negocio no tiene teléfono. El mensaje se copiará.';ES['No Instagram listed for this business. The message will be copied so you can paste it in their DM.']='Este negocio no tiene Instagram. El mensaje se copiará para que lo pegues en su DM.';ES['Opens your email app with the subject and message filled in.']='Abre tu app de correo con el asunto y el mensaje ya escritos.';ES['{0} characters']='{0} caracteres';ES['about {0} texts']='unos {0} SMS';ES['No phone listed. Message copied.']='Sin teléfono. Mensaje copiado.';ES['Custom template for this category']='Plantilla propia de esta categoría';ES['Using your all-categories template']='Usando tu plantilla de todas las categorías';ES['Using the built-in template']='Usando la plantilla por defecto';ES['The template cannot be empty.']='La plantilla no puede estar vacía.';ES['Template saved']='Plantilla guardada';ES['Template reset']='Plantilla restablecida';ES['Business name']='Nombre del negocio';ES['Category']='Categoría';ES['Address']='Dirección';ES['Preview link']='Enlace de vista previa';ES['Example site']='Web de ejemplo';ES['WhatsApp order link']='Enlace de WhatsApp para pedir';ES['Link note']='Nota del enlace';ES['Use brand (colours, logo, services)']='Usar marca (colores, logo, servicios)';ES['Include photos in the proposal']='Incluir fotos en la propuesta';ES['Reading their page…']='Leyendo su página…';ES['Nothing usable found on their page or Instagram.']='No se encontró nada aprovechable en su web o Instagram.';ES['No website or Instagram known for this business.']='No se conoce web ni Instagram de este negocio.';ES['colours']='colores';ES['logo']='logo';ES['{0} photos']='{0} fotos';ES['{0} services']='{0} servicios';ES['hours']='horario';ES['Found: {0}']='Encontrado: {0}';ES['Brand']='Marca';ES['Hi! I would like more information about {0}.']='Hola! Me gustaría más información sobre {0}.';ES['Chat on WhatsApp']='Escríbenos por WhatsApp';ES['Opening hours']='Horario';ES['🗑 Clear all']='🗑 Borrar todo';ES['Remove all {0} saved businesses?']='¿Quitar los {0} negocios guardados?';ES['Clear all {0} businesses from the list? Businesses you added by hand will be removed too.']='¿Borrar los {0} negocios de la lista? También se quitarán los que añadiste a mano.';ES['All categories']='Todas las categorías';ES['Search all categories']='Buscar en todas las categorías';ES['Part of the area did not load. Press "Search this area" to retry.']='Una parte de la zona no se cargó. Pulsa «Buscar en esta zona» para reintentar.';ES['Mobile']='Móvil';ES['Searching…']='Buscando…';ES['＋ Add']='＋ Añadir';ES['Add a business']='Añadir un negocio';ES['Type a business name, an Instagram @handle or a website link.']='Escribe el nombre de un negocio, un @usuario de Instagram o un enlace web.';ES['Name, @instagram or website']='Nombre, @instagram o web';ES['Café Sol, @cafesol or cafesol.es']='Café Sol, @cafesol o cafesol.es';ES['Category']='Categoría';ES['Auto-detect']='Detectar automáticamente';ES['Cancel']='Cancelar';ES['Add']='Añadir';ES['Looking it up…']='Buscando información…';ES['Type a name, an @instagram or a website first.']='Escribe primero un nombre, un @instagram o una web.';ES['Added: {0}']='Añadido: {0}';ES['Could not add it. Try again.']='No se pudo añadir. Inténtalo de nuevo.';ES['Added by you. We could not find a website for it yet. Check before contacting.']='Añadido por ti. Aún no hemos encontrado su web. Compruébalo antes de contactar.';ES['Open in Google Maps']='Abrir en Google Maps';ES['Details completed with Google Maps']='Datos completados con Google Maps';ES['Instagram']='Instagram';ES['Facebook']='Facebook';ES['None of these has an Instagram listed']='Ninguno tiene Instagram registrado';ES['Untick "Instagram" to see them, or search another category.']='Desmarca «Instagram» para verlos, o busca otra categoría.';ES['None of these has a Facebook page listed']='Ninguno tiene página de Facebook registrada';ES['Untick "Facebook" to see them, or search another category.']='Desmarca «Facebook» para verlos, o busca otra categoría.';ES['Web']='Web';ES['WhatsApp']='WhatsApp';ES['None of these has a website']='Ninguno tiene página web';ES['Untick "Web" to see them, or search another category.']='Desmarca «Web» para verlos, o busca otra categoría.';ES['None of these has a mobile number listed']='Ninguno tiene un móvil registrado';ES['Untick "WhatsApp" to see them, or search another category.']='Desmarca «WhatsApp» para verlos, o busca otra categoría.';
-ES['📥 Import CSV']='📥 Importar CSV';ES['Choose a CSV file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.']='Elige un archivo CSV o suéltalo aquí. Todos los negocios del archivo se añaden a la lista. Columnas reconocidas: nombre, categoría, teléfono, WhatsApp, web, Instagram, Facebook, email, dirección, latitud, longitud.';ES['Drop a CSV here or tap the button. Useful columns: name, phone, website, @instagram, address.']='Suelta aquí un CSV o toca el botón. Columnas útiles: nombre, teléfono, web, @instagram, dirección.';ES['CSV imported: {0} added, {1} skipped']='CSV importado: {0} añadidos, {1} omitidos';ES['No businesses found in that file.']='No se encontró ningún negocio en ese archivo.';ES['Please choose a CSV file.']='Elige un archivo CSV.';ES['Save the spreadsheet as CSV first (File → Save as → CSV).']='Guarda antes la hoja de cálculo como CSV (Archivo → Guardar como → CSV).';ES['Could not read that file.']='No se pudo leer ese archivo.';ES['Placing {0} addresses on the map in the background…']='Colocando {0} direcciones en el mapa en segundo plano…';ES['Only the first {0} rows were imported.']='Solo se importaron las primeras {0} filas.';
+ES['📥 Import CSV']='📥 Importar CSV';ES['📥 CSV']='📥 CSV';ES['What: café, yoga…']='Qué: café, yoga…';ES['Choose a CSV file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.']='Elige un archivo CSV o suéltalo aquí. Todos los negocios del archivo se añaden a la lista. Columnas reconocidas: nombre, categoría, teléfono, WhatsApp, web, Instagram, Facebook, email, dirección, latitud, longitud.';ES['Drop a CSV here or tap the button. Useful columns: name, phone, website, @instagram, address.']='Suelta aquí un CSV o toca el botón. Columnas útiles: nombre, teléfono, web, @instagram, dirección.';ES['CSV imported: {0} added, {1} skipped']='CSV importado: {0} añadidos, {1} omitidos';ES['No businesses found in that file.']='No se encontró ningún negocio en ese archivo.';ES['Please choose a CSV file.']='Elige un archivo CSV.';ES['Save the spreadsheet as CSV first (File → Save as → CSV).']='Guarda antes la hoja de cálculo como CSV (Archivo → Guardar como → CSV).';ES['Could not read that file.']='No se pudo leer ese archivo.';ES['Placing {0} addresses on the map in the background…']='Colocando {0} direcciones en el mapa en segundo plano…';ES['Only the first {0} rows were imported.']='Solo se importaron las primeras {0} filas.';
 var CAT_ES={"local": "Negocio local", "hair": "Peluquería", "beauty": "Belleza y cuidado de la piel", "tattoo": "Estudio de tatuajes", "cafe": "Cafetería", "restaurant": "Restaurante y bar", "bakery": "Panadería", "pastry": "Pastelería y tartas", "choc": "Chocolatería", "cheese": "Quesería", "florist": "Floristería", "garden": "Jardín y plantas", "fitness": "Gimnasio y fitness", "yoga": "Yoga", "pilates": "Pilates", "dance": "Escuela de baile", "music": "Escuela de música", "therapy": "Terapia, psicología y fisio", "wellness": "Masajes y bienestar", "health": "Clínicas, médicos y dentistas", "lawyer": "Despacho de abogados", "finance": "Contabilidad y finanzas", "realestate": "Inmobiliaria", "photo": "Fotógrafo", "art": "Galería y taller de arte", "jewelry": "Joyería", "pottery": "Cerámica y alfarería", "pets": "Peluquería y tiendas de mascotas", "stay": "Alojamiento rural", "outdoor": "Aire libre y aventura", "party": "Fiestas y eventos", "generic": "Negocio local"};
 Object.assign(CAT_ES,{nails:'Salón de uñas y manicura',lashes:'Cejas, pestañas y micropigmentación',makeup:'Maquilladores profesionales',nutrition:'Nutricionistas y dietistas',wellcoach:'Coach de bienestar y salud',tarot:'Astrología y tarot',holistic:'Terapeutas holísticos',meditation:'Meditación y mindfulness',hypnosis:'Hipnoterapia',sound:'Sonoterapia y baños de sonido',reiki:'Reiki y sanación energética',physio:'Fisioterapia',podiatry:'Podología',dentist:'Clínicas dentales',optician:'Ópticas y centros auditivos',vet:'Clínica veterinaria',photobooth:'Fotomatón y fotografía de eventos',band:'Músicos independientes y bandas',magic:'Magos e ilusionistas',luthier:'Luthiers',zerowaste:'Productos ecológicos y zero-waste',mural:'Muralistas y artistas urbanos',plumber:'Fontaneros y desatascos',electrician:'Electricistas',hvac:'Climatización y aire acondicionado',windows:'Ventanas, cerramientos y toldos',cleaning:'Servicios de limpieza',moving:'Mudanzas y portes',detailing:'Car detailing y limpieza de vehículos',ski:'Profesores de esquí y snowboard',bees:'Cursos de apicultura y mentores',horse:'Terapia equina y cuidado del caballo',camping:'Camping y glamping',linkedin:'Consultor de LinkedIn',leadership:'Liderazgo empresarial y coaches ejecutivos',organizer:'Organizadores profesionales y servicios de orden',emergency:'Consultores de preparación ante emergencias',prepper:'Preppers y coaches de preparación',bugout:'Mochilas de emergencia y bug-out bags',water:'Purificación de agua y sistemas off-grid',solar:'Energía solar y alternativa',firstaid:'Primeros auxilios en naturaleza y desastres',foodstore:'Almacenamiento y conservación de alimentos',selfdefense:'Autodefensa y conciencia situacional',offgrid:'Vida off-grid y autosuficiencia',homestead:'Instructores y coaches de homesteading',permaculture:'Permacultura y jardinería resiliente',therapy:'Terapia y psicología',health:'Clínicas y médicos',trades:'Reformas y obra'});
 Object.assign(CAT_ES,{"carrepair": "Taller mecánico", "bike": "Tienda de bicicletas", "driving": "Autoescuela", "boutique": "Boutique y moda", "gift": "Regalos y decoración", "books": "Librería", "toys": "Juguetería", "interior": "Interiorismo y muebles", "trades": "Fontanería, electricidad y oficios", "locksmith": "Cerrajería", "tailor": "Sastrería y arreglos", "laundry": "Lavandería y tintorería", "language": "Academia de idiomas", "coworking": "Coworking", "herbal": "Herbolario y salud natural", "escape": "Escape room y experiencias"});
@@ -752,8 +784,8 @@ var TITLE_EN=document.title,DESC_EN=(document.querySelector('meta[name=descripti
 var FOOT_EN='Business data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors. "No website listed" means none is recorded on the map, so it can be incomplete.';
 var STATIC=[
 ['#handle','aria-label','Expand or collapse panel'],
-['label[for=qName]',0,'Name'],['#qName','placeholder','Business name or word'],['label[for=qWhat]',0,'What'],['label[for=qWhere]',0,'Where'],
-['#qWhat','placeholder','Hair salon, café, yoga…'],['#qWhere','placeholder','City or neighbourhood'],
+['label[for=qName]',0,'Name'],['#qName','placeholder','Name'],['label[for=qWhat]',0,'What'],['label[for=qWhere]',0,'Where'],
+['#qWhat','placeholder','What: café, yoga…'],['#qWhere','placeholder','City or neighbourhood'],
 ['#btnLoc','title','Use my location'],['#btnLoc','aria-label','Use my location'],
 ['#lblWeb',0,'Web'],['#lblNoWeb',0,'No web'],['#lblWa',0,'WhatsApp'],['#lblIg',0,'Instagram'],['#lblFb',0,'Facebook'],['#here',0,'↻ Search this area'],['#tilt','title','Toggle 2D / 3D'],
 ['#lg1',0,'Web'],['#lg2',0,'Social'],['#lg3',0,'Other'],
@@ -768,7 +800,7 @@ var STATIC=[
 ['#aBack',0,'← Back to preview'],['#arT',0,'Your site in 3D, in your shop'],['#arS',0,'Place the page on your counter'],
 ['#exBack',0,'← Back'],['#exFrame','title','Example page'],['#vBack',0,'← Back'],['#vTab',0,'↗ New tab'],['#vFrame','title','Example page'],
 ['#btnAdd',0,'＋ Add'],['#addT',0,'Add a business'],['#addHint',0,'Type a business name, an Instagram @handle or a website link.'],['label[for=addIn]',0,'Name, @instagram or website'],['#addIn','placeholder','Café Sol, @cafesol or cafesol.es'],['label[for=addCat]',0,'Category'],['#addCancel',0,'Cancel'],['#tabOne',0,'One by one'],['#tabBulk',0,'Bulk list'],['label[for=bulkIn]',0,'Instagram handles or websites, one per line'],
-['#btnImp',0,'📥 Import CSV'],['#btnImp','title','Choose a CSV file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.'],['#impHint',0,'Drop a CSV here or tap the button. Useful columns: name, phone, website, @instagram, address.']
+['#btnImp',0,'📥 CSV'],['#btnImp','title','Choose a CSV file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.'],['#impHint',0,'Drop a CSV here or tap the button. Useful columns: name, phone, website, @instagram, address.']
 ];
 function applyStatic(){
   var pe=$('pEx');if(pe)pe.innerHTML='<span class="exLong">'+esc(T('🌐 See a real example ↗'))+'</span><span class="exShort">'+esc(T('🌐 Real example ↗'))+'</span>';
@@ -776,7 +808,7 @@ function applyStatic(){
   STATIC.forEach(function(r){var el=document.querySelector(r[0]);if(!el)return;var v=T(r[2]);if(r[1])el.setAttribute(r[1],v);else el.textContent=v;});
   if(typeof updPlayBtn==='function')updPlayBtn();
   if(typeof updFindOne==='function')updFindOne();
-  $('foot').innerHTML=T(FOOT_EN)+' · <a href="#" id="legalLink" class="legalLink">'+esc(T('Legal notice and privacy'))+'</a>';
+  $('foot').innerHTML='© <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> · <a href="#" id="legalLink" class="legalLink">'+esc(T('Legal notice and privacy'))+'</a>';
 }
 function toast(){var e=$('toast');e.textContent=T.apply(null,arguments);e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){e.classList.remove('on');},2800);}
 // Instagram: ig.me/m/<handle> opens the chat in the phone app, but on a computer it often fails. On a computer open the profile instead (the message is already copied: press Message and paste).
@@ -1578,12 +1610,11 @@ function stopSearch(){
   else{results=[];pushData();emptyMsg('Pick what to look for','Choose a category above or type something like "bakery" or "yoga".');}
 }
 function scrollToResults(){
-  if(window.innerWidth>820)return;
   var sd=$('side'),bar=sd.querySelector('.bar');if(!bar)return;
   var y=Math.max(0,bar.offsetTop-46);
   try{sd.scrollTo({top:y,behavior:'smooth'});}catch(e){sd.scrollTop=y;}
 }
-function skeleton(){lastEmpty=null;$('side').classList.remove('indetail');$('list').hidden=false;$('detail').hidden=true;$('list').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';scrollToResults();}
+function skeleton(){lastEmpty=null;$('side').classList.remove('indetail');$('list').hidden=false;$('detail').hidden=true;$('list').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';$('list').scrollTop=0;scrollToResults();}
 function emptyMsg(t,s,a){lastEmpty=[t,s,a];$('side').classList.remove('indetail');$('list').hidden=false;$('detail').hidden=true;$('list').innerHTML='<div class="empty"><b>'+esc(T(t))+'</b>'+esc(T.apply(null,[s].concat(a||[])))+'</div>';$('count').textContent='';}
 /* Search progress: real part count (parts done / parts total) plus a slow "creep" so single-request searches still move */
 ES['tap to stop']='toca para parar';
@@ -2311,11 +2342,11 @@ function renderList(){
   pushData();   // the dots on the map always match the list (same filters)
   $('clearRow').hidden=showLeads||!rows.length;
   $('count').textContent=rows.length+(capped&&!showSaved&&!showLeads?'+':'')+' '+T(showLeads?(rows.length===1?'lead':'leads'):(rows.length===1?'business':'businesses'));
-  $('lblWeb').textContent=T('Web')+(results.length?' ('+results.filter(function(b){return b.status==='web';}).length+')':'');
-  $('lblNoWeb').textContent=T('No web')+(results.length?' ('+results.filter(function(b){return b.status==='noweb'||b.status==='social';}).length+')':'');
-  $('lblWa').textContent=T('WhatsApp')+(results.length?' ('+results.filter(hasWa).length+')':'');
-  $('lblIg').textContent=T('Instagram')+(results.length?' ('+results.filter(hasIg).length+')':'');
-  $('lblFb').textContent=T('Facebook')+(results.length?' ('+results.filter(hasFb).length+')':'');
+  $('lblWeb').textContent=T('Web')+(results.length?' '+results.filter(function(b){return b.status==='web';}).length:'');
+  $('lblNoWeb').textContent=T('No web')+(results.length?' '+results.filter(function(b){return b.status==='noweb'||b.status==='social';}).length:'');
+  $('lblWa').textContent=T('WhatsApp')+(results.length?' '+results.filter(hasWa).length:'');
+  $('lblIg').textContent=T('Instagram')+(results.length?' '+results.filter(hasIg).length:'');
+  $('lblFb').textContent=T('Facebook')+(results.length?' '+results.filter(hasFb).length:'');
   if(!rows.length){
     if(showLeads)emptyMsg(Object.keys(LEADS).length?'No leads with this status':'No leads yet',Object.keys(LEADS).length?'Change the status filter above to see the others.':'Mark a business as Sent, or add a note or a follow-up date, and it appears here.');
     else if(results.length&&leadFilter!=='all')emptyMsg('No businesses match this status','Change the status filter above.');
@@ -5238,9 +5269,9 @@ es:[
  ['h5','Las vistas previas son solo conceptos'],
  ['p','Una vista previa es un ejemplo ilustrativo hecho con datos públicos. No es la web oficial del negocio ni implica ninguna relación o acuerdo con él. Los nombres, logotipos, colores, textos e imágenes de cada negocio pertenecen a sus titulares.'],
  ['h5','Exactitud de la información'],
- ['p','Los datos proceden de fuentes públicas y pueden estar incompletos o desactualizados. No garantizamos la exactitud ni la disponibilidad continua del servicio.'],
+ ['p','Los datos proceden de fuentes públicas y pueden estar incompletos o desactualizados. «Sin web registrada» significa que no consta ninguna en el mapa, por lo que puede estar incompleto. No garantizamos la exactitud ni la disponibilidad continua del servicio.'],
  ['h5','Propiedad intelectual'],
- ['p','El diseño y los textos de la herramienta son de EasyLandX. Los datos de mapa son © colaboradores de OpenStreetMap (licencia ODbL). Las marcas y contenidos de terceros pertenecen a sus respectivos titulares.'],
+ ['p','El diseño y los textos de la herramienta son de EasyLandX. Los datos de negocios y de mapa son © colaboradores de OpenStreetMap (licencia ODbL). Las marcas y contenidos de terceros pertenecen a sus respectivos titulares.'],
  ['h5','Ley aplicable'],
  ['p','Este aviso se rige por la legislación española, sin perjuicio de los derechos que la ley imperativa de tu país te reconozca.'],
  ['h4','Política de privacidad'],
@@ -5271,9 +5302,9 @@ en:[
  ['h5','Previews are concepts only'],
  ['p','A preview is an illustration made from public data. It is not the business\u2019s official website and does not imply any relationship or agreement with it. Each business\u2019s name, logo, colours, text and images belong to their owners.'],
  ['h5','Accuracy of the information'],
- ['p','Data comes from public sources and may be incomplete or out of date. We do not guarantee accuracy or uninterrupted availability.'],
+ ['p','Data comes from public sources and may be incomplete or out of date. \u201cNo website listed\u201d means none is recorded on the map, so it can be incomplete. We do not guarantee accuracy or uninterrupted availability.'],
  ['h5','Intellectual property'],
- ['p','The tool\u2019s design and text belong to EasyLandX. Map data is \u00a9 OpenStreetMap contributors (ODbL licence). Third-party brands and content belong to their owners.'],
+ ['p','The tool\u2019s design and text belong to EasyLandX. Business and map data are \u00a9 OpenStreetMap contributors (ODbL licence). Third-party brands and content belong to their owners.'],
  ['h5','Governing law'],
  ['p','This notice is governed by Spanish law, without prejudice to any mandatory rights you have under the law of your country.'],
  ['h4','Privacy policy'],
@@ -5330,6 +5361,7 @@ var HELP=[
  ['✏️',E('Message templates','Plantillas de mensajes'),E('Use "Edit templates" to change the message for each channel and category.','Usa "Editar plantillas" para cambiar el mensaje de cada canal y categoría.')],
  ['★',E('Save and Leads','Guardar y Leads'),E('The star saves a business. Leads remembers who you contacted, with notes and follow-up dates, and can export a CSV.','La estrella guarda un negocio. Leads recuerda a quién contactaste, con notas y fechas de seguimiento, y puede exportar un CSV.')],
  ['＋',E('Add a business','Añadir un negocio'),E('Add one by name, Instagram @handle or website, or paste a whole list at once.','Añade uno por nombre, @usuario de Instagram o web, o pega una lista entera.')],
+ ['📥',E('Import CSV','Importar CSV'),E('Tap CSV, or drop a file anywhere on the page, to add every business in it. Useful columns: name, phone, website, @instagram, address.','Toca CSV, o suelta un archivo en cualquier parte de la página, para añadir todos sus negocios. Columnas útiles: nombre, teléfono, web, @instagram, dirección.')],
  ['🧰',E('Find data and Clear all','Buscar datos y Borrar todo'),E('"Find data" looks up each website, Instagram and phone. Inside a preview, the same button searches only that business. "Clear all" empties the list.','"Buscar datos" busca la web, el Instagram y el teléfono de cada uno. Dentro de una vista previa, el mismo botón busca solo ese negocio. "Borrar todo" vacía la lista.')],
  ['🧭',E('Map and tips','Mapa y consejos'),E('3D switches the buildings on or off. EN / ES changes the language. Hover over any button (or press and hold it on a phone) to see what it does.','3D activa o desactiva los edificios. EN / ES cambia el idioma. Pasa el ratón por cualquier botón (o mantenlo pulsado en el móvil) para ver qué hace.')]
 ];
