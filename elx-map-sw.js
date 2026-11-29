@@ -1,5 +1,5 @@
 /* EasyLandX Map service worker — scope = its own folder (relative paths only) */
-const VER = 'elx-map-v1';
+const VER = 'elx-map-v2';
 const SHELL = VER + '-shell';
 const LIBS = VER + '-libs';
 const PRECACHE = ['./', './index.html', './elx-map.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
