@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vende webs con EasyLandX · Cómo funciona</title>
+<meta name="description" content="Encuentra negocios sin web, enséñales cómo quedaría la suya y gana comisión. Crea tu enlace personal en segundos.">
+<meta name="theme-color" content="#F4FF3D">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#FFFBEF; --champagne:#F6E7C1; --sun:#F4FF3D; --teal:#0b3d3a; --teal2:#0f766e; --coral:#F4623A; --mute:#5b6b67;
+  --pad:max(20px,5vw);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--teal);font-family:'Sora',system-ui,'Segoe UI',sans-serif;line-height:1.6;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+a{color:var(--teal2)}
+.wrap{width:100%;max-width:980px;margin:0 auto;padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right))}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px}
+.bar a.brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;color:var(--teal)}
+.bar img{width:34px;height:34px;border-radius:9px;display:block}
+.lang{display:flex;border:1.5px solid var(--teal);border-radius:99px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--teal);font:600 .8rem 'Sora',sans-serif;padding:6px 14px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--teal);color:var(--ivory)}
+
+/* hero: the generator is the first thing */
+.hero{background:var(--sun);border-radius:28px;padding:clamp(24px,5vw,48px);margin-block:8px 40px}
+h1{font-size:clamp(1.9rem,5.2vw,3.1rem);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em;font-weight:800;max-width:16ch}
+.hero p.lead{margin:0 0 24px;max-width:46ch;font-size:1.05rem}
+.gen label{display:block;font-weight:600;margin-bottom:6px}
+.gen .row{display:flex;gap:10px;flex-wrap:wrap}
+.gen input{flex:1 1 220px;min-width:0;font:600 1rem 'Sora',sans-serif;padding:14px 16px;border:2px solid var(--teal);border-radius:14px;background:#fff;color:var(--teal)}
+.gen input:focus-visible,.btn:focus-visible,.lang button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{font:800 .98rem 'Sora',sans-serif;border:2px solid var(--teal);border-radius:14px;padding:14px 20px;background:var(--teal);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:#fff;color:var(--teal)}
+.btn.coral{background:var(--coral);border-color:var(--coral)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.out{margin-top:16px;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:12px 14px;display:none}
+.out.on{display:block}
+.out code{display:block;font:600 .88rem/1.4 ui-monospace,Menlo,monospace;word-break:break-all;margin-bottom:10px}
+.out .acts{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:.85rem;margin:10px 0 0}
+
+/* steps: a real sequence, so numbered */
+h2{font-size:clamp(1.4rem,3.6vw,1.9rem);margin:0 0 18px;letter-spacing:-.01em}
+ol.steps{list-style:none;margin:0 0 44px;padding:0;display:grid;gap:14px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--champagne);border-radius:18px;padding:16px 18px}
+ol.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--teal);color:var(--sun);display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+ol.steps b{display:block;margin-bottom:2px}
+ol.steps span{color:var(--mute);font-size:.95rem}
+
+.two{display:grid;gap:16px;margin-bottom:44px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.box{border:2px solid var(--champagne);border-radius:20px;padding:20px 22px;background:#fff}
+.box h3{margin:0 0 8px;font-size:1.1rem}
+.box p{margin:0 0 14px;color:var(--mute);font-size:.95rem}
+.box p:last-child{margin-bottom:0}
+
+footer{padding-block:8px 36px;font-size:.88rem;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <a class="brand" href="https://easylandx.github.io/" aria-label="EasyLandX"><img src="apple-touch-icon.png" alt="">EasyLandX</a>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-l="es" aria-pressed="true">ES</button>
+      <button type="button" data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1 data-es="Vende webs con tu propio enlace" data-en="Sell websites with your own link">Vende webs con tu propio enlace</h1>
+    <p class="lead" data-es="Encuentra negocios que no tienen web, enséñales cómo quedaría la suya y gana comisión cuando la encargan. Escribe tu nombre y obtén tu enlace." data-en="Find businesses with no website, show them how theirs would look and earn a commission when they order it. Type your name and get your link.">Encuentra negocios que no tienen web, enséñales cómo quedaría la suya y gana comisión cuando la encargan. Escribe tu nombre y obtén tu enlace.</p>
+
+    <form class="gen" id="gen" autocomplete="off" onsubmit="return false">
+      <label for="code" data-es="Tu nombre o código" data-en="Your name or code">Tu nombre o código</label>
+      <div class="row">
+        <input id="code" type="text" maxlength="40" inputmode="text" data-ph-es="Por ejemplo: ana-gestoria" data-ph-en="For example: ana-agency" placeholder="Por ejemplo: ana-gestoria">
+        <button class="btn" id="mk" type="button" data-es="Crear mi enlace" data-en="Create my link">Crear mi enlace</button>
+      </div>
+      <div class="out" id="out" aria-live="polite">
+        <code id="url"></code>
+        <div class="acts">
+          <button class="btn alt" id="cp" type="button" data-es="Copiar enlace" data-en="Copy link">Copiar enlace</button>
+          <a class="btn alt" id="op" href="#" target="_blank" rel="noopener" data-es="Abrir el mapa" data-en="Open the map">Abrir el mapa</a>
+        </div>
+      </div>
+      <p class="hint" data-es="Cada solicitud que llegue desde tu enlace lleva tu código, así sé que viene de ti." data-en="Every request that comes from your link carries your code, so I know it came from you.">Cada solicitud que llegue desde tu enlace lleva tu código, así sé que viene de ti.</p>
+    </form>
+  </section>
+
+  <h2 data-es="Cómo se vende, paso a paso" data-en="How to sell, step by step">Cómo se vende, paso a paso</h2>
+  <ol class="steps">
+    <li><div><b data-es="Busca una zona y un tipo de negocio" data-en="Search an area and a type of business">Busca una zona y un tipo de negocio</b><span data-es="El mapa marca los negocios que no tienen web registrada." data-en="The map marks the businesses with no website listed.">El mapa marca los negocios que no tienen web registrada.</span></div></li>
+    <li><div><b data-es="Abre un negocio y mira su web de muestra" data-en="Open a business and view its sample website">Abre un negocio y mira su web de muestra</b><span data-es="Se genera al momento con su nombre, su dirección y fotos de su sector." data-en="It is generated instantly with its name, address and photos of its sector.">Se genera al momento con su nombre, su dirección y fotos de su sector.</span></div></li>
+    <li><div><b data-es="Envíale el enlace por WhatsApp o correo" data-en="Send it the link by WhatsApp or email">Envíale el enlace por WhatsApp o correo</b><span data-es="Usa solo los canales públicos del negocio. El mensaje ya viene redactado y sin compromiso." data-en="Use only the business’s public channels. The message is already written and carries no commitment.">Usa solo los canales públicos del negocio. El mensaje ya viene redactado y sin compromiso.</span></div></li>
+    <li><div><b data-es="Cuando le guste, pulsa “Quiero esta web”" data-en="When it likes it, tap “I want this website”">Cuando le guste, pulsa “Quiero esta web”</b><span data-es="La solicitud me llega con tu código y yo preparo la propuesta." data-en="The request reaches me with your code and I prepare the proposal.">La solicitud me llega con tu código y yo preparo la propuesta.</span></div></li>
+  </ol>
+
+  <div class="two">
+    <div class="box">
+      <h3 data-es="Comisión" data-en="Commission">Comisión</h3>
+      <p data-es="Las condiciones las hablamos antes de empezar y las dejamos por escrito. Escríbeme y las acordamos." data-en="We talk the terms through before you start and put them in writing. Message me and we agree on them.">Las condiciones las hablamos antes de empezar y las dejamos por escrito. Escríbeme y las acordamos.</p>
+      <a class="btn coral" id="wa" href="#" target="_blank" rel="noopener" data-es="Hablar por WhatsApp" data-en="Talk on WhatsApp">Hablar por WhatsApp</a>
+    </div>
+    <div class="box">
+      <h3 data-es="Buenas prácticas" data-en="Good practice">Buenas prácticas</h3>
+      <p data-es="Contacta solo por los canales que el propio negocio hace públicos, una vez y sin insistir, e identifícate con tu nombre. Cumple la normativa de comunicaciones comerciales y protección de datos de tu país (en España, RGPD y LSSI)." data-en="Contact a business only through channels it makes public, once and without pushing, and introduce yourself by name. Follow the commercial-communications and data-protection rules of your country (in Spain, GDPR and LSSI).">Contacta solo por los canales que el propio negocio hace públicos, una vez y sin insistir, e identifícate con tu nombre. Cumple la normativa de comunicaciones comerciales y protección de datos de tu país (en España, RGPD y LSSI).</p>
+    </div>
+  </div>
+
+  <footer>EasyLandX</footer>
+</div>
+
+<script>
+(function(){
+  var WA='34609204298';
+  var $=function(i){return document.getElementById(i);};
+  var LANG='es';
+  try{var s=localStorage.getItem('elx_lang');LANG=(s==='es'||s==='en')?s:(/^es/i.test(navigator.language||'')?'es':'en');}catch(e){LANG=/^es/i.test(navigator.language||'')?'es':'en';}
+
+  function clean(v){return String(v||'').replace(/[^\p{L}\p{N}_.@ -]/gu,'').trim().slice(0,40);}
+  function link(){var c=clean($('code').value);if(!c)return '';return new URL('index.html?ref='+encodeURIComponent(c),location.href).href;}
+  function waHref(){
+    var c=clean($('code').value);
+    var t=LANG==='es'?('Hola! Quiero vender EasyLandX.'+(c?' Mi código: '+c+'.':'')+' ¿Hablamos de las condiciones?'):('Hi! I want to sell EasyLandX.'+(c?' My code: '+c+'.':'')+' Can we talk about the terms?');
+    return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+  }
+  function paint(){
+    document.documentElement.lang=LANG;
+    [].forEach.call(document.querySelectorAll('[data-es]'),function(e){e.textContent=e.getAttribute('data-'+LANG);});
+    $('code').placeholder=$('code').getAttribute('data-ph-'+LANG);
+    [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-l')===LANG));});
+    $('wa').href=waHref();
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){
+    b.addEventListener('click',function(){LANG=b.getAttribute('data-l');try{localStorage.setItem('elx_lang',LANG);}catch(e){}paint();});
+  });
+  function make(){
+    var u=link();
+    if(!u){$('out').classList.remove('on');$('code').focus();return;}
+    $('url').textContent=u;$('op').href=u;$('out').classList.add('on');$('wa').href=waHref();
+  }
+  $('mk').addEventListener('click',make);
+  $('code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();make();}});
+  $('code').addEventListener('input',function(){$('wa').href=waHref();if($('out').classList.contains('on'))make();});
+  $('cp').addEventListener('click',function(){
+    var u=$('url').textContent,b=$('cp'),orig=b.textContent;
+    function done(){b.textContent=LANG==='es'?'¡Copiado!':'Copied!';setTimeout(function(){b.textContent=orig;},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){});}
+    else{var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
