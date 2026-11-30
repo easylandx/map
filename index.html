@@ -4522,17 +4522,17 @@ var CHANNELS=['wa','ig','fb','mail','sms'];
 var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line']];
 var TPL_DEF={
  wa:{
-  es:'Hola! Preparé una propuesta de Web & App para {name}:\n{link}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Respóndeme por aquí o escribe a {mail}.\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\nSi prefieres no recibir más mensajes, dímelo y no volveré a contactarte.\n@EasyLandX',
-  en:'Hi! I made a Web & App concept for {name}:\n{link}\n\nIf you like it, we can build it in about 24 h, no commitment. Reply here or write to {mail}.\n\nThe link is safe: it only shows a concept, with no data or payment requested.\nIf you would rather not hear from me, just tell me and I will not contact you again.\n@EasyLandX'},
+  es:'Hola! Preparé una propuesta de Web & App para {name}:\n{link}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Respóndeme por aquí o escribe a {mail}.\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\n@EasyLandX',
+  en:'Hi! I made a Web & App concept for {name}:\n{link}\n\nIf you like it, we can build it in about 24 h, no commitment. Reply here or write to {mail}.\n\nThe link is safe: it only shows a concept, with no data or payment requested.\n@EasyLandX'},
  ig:{
-  es:'Hola! 👋 Vi {name} y preparé una propuesta de Web & App para ti:\n{link}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Respóndeme por aquí cuando quieras 🙂\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\nSi prefieres no recibir más mensajes, dímelo y no volveré a contactarte.\n@EasyLandX',
-  en:'Hi! 👋 I came across {name} and made a Web & App concept:\n{link}\n\nIf you like it, we can build it in about 24 h, no commitment. Just reply here whenever you like 🙂\n\nThe link is safe: it only shows a concept, with no data or payment requested.\nIf you would rather not hear from me, just tell me and I will not contact you again.\n@EasyLandX'},
+  es:'Hola! 👋 Vi {name} y preparé una propuesta de Web & App para ti:\n{link}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Respóndeme por aquí cuando quieras 🙂\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\n@EasyLandX',
+  en:'Hi! 👋 I came across {name} and made a Web & App concept:\n{link}\n\nIf you like it, we can build it in about 24 h, no commitment. Just reply here whenever you like 🙂\n\nThe link is safe: it only shows a concept, with no data or payment requested.\n@EasyLandX'},
  mail:{
-  es:'Asunto: Propuesta de Web & App para {name}\n\nHola,\n\nHe preparado una propuesta de Web & App para {name}:\n{link}\n\nAsí son nuestras Web & App reales para este tipo de negocio:\n{example}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\nSi prefieres no recibir más mensajes, escribe a {mail} y no volveré a contactarte.\n@EasyLandX',
-  en:'Subject: Web & App concept for {name}\n\nHi,\n\nI made a Web & App concept for {name}:\n{link}\n\nHere are real Web & App projects we built for this kind of business:\n{example}\n\nIf you like it, we can build it in about 24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n\nThe link is safe: it only shows a concept, with no data or payment requested.\nTo stop receiving messages, write to {mail} and I will not contact you again.\n@EasyLandX'},
+  es:'Asunto: Propuesta de Web & App para {name}\n\nHola,\n\nHe preparado una propuesta de Web & App para {name}:\n{link}\n\nAsí son nuestras Web & App reales para este tipo de negocio:\n{example}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\n@EasyLandX',
+  en:'Subject: Web & App concept for {name}\n\nHi,\n\nI made a Web & App concept for {name}:\n{link}\n\nHere are real Web & App projects we built for this kind of business:\n{example}\n\nIf you like it, we can build it in about 24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n\nThe link is safe: it only shows a concept, with no data or payment requested.\n@EasyLandX'},
  sms:{
-  es:'EasyLandX: muestra de Web & App para {name}: {link} Sin compromiso. Enlace seguro. Si no quieres más mensajes, no volveré a contactarte. Baja: {mail}',
-  en:'EasyLandX: Web & App concept for {name}: {link} No commitment. Safe link. If not, I will not contact you again. Opt out: {mail}'}
+  es:'EasyLandX: muestra de Web & App para {name}: {link} Sin compromiso. Enlace seguro. {mail}',
+  en:'EasyLandX: Web & App concept for {name}: {link} No commitment. Safe link. {mail}'}
 };
 TPL_DEF.fb=TPL_DEF.ig;   // Messenger uses the same short chat-style message as Instagram until you edit its own template
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
@@ -4558,10 +4558,6 @@ function foundLine(b,lang){
   if(ig)return 'I saw you\u2019re on Instagram as @'+ig+', so I built your sample page with that in mind.';
   return 'I had a look at your site ('+host+'), so I built your sample page with that in mind.';
 }
-function decisionLine(lang){
-  if(lang==='es')return '¿Te interesa? SÍ ↗ https://easylandx.github.io/app/yes.html?lang=es&mode=yes | NO ↗ https://easylandx.github.io/app/yes.html?lang=es&mode=no';
-  return 'Interested? YES ↗ https://easylandx.github.io/app/yes.html?lang=en&mode=yes | NO ↗ https://easylandx.github.io/app/yes.html?lang=en&mode=no';
-}
 function buildChannelMsg(b,ch,lang,found){
   var t=getTpl(ch,b.cat,lang),line=(found&&ch!=='sms')?foundLine(b,lang):'';
   if(t.indexOf('{mail}')<0&&ch!=='ig'&&ch!=='fb'){   // edited templates saved before {mail} existed still get the reply email
@@ -4571,19 +4567,12 @@ function buildChannelMsg(b,ch,lang,found){
   }
   if(line&&t.indexOf('{found}')<0)t=t.replace('{link}','{link}{found}');   // templates without the tag get the line right after the preview link
   var msg=addOptOut(fillTpl(t,b,lang,line),lang);
-  var choices=decisionLine(lang);
-  if(msg.indexOf('mode=yes')<0||msg.indexOf('mode=no')<0)msg+='\n\n'+choices;
   return msg;
 }
 function buildMsg(b,lang){return buildChannelMsg(b,'wa',lang);}
 function msgFor(b,ch,lang,found,mode){mode=mode||sendModeOf(b,null);return buildChannelMsg(b,ch,lang,found);}
 // Demo messages also carry the sender and an easy way to say no
-function addOptOut(t,lang){
-  var o=lang==='es'?'Si prefieres no recibir más mensajes, dímelo o escribe a '+CONFIG.MAIL+' y no volveré a contactarte.':"If you would rather not hear from us again, just tell me or write to "+CONFIG.MAIL+" and I will not contact you again.";
-  if(/no volveré a contactar|will not contact you again|won.t contact you again|no volveré a escribir/i.test(t))return t;
-  var k=t.lastIndexOf('@EasyLandX');
-  return k>-1?t.slice(0,k)+o+'\n'+t.slice(k):t+'\n\n'+o;
-}
+function addOptOut(t,lang){return t;}
 function igHandleOf(b){var m=String((b&&b.ig)||(b&&/instagram\.com/i.test(b.social||'')&&b.social)||(b&&b.guess&&b.guess.ig)||'').match(/instagram\.com\/([\w.]+)/i);return m&&!/^(p|reel|reels|explore|stories|tv|accounts)$/i.test(m[1])?m[1]:'';}
 function splitMail(txt){var m=String(txt).match(/^\s*(?:Subject|Asunto)\s*:\s*(.*)\n+/i);return m?{subject:m[1].trim(),body:txt.slice(m[0].length)}:{subject:'',body:String(txt)};}
 var GO_LABEL={wa:'💬 Send proposal WhatsApp',ig:'📸 Send proposal Instagram',fb:'👍 Send proposal Facebook',mail:'✉️ Send proposal Email',sms:'📱 Send proposal SMS'};
