@@ -1844,7 +1844,7 @@ function ensureLayers(){
   if(!map.getLayer('biz-label'))map.addLayer({id:'biz-label',type:'symbol',source:'biz',minzoom:15.5,layout:{'text-field':['get','name'],'text-size':12,'text-offset':[0,1.5],'text-anchor':'top','text-max-width':9,'text-font':['Noto Sans Bold']},paint:{'text-color':'#031A2E','text-halo-color':'#FFFEC4','text-halo-width':2}});
   if(!map.getLayer('biz-sel'))map.addLayer({id:'biz-sel',type:'circle',source:'biz',filter:['==',['get','id'],selId||''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,12,17,22],'circle-color':'rgba(255,43,214,.22)','circle-stroke-color':'#FF2BD6','circle-stroke-width':3,'circle-pitch-alignment':'viewport'}});
 }
-function pushData(){if(map&&map.getSource('biz'))map.getSource('biz').setData(geojson());}
+function pushData(){if(map&&map.getSource('biz'))map.getSource('biz').setData(geojson());if(typeof ACC!=='undefined'&&ACC.length)accSave();}   // also keeps the saved list up to date when data is found for a business
 function setSel(id){selId=id;if(map&&map.getLayer('biz-sel'))map.setFilter('biz-sel',['==',['get','id'],id||'']);}
 $('tilt').onclick=function(){if(!map)return;var flat=map.getPitch()>10;map.easeTo({pitch:flat?0:62,bearing:flat?0:-18,duration:700});this.textContent=flat?'2D':'3D';};
 
@@ -1880,7 +1880,7 @@ function bizAt(pt,peek){
   if(!nb||peek)return nb;
   var ex=byId(nb.id);if(ex)return ex;
   var c=map.getCenter();nb.d=haversine(c.lat,c.lng,nb.lat,nb.lon);
-  results.push(nb);pushData();
+  results.push(nb);accAdd([nb]);pushData();
   return nb;
 }
 
@@ -1920,6 +1920,7 @@ function stopSearch(){
   }
   toast('Search stopped');
   if(showSaved||showLeads)renderList();
+  else if(ACC.length){accDist();results=ACC.slice();pushData();renderList();}
   else{results=[];pushData();emptyMsg('Pick what to look for','Choose a category above or type something like "bakery" or "yoga".');}
 }
 function scrollToResults(){
@@ -2297,15 +2298,16 @@ $('btnSaved').onclick=function(){
   if(showLeads){showLeads=false;renderLeadbar();pushData();}
   showSaved=!showSaved;this.style.textDecoration=showSaved?'underline':'none';
   if(showSaved){results=Object.keys(saved).map(function(k){return saved[k];});var c=map.getCenter();results.forEach(function(b){b.d=haversine(c.lat,c.lng,b.lat,b.lon);});pushData();}
+  else{accDist();results=ACC.slice();pushData();}
   renderList();
 };
 persistSaved();
 $('btnClear').onclick=function(){
   var n=showSaved?Object.keys(saved).length:results.length;if(!n)return;
-  var custom=results.some(function(b){return b.custom;});
-  if((showSaved||custom)&&!confirm(showSaved?T('Remove all {0} saved businesses?',n):T('Clear all {0} businesses from the list? Businesses you added by hand will be removed too.',n)))return;
+  if(!confirm(showSaved?T('Remove all {0} saved businesses?',n):T('Clear all {0} businesses from the list? Businesses you added by hand will be removed too.',n)))return;
   if(showSaved){saved={};persistSaved();}
-  results=[];IMP=[];capped=false;cur=null;setSel(null);pushData();
+  else{ACC=[];try{localStorage.removeItem('elx_acc');}catch(e){}}
+  results=[];IMP=showSaved?IMP:[];capped=false;cur=null;setSel(null);pushData();
   renderList();
   if(!showSaved)emptyMsg('Pick what to look for','Choose a category above or type something like "bakery" or "yoga".');
 };
@@ -2707,7 +2709,7 @@ function removeBiz(id){
     if(!Object.keys(LEADS).length)leadFilter='all';
     renderLeadbar();
   }else{
-    results=results.filter(function(x){return x.id!==id;});IMP=IMP.filter(function(x){return x.id!==id;});
+    results=results.filter(function(x){return x.id!==id;});IMP=IMP.filter(function(x){return x.id!==id;});if(!showSaved)accDrop(id);
     if(showSaved&&saved[id]){delete saved[id];persistSaved();}
   }
   if(selId===id)setSel(null);
@@ -5114,7 +5116,7 @@ function addOne(v,catSel,where,center){
     b.cat=(catSel==='generic'?GENERIC:catSel&&CAT[catSel]?CAT[catSel]:guessCat(b.name+' '+desc)).id;
     b.status=b.web?'web':(b.social?'social':'unk');
     b.d=haversine(center.lat,center.lng,b.lat,b.lon);
-    results.push(b);pushData();
+    results.push(b);accAdd([b]);pushData();
     if(b.web){try{enrichBrand(b);}catch(e){}}   // a website gives colours, logo, photos, services and hours for the preview
     
     return b;
@@ -5343,13 +5345,40 @@ function readFileText(f){
   });
 }
 // Keeps the imported businesses when a new search replaces the list
+/* The list of businesses is kept (ACC) and saved in this browser (localStorage 'elx_acc'): new searches are ADDED to it,
+   and nothing is removed until the user clears it or removes a business. It comes back after refreshing the page. */
+var ACC=[],ACC_MAX=3000,_accT=null;
+function accSave(){
+  clearTimeout(_accT);
+  _accT=setTimeout(function(){
+    var a=ACC.slice(-ACC_MAX);
+    for(var i=0;i<4;i++){
+      try{localStorage.setItem('elx_acc',JSON.stringify(a));return;}catch(e){a=a.slice(Math.floor(a.length/2));}   // storage full: keep the newest half
+    }
+  },700);
+}
+function accAdd(list){
+  var ix={};ACC.forEach(function(b,i){ix[b.id]=i;});
+  (list||[]).forEach(function(b){
+    if(!b||!b.id)return;
+    if(ix[b.id]!=null)ACC[ix[b.id]]=b;else{ix[b.id]=ACC.length;ACC.push(b);}
+  });
+  if(ACC.length>ACC_MAX){ACC=ACC.slice(-ACC_MAX);}
+  accSave();
+}
+function accDrop(id){ACC=ACC.filter(function(x){return x.id!==id;});accSave();}
+function accRestore(){
+  try{var a=JSON.parse(store('elx_acc')||'[]');if(Array.isArray(a))ACC=a.filter(function(b){return b&&b.id&&b.lat!=null&&b.lon!=null;});}catch(e){ACC=[];}
+  if(!ACC.length)return;
+  accDist();results=ACC.slice();pushData();renderList();
+}
+function accDist(){var c=map?map.getCenter():{lat:CONFIG.CENTER[1],lng:CONFIG.CENTER[0]};ACC.forEach(function(b){b.d=haversine(c.lat,c.lng,b.lat,b.lon);});}
 function withImp(list){
-  if(!IMP.length)return list;
   var seen={},c=map?map.getCenter():null;
   list.forEach(function(b){seen[b.id]=1;});
-  var keep=IMP.filter(function(b){return !seen[b.id];});
-  if(c)keep.forEach(function(b){b.d=haversine(c.lat,c.lng,b.lat,b.lon);});
-  return keep.concat(list);
+  accAdd(IMP);accAdd(list);
+  if(c)ACC.forEach(function(b){if(!seen[b.id])b.d=haversine(c.lat,c.lng,b.lat,b.lon);});
+  return ACC.slice();
 }
 function impFit(list){
   if(!map||!list.length)return;
@@ -5386,7 +5415,7 @@ function importFiles(files){
     var added=[],skipped=0,bad=0,cut=false;
     texts.forEach(function(t){
       var r=impRunText(t,center);
-      r.added.forEach(function(b){results.push(b);IMP.push(b);});
+      r.added.forEach(function(b){results.push(b);IMP.push(b);accAdd([b]);});
       added=added.concat(r.added);skipped+=r.skipped;bad+=r.bad;if(r.cut)cut=true;
     });
     if(!added.length){toast(skipped?'CSV imported: {0} added, {1} skipped':'No businesses found in that file.',0,skipped+bad);return;}
@@ -5725,6 +5754,7 @@ function setLang(l){if(l!==LANG){LANG=l;store('elx_lang',l);refreshUI();}}
 [].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.onclick=function(){setLang(b.dataset.l);};});
 refreshUI();
 initMap();
+accRestore();
 handleHash();
 window.addEventListener('hashchange',handleHash);
 window.addEventListener('keydown',function(e){
