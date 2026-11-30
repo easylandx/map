@@ -508,7 +508,7 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;background:transp
   .leadbar .lb{padding:8px 14px 8px 14px;font-size:.88rem}
   .leadbar select{padding:8px 12px 8px 12px;font-size:16px}
   .lfu input[type=date],.lnotes textarea{font-size:16px}
-  .lseg button{padding:11px 2px 11px 2px}
+  .lseg button{padding:10px 6px}
 }
 
 /* No double-tap zoom on the interface (the map keeps its own gestures) */
@@ -762,6 +762,8 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
 .lseg button.on.s-ask{background:var(--n-violet); color:var(--ink)}
 .lseg button.on.s-ok{background:var(--n-cyan); color:var(--ink)}
 .lseg button.on.s-dnc{background:var(--n-coral); color:var(--ink)}
+.lseg{flex-wrap:nowrap;gap:5px}
+.lseg button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:9px 6px;font-size:.72rem;letter-spacing:-.01em;line-height:1.1;text-align:center}
 .lwarn,#sendBox .modeNote{border:1px solid var(--ink); border-radius:3px; color:var(--ink)}
 .lwarn,#sendBox .modeNote.warn{background:#FFE9A8}
 .lwarn.ok,#sendBox .modeNote.ok{background:#C8FFE0}
