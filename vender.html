@@ -178,8 +178,9 @@ footer{padding-block:8px 36px;font-size:.88rem;color:var(--mute)}
       location.href='whatsapp://send?phone='+WA+'&text='+t;
       setTimeout(function(){document.removeEventListener('visibilitychange',hid);if(!gone&&!document.hidden)location.href=fallback;},1800);
     }else{
-      var w=window.open('https://web.whatsapp.com/send?phone='+WA+'&text='+t,'_blank','noopener');
-      if(!w)location.href=fallback;
+      // With 'noopener' window.open always returns null, so detach the opener by hand to detect real pop-up blocking
+      var w=window.open('https://web.whatsapp.com/send?phone='+WA+'&text='+t,'_blank');
+      if(w)w.opener=null;else location.href=fallback;
     }
   });
   $('map').addEventListener('click',function(){try{localStorage.setItem('elx_lang',LANG);}catch(e){}});
