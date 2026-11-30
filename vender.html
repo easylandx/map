@@ -159,6 +159,9 @@ footer{padding-block:8px 36px;font-size:.88rem;color:var(--mute)}
 
   function clean(v){return String(v||'').replace(/[^\p{L}\p{N}_.@ -]/gu,'').trim().slice(0,40);}
   function link(){var c=clean($('code').value);if(!c)return '';return new URL('index.html?ref='+encodeURIComponent(c),location.href).href;}
+  function mapHref(){var c=clean($('code').value);return 'https://easylandx.github.io/map?lang='+LANG+(c?'&ref='+encodeURIComponent(c):'');}
+  // Remember the seller code in this browser; a new code replaces it, an empty field clears it
+  function saveCode(){var c=clean($('code').value);try{if(c)localStorage.setItem('elx_ref',c);else localStorage.removeItem('elx_ref');}catch(e){}}
   function waHref(){
     var c=clean($('code').value);
     var t=LANG==='es'
@@ -190,7 +193,7 @@ footer{padding-block:8px 36px;font-size:.88rem;color:var(--mute)}
     $('code').placeholder=$('code').getAttribute('data-ph-'+LANG);
     [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-l')===LANG));});
     $('wa').href=waHref();
-    $('map').href='https://easylandx.github.io/map?lang='+LANG;
+    $('map').href=mapHref();
     $('ex').href='https://easylandx.github.io/app/'+(LANG==='es'?'hubes':'hub')+'.html';
     $('yes').href='https://easylandx.github.io/app/yes.html?lang='+LANG;
     [].forEach.call(document.querySelectorAll('[data-al-es]'),function(e){var t=e.getAttribute('data-al-'+LANG);e.setAttribute('aria-label',t);e.setAttribute('title',t);});
@@ -205,14 +208,16 @@ footer{padding-block:8px 36px;font-size:.88rem;color:var(--mute)}
   }
   $('mk').addEventListener('click',make);
   $('code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();make();}});
-  $('code').addEventListener('input',function(){$('wa').href=waHref();if($('out').classList.contains('on'))make();});
+  $('code').addEventListener('input',function(){saveCode();$('wa').href=waHref();$('map').href=mapHref();if($('out').classList.contains('on'))make();});
   $('cp').addEventListener('click',function(){
     var u=$('url').textContent,b=$('cp'),orig=b.textContent;
     function done(){b.textContent=LANG==='es'?'¡Copiado!':'Copied!';setTimeout(function(){b.textContent=orig;},1600);}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){});}
     else{var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}
   });
+  try{$('code').value=clean(localStorage.getItem('elx_ref'));}catch(e){}
   paint();
+  if($('code').value)make();
 })();
 </script>
 </body>
