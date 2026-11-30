@@ -735,6 +735,10 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
 .lt.s-ok{background:var(--n-cyan); color:var(--ink)}
 .lt.s-dnc{background:var(--n-coral); color:var(--ink)}
 .lview button.lt.on{outline:2px solid var(--ink); outline-offset:1px}
+.lview .exp{background:var(--n-cyan); color:var(--ink)}
+.lview input.lq{flex:1 0 100%; min-width:0; box-sizing:border-box; font:inherit; font-size:16px; font-weight:600; color:var(--ink); background:#fff; border:1px solid var(--ink); border-radius:3px; box-shadow:2px 2px 0 var(--ink); padding:9px 12px; margin:0 0 4px; outline:none}
+.lview input.lq::placeholder{color:#4C6074; font-weight:500}
+.lview input.lq:focus{background:var(--n-yellow)}
 .ll .lf{color:var(--mute)} .ll .lf.due{color:var(--coral)}
 .empty{background:rgba(255,255,255,.6); border:1px dashed var(--ink); border-radius:3px; color:var(--mute)}
 .skel{border:1px solid var(--line); border-radius:3px; background:linear-gradient(90deg,rgba(255,255,255,.25) 25%,rgba(255,255,255,.65) 50%,rgba(255,255,255,.25) 75%); background-size:200% 100%}
@@ -2329,8 +2333,9 @@ Object.assign(ES,{'No phone listed: choose the chat in WhatsApp.':'Sin teléfono
  'Do not contact. Sending is blocked for this business.':'No contactar. El envío está bloqueado para este negocio.'});
 var LEADS={};try{LEADS=JSON.parse(store('elx_leads')||'{}')||{};}catch(e){LEADS={};}
 for(var _lk in LEADS){if(!LEADS[_lk])continue;var _s=LEADS[_lk].st;if(_s==='ok'||_s==='ask'||_s==='replied'||_s==='sold')LEADS[_lk].st='sent';}   // old statuses: "First contact" / "Permission given" / "Replied" / "Sold" now all count as "Proposal sent"
-var LIX=null,showLeads=false,leadFilter='all';
+var LIX=null,showLeads=false,leadFilter='all',leadQuery='';
 (function(){var X={
+ 'Search by name':'Buscar por nombre','No leads match “{0}”':'Ningún contacto coincide con «{0}»','Try another name or clear the search.':'Prueba con otro nombre o borra la búsqueda.',
  'Lead tracker':'Seguimiento de contactos','Lead status':'Estado','Status':'Estado','New':'Nuevo','Sent':'Enviado',
  'Follow-up date':'Fecha de seguimiento','+3 days':'+3 días','+1 week':'+1 semana','Clear date':'Borrar fecha','Notes':'Notas',
  'E.g. Spoke to the owner, call back on Monday':'Ej.: hablé con la persona encargada, llamar de nuevo el lunes',
@@ -2397,6 +2402,11 @@ function leadList(){
   var c=map?map.getCenter():{lat:CONFIG.CENTER[1],lng:CONFIG.CENTER[0]};
   return Object.keys(LEADS).map(function(k){var l=LEADS[k];if(!l.b||l.b.lat==null)return null;var x=Object.assign({},l.b);x.id=k;x.d=haversine(c.lat,c.lng,x.lat,x.lon);return x;}).filter(Boolean);
 }
+function leadQMatch(b){var q=normName(leadQuery);return !q||normName(b.name).indexOf(q)>-1;}
+function leadSearchHTML(){return '<input type="search" class="lq" id="leadQ" autocomplete="off" enterkeyhint="search" placeholder="🔍 '+esc(T('Search by name'))+'" aria-label="'+esc(T('Search by name'))+'" value="'+esc(leadQuery)+'">';}
+function wireLeadSearch(){var q=$('leadQ');if(!q)return;
+  q.oninput=function(){var pos=q.selectionStart;leadQuery=q.value;renderList();var n=$('leadQ');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
+}
 function leadPass(b){
   if(leadFilter==='all')return true;
   var l=leadOf(b);if(leadFilter==='due')return isDue(l);
@@ -2420,12 +2430,12 @@ function leadLine(b){
   return s+'</small>';
 }
 function leadHeader(rows){
-  var cnt={},due=0,k,h='<div class="lview">';
+  var cnt={},due=0,k,h='<div class="lview">'+leadSearchHTML();
   LSTAT.forEach(function(x){cnt[x]=0;});for(k in LEADS){cnt[LEADS[k].st]=(cnt[LEADS[k].st]||0)+1;if(isDue(LEADS[k]))due++;}
   LSTAT.forEach(function(s){h+='<button type="button" class="lt s-'+s+(leadFilter===s?' on':'')+'" data-f="'+s+'">'+esc(T(LLAB[s]))+' '+cnt[s]+'</button>';});
   if(due)h+='<button type="button" class="lt s-due'+(leadFilter==='due'?' on':'')+'" data-f="due">📅 '+due+'</button>';
   var fl={due:'Follow-up due'}[leadFilter]||LLAB[leadFilter],
-      clrLbl=leadFilter==='all'?T('Clear all leads')+' ('+rows.length+')':T('Clear {0}',T(fl))+' ('+rows.length+')';
+      clrLbl=leadQuery?T('Clear {0}','«'+leadQuery+'»')+' ('+rows.length+')':leadFilter==='all'?T('Clear all leads')+' ('+rows.length+')':T('Clear {0}',T(fl))+' ('+rows.length+')';
   return h+'<button type="button" class="clr" id="leadClr">🗑 '+esc(clrLbl)+'</button><button type="button" class="exp" id="leadExp">⬇ '+esc(T('Export CSV'))+' ('+rows.length+')</button></div>';
 }
 function wireLeadHeader(rows){
@@ -2434,17 +2444,18 @@ function wireLeadHeader(rows){
   });
   var ex=$('leadExp');if(ex)ex.onclick=function(){exportCSV(rows);};
   var cl=$('leadClr');if(cl)cl.onclick=function(){clearLeads(rows);};
+  wireLeadSearch();
 }
 // Deletes the leads shown (all of them, or just the ones matching the status filter). Asks first and points to the CSV backup.
 function clearLeads(rows){
-  var all=leadFilter==='all',n=all?Object.keys(LEADS).length:rows.length;if(!n)return;
-  var fl={due:'Follow-up due'}[leadFilter]||LLAB[leadFilter];
+  var all=leadFilter==='all'&&!leadQuery,n=all?Object.keys(LEADS).length:rows.length;if(!n)return;
+  var fl=leadQuery?'«'+leadQuery+'»':({due:'Follow-up due'}[leadFilter]||LLAB[leadFilter]);
   var msg=all?T('Delete all {0} leads? Their status, notes and follow-up dates will be lost and this cannot be undone. Tip: press Export CSV first to keep a backup.',n)
-             :T('Delete the {0} leads in \"{1}\"? Their status, notes and follow-up dates will be lost and this cannot be undone. Tip: press Export CSV first to keep a backup.',n,T(fl));
+             :T('Delete the {0} leads in \"{1}\"? Their status, notes and follow-up dates will be lost and this cannot be undone. Tip: press Export CSV first to keep a backup.',n,leadQuery?fl:T(fl));
   if(!confirm(msg))return;
   if(all)LEADS={};else rows.forEach(function(r){delete LEADS[r.id];});
   saveLeads();
-  if(!Object.keys(LEADS).length)leadFilter='all';
+  if(!Object.keys(LEADS).length){leadFilter='all';leadQuery='';}
   renderLeadbar();pushData();renderList();
   toast('Leads deleted: {0}',n);
 }
@@ -2635,7 +2646,7 @@ function hasWa(b){return !!b.wa||phoneList(b.phone).some(function(x){return x.m;
 function hasIg(b){return !!igHandleOf(b)||/instagram\.com\/[\w.]+/i.test(String((b&&b.guess&&b.guess.ig)||''));}
 function hasFb(b){return !!fbOf(b);}
 function visibleRows(){
-  if(showLeads){var lr=leadList().filter(leadPass);lr.sort(leadSort);return lr;}
+  if(showLeads){var lr=leadList().filter(leadPass).filter(leadQMatch);lr.sort(leadSort);return lr;}
   var onlyWeb=$('fWeb').checked,onlyWa=$('fWa').checked,onlyIg=$('fIg').checked,onlyFb=$('fFb').checked;
   // several ticked boxes = OR: a business shows if it matches ANY of them (no box ticked = everything)
   var anyF=onlyWeb||onlyWa||onlyIg||onlyFb;
@@ -2657,6 +2668,10 @@ function renderList(){
   $('lblIg').textContent=T('Instagram')+(results.length?' '+results.filter(hasIg).length:'');
   $('lblFb').textContent=T('Facebook')+(results.length?' '+results.filter(hasFb).length:'');
   if(!rows.length){
+    if(showLeads&&leadQuery&&Object.keys(LEADS).length){
+      $('list').innerHTML='<div class="lview">'+leadSearchHTML()+'</div><div class="empty"><b>'+esc(T('No leads match “{0}”',leadQuery))+'</b>'+esc(T('Try another name or clear the search.'))+'</div>';
+      wireLeadSearch();return;
+    }
     if(showLeads)emptyMsg(Object.keys(LEADS).length?'No leads with this status':'No leads yet',Object.keys(LEADS).length?'Change the status filter above to see the others.':'Mark a business as Sent, or add a note or a follow-up date, and it appears here.');
     else if(results.length&&leadFilter!=='all')emptyMsg('No businesses match this status','Change the status filter above.');
     else if(results.length&&['fWeb','fNoWeb','fWa','fIg','fFb'].filter(function(i){return $(i).checked;}).length>1)emptyMsg('None match the ticked filters','Untick some of the boxes to see more, or search another category.');
