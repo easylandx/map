@@ -181,6 +181,10 @@ form{padding:8px 16px 4px;display:grid;gap:8px}
 #helpBody .hi b{display:block;font-size:.92rem}
 #helpBody .hi span.d{display:block;font-size:.84rem;color:var(--mute);line-height:1.4}
 #helpBody .hi .why{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--soft-teal);color:var(--teal);font-size:.84rem;font-weight:700;line-height:1.4}
+#helpBody .sellLink{display:block;margin-top:9px;padding:11px 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--soft-teal);color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.45}
+#helpBody .sellLink b{font-size:.9rem;color:var(--teal);margin-bottom:4px}
+#helpBody .sellLink span{display:block;color:var(--mute)}
+#helpBody .sellLink strong{display:block;margin-top:7px;color:var(--teal);font-size:.82rem}
 #tip{position:fixed;z-index:300;left:0;top:0;width:max-content;max-width:min(260px,calc(100vw - 16px));background:var(--ink);color:#fff;padding:7px 11px;border-radius:10px;font-size:.78rem;font-weight:600;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #tip.on{opacity:1}
 #list .biz{touch-action:pan-y;-webkit-user-select:none;user-select:none}
@@ -5729,9 +5733,21 @@ var HELP=[
  ['🧭',E('Map and tips','Mapa y consejos'),E('3D switches the buildings on or off. EN / ES changes the language. Hover over any button (or press and hold it on a phone) to see what it does.','3D activa o desactiva los edificios. EN / ES cambia el idioma. Pasa el ratón por cualquier botón (o mantenlo pulsado en el móvil) para ver qué hace.')]
 ];
 ES['Help']='Ayuda';ES['Got it']='Entendido';
+ES['Sell websites and apps with your own link']='Vende webs y apps con tu propio enlace';
+ES['Send businesses on the map a website mockup with your personal link. If they click “I want this website”, we prepare the proposal and, when they order and pay, you receive a 50% commission.']='Envía a negocios del mapa una maqueta de su web con tu enlace personal. Si pulsan “Quiero esta web”, preparamos la propuesta y, cuando la encargan y la pagan, recibes una comisión del 50%.';
+ES['Your name or code / Create my link']='Tu nombre o código / Crear mi enlace';
 function buildHelp(){
   $('helpT').textContent=T('Help');$('helpClose').textContent=T('Got it');
-  $('helpBody').innerHTML=HELP.map(function(h){return '<div class="hi"><span class="e">'+h[0]+'</span><div><b>'+esc(T(h[1]))+'</b><span class="d">'+esc(T(h[2]))+'</span>'+(h[3]?'<span class="why">'+esc(T(h[3]))+'</span>':'')+'</div></div>';}).join('');
+  $('helpBody').innerHTML=HELP.map(function(h,i){
+    var sell='';
+    if(i===0){
+      sell='<a class="sellLink" href="https://easylandx.github.io/map/vender.html" target="_blank" rel="noopener noreferrer">'+
+        '<b>'+esc(T('Sell websites and apps with your own link'))+'</b>'+
+        '<span>'+esc(T('Send businesses on the map a website mockup with your personal link. If they click “I want this website”, we prepare the proposal and, when they order and pay, you receive a 50% commission.'))+'</span>'+
+        '<strong>'+esc(T('Your name or code / Create my link'))+' ↗</strong></a>';
+    }
+    return '<div class="hi"><span class="e">'+h[0]+'</span><div><b>'+esc(T(h[1]))+'</b><span class="d">'+esc(T(h[2]))+'</span>'+(h[3]?'<span class="why">'+esc(T(h[3]))+'</span>':'')+sell+'</div></div>';
+  }).join('');
   $('btnHelp').setAttribute('aria-label',T('Help'));
 }
 function openHelp(){buildHelp();$('mHelp').hidden=false;$('helpBox').scrollTop=0;setTimeout(function(){try{$('helpClose').focus();}catch(e){}},40);}
