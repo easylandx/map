@@ -3251,18 +3251,15 @@ $('vBack').onclick=function(){$('viewer').hidden=true;$('vFrame').src='about:bla
 
 /* ================= PREVIEW GENERATOR ================= */
 var THEMES=[
- {id:'auto',name:'Per sector',c:'conic-gradient(#4f6b4a,#e2a354,#ff6b1a,#1d3a6e,#9d3d62,#4f6b4a)',bg1:'#e1e6ef',bg2:'#e1e6ef',bg3:'#f4f5f7',acc:'#1d3a6e',ink:'#142038',on:'#ffffff'},
- {id:'sun',name:'Orange',c:'#ff5a1f',bg1:'#ffe1d0',bg2:'#ffb088',bg3:'#fff3ec',acc:'#ff5a1f',ink:'#2a1000',on:'#1f0b00'},
- {id:'fresh',name:'Green',c:'#00e676',bg1:'#d6ffe9',bg2:'#7dffb8',bg3:'#effff6',acc:'#00e676',ink:'#00331a',on:'#00240f'},
+ {id:'auto',name:'Per sector',c:'conic-gradient(#00b8ff,#00e676,#ffea00,#ff2a3d,#ff2bd6,#00b8ff)',bg1:'#d4f1ff',bg2:'#d4f1ff',bg3:'#eefaff',acc:'#00b8ff',ink:'#00263a',on:'#001a29'},
  {id:'lagoon',name:'Blue',c:'#00b8ff',bg1:'#d4f1ff',bg2:'#7fd9ff',bg3:'#eefaff',acc:'#00b8ff',ink:'#00263a',on:'#001a29'},
- {id:'bloom',name:'Pink',c:'#ff2bd6',bg1:'#ffd6f7',bg2:'#ff8fe9',bg3:'#fff0fc',acc:'#ff2bd6',ink:'#3d0033',on:'#2a0023'},
- {id:'citrus',name:'Lime',c:'#c6ff00',bg1:'#f4ffc2',bg2:'#d9ff4d',bg3:'#fbffe6',acc:'#c6ff00',ink:'#243300',on:'#1a2400'},
- {id:'teal',name:'Teal',c:'#0d9488',bg1:'#d9f5f1',bg2:'#a3e6dd',bg3:'#effbf9',acc:'#0d9488',ink:'#0b3b37',on:'#ffffff'},
- {id:'violet',name:'Purple',c:'#7c3aed',bg1:'#efe5ff',bg2:'#d4bfff',bg3:'#f8f3ff',acc:'#7c3aed',ink:'#2a1252',on:'#ffffff'},
- {id:'brand',name:'Yellow',c:'#ffea00',bg1:'#fffbb8',bg2:'#fff04d',bg3:'#fffde6',acc:'#ffea00',ink:'#332e00',on:'#262200'}
+ {id:'fresh',name:'Green',c:'#00e676',bg1:'#d6ffe9',bg2:'#7dffb8',bg3:'#effff6',acc:'#00e676',ink:'#00331a',on:'#00240f'},
+ {id:'sun',name:'Red',c:'#ff2a3d',bg1:'#ffd9de',bg2:'#ff8a98',bg3:'#fff0f2',acc:'#ff2a3d',ink:'#33000a',on:'#ffffff'},
+ {id:'brand',name:'Yellow',c:'#ffea00',bg1:'#fffbb8',bg2:'#fff04d',bg3:'#fffde6',acc:'#ffea00',ink:'#332e00',on:'#262200'},
+ {id:'bloom',name:'Pink',c:'#ff2bd6',bg1:'#ffd6f7',bg2:'#ff8fe9',bg3:'#fff0fc',acc:'#ff2bd6',ink:'#3d0033',on:'#2a0023'}
 ];
-(function(){var X={'Per sector':'Del sector','Orange':'Naranja','Green':'Verde','Blue':'Azul','Pink':'Rosa','Lime':'Lima','Yellow':'Amarillo','Teal':'Turquesa','Purple':'Morado'};Object.keys(X).forEach(function(k){ES[k]=X[k];});})();
-var GROUP_THEME={beauty:'bloom',food:'sun',fitness:'fresh',mind:'lagoon',pro:'lagoon',creative:'citrus',pets:'citrus',events:'bloom',outdoor:'fresh',generic:'sun'};
+(function(){var X={'Per sector':'Del sector','Red':'Rojo','Green':'Verde','Blue':'Azul','Pink':'Rosa','Yellow':'Amarillo'};Object.keys(X).forEach(function(k){ES[k]=X[k];});})();
+var GROUP_THEME={beauty:'bloom',food:'sun',fitness:'fresh',mind:'lagoon',pro:'lagoon',creative:'brand',pets:'brand',events:'bloom',outdoor:'fresh',generic:'sun'};
 var COPY={
  beauty:{h:'Look and feel your best at {n}',s:'Services, prices and booking on one clean page.',cta:'Book now',f1:'Services & prices'},
  food:{h:'Good food, easy to find: {n}',s:'Menu, hours and directions one tap away.',cta:'Reserve a table',f1:'Menu & highlights'},
@@ -3276,7 +3273,8 @@ var COPY={
  generic:{h:'Meet {n}',s:'Everything your customers need to know, in one place.',cta:'Get in touch',f1:'What we offer'}
 };
 function copyFor(b){var g=COPY[catOf(b).group]||COPY.generic;return{h:T(g.h).replace('{n}',b.name),s:T(g.s),cta:T(g.cta),f1:T(g.f1)};}
-function themeById(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)return THEMES[i];return THEMES[0];}
+var OLD_THEME={citrus:'brand',teal:'lagoon',violet:'bloom',brandc:'auto'};
+function themeById(id){id=OLD_THEME[id]||id;for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)return THEMES[i];return THEMES[0];}
 var pvB=null,pvT=null;
 /* ---------- Brand kit: colours, logo, photos, services and hours taken from the business's own page / Instagram ---------- */
 var pvBrandOn=true,pvPicked=false,BRANDP={},pvPhotosOn=false;   // photos of the business travel in the proposal only when ticked
@@ -3293,7 +3291,7 @@ function hasBrandTheme(){return brandDefault()==='brandc';}
 /* The business's own colour is its own slot ('brandc', right after "Per sector"); the fixed neon-yellow slot keeps id 'brand'. */
 function setBrandTheme(br){
   for(var i=THEMES.length-1;i>=0;i--)if(THEMES[i].id==='brandc')THEMES.splice(i,1);
-  if(br&&br.k&&hex6(br.k))THEMES.splice(1,0,themeFromColor(br.k));
+  /* the business colour is no longer offered as a swatch (could be brown) */
 }
 function brandDefault(){return(THEMES[1]&&THEMES[1].id==='brandc')?'brandc':'auto';}
 function applyBrandTheme(){   // when the colour was not chosen by hand: their brand colour wins, otherwise leave the current colour
@@ -3534,29 +3532,29 @@ var ELX_AUTO={hair:'belleza',restaurant:'hosteleria',cafe:'hosteleria',bakery:'p
 var ELX_LAYOUT={general:'generic',revista:'hair beauty tattoo pottery art jewelry photo pets florist nails lashes makeup mural',carta:'restaurant cafe bakery pastry choc cheese',horario:'fitness yoga pilates dance music language driving meditation sound firstaid foodstore selfdefense',consulta:'lawyer finance realestate therapy wellness health carrepair trades locksmith tailor laundry interior garden bike nutrition wellcoach tarot holistic hypnosis reiki physio podiatry dentist vet plumber electrician hvac windows cleaning moving detailing linkedin leadership organizer emergency prepper',escaparate:'boutique gift books toys herbal generic optician luthier zerowaste bugout water solar',escapada:'stay outdoor party escape coworking photobooth band magic ski bees horse camping offgrid homestead permaculture'};
 /* palette: background, card, text, accent, text on accent, soft band */
 var ELX_PAL=[
- ['generic',['#f5f6f7','#ffffff','#1d2733','#0f766e','#ffffff','#e1ebea']],
- ['hair',['#f3f4ee','#ffffff','#1f2a22','#4f6b4a','#ffffff','#dfe6d5']],
- ['beauty nails lashes makeup',['#fbf3f1','#ffffff','#3b1f2b','#9d3d62','#ffffff','#f3dcdf']],
- ['tattoo',['#141211','#221e1c','#f4ece2','#d9a15b','#1b130a','#2b2522']],
- ['pottery art jewelry photo luthier zerowaste mural',['#f6f1ea','#fffdf9','#2d241d','#a4502f','#ffffff','#eadfd0']],
- ['pets vet',['#fff9e6','#ffffff','#15364a','#1677a8','#ffffff','#d9eff8']],
- ['florist',['#f4f7f1','#ffffff','#173328','#c7503f','#ffffff','#dcebdd']],
- ['restaurant cheese',['#1d1113','#2c1b1e','#f8ecdf','#e2a354','#24130a','#3a2327']],
- ['cafe choc',['#efe6da','#fffaf3','#33231a','#1f6152','#ffffff','#e0d1bd']],
- ['bakery pastry',['#fdf3e6','#ffffff','#46240f','#b85c1e','#ffffff','#f8dfc2']],
- ['fitness driving',['#101113','#1b1d21','#f5f5f2','#ff6b1a','#190a00','#26292f']],
- ['yoga pilates',['#f2efe9','#ffffff','#2e2a33','#6d5a8c','#ffffff','#e3dceb']],
- ['dance music',['#1c1020','#2a1930','#fbeefa','#f2b441','#241500','#3a2342']],
- ['language',['#f3fbf7','#ffffff','#163b33','#d9573f','#ffffff','#d5f0e4']],
- ['lawyer finance linkedin leadership organizer',['#f4f5f7','#ffffff','#142038','#1d3a6e','#ffffff','#e1e6ef']],
- ['therapy wellness health nutrition wellcoach tarot holistic meditation hypnosis sound reiki physio podiatry dentist optician',['#f1f7f8','#ffffff','#173540','#2b7284','#ffffff','#dcecef']],
- ['realestate interior garden',['#f5f6f1','#ffffff','#1d2d24','#2f6b4f','#ffffff','#e2eadd']],
- ['carrepair trades locksmith tailor laundry bike plumber electrician hvac windows cleaning moving detailing',['#eef0f2','#ffffff','#1c242c','#c0362c','#ffffff','#dde1e6']],
- ['boutique gift toys',['#faf5ef','#ffffff','#33271f','#b5543a','#ffffff','#efe2d3']],
- ['books coworking',['#f6f3ea','#ffffff','#23271f','#7a5c12','#ffffff','#ebe4cc']],
- ['herbal emergency prepper bugout water solar firstaid foodstore selfdefense',['#f2f6f9','#ffffff','#182c3c','#22638f','#ffffff','#dde9f2']],
- ['stay outdoor ski bees horse camping offgrid homestead permaculture',['#f3efe6','#fffdf8','#25301f','#566b2f','#ffffff','#e3ddc9']],
- ['party escape photobooth band magic',['#13213a','#1d2e4d','#f4f7ff','#ff7d6b','#240600','#283c62']]
+ ['generic',['#eefaff','#ffffff','#00263a','#00b8ff','#001a29','#d4f1ff']],
+ ['hair',['#fff0fc','#ffffff','#3d0033','#ff2bd6','#2a0023','#ffd6f7']],
+ ['beauty nails lashes makeup',['#fff0fc','#ffffff','#3d0033','#ff2bd6','#2a0023','#ffd6f7']],
+ ['tattoo',['#fff0f2','#ffffff','#33000a','#ff2a3d','#ffffff','#ffd9de']],
+ ['pottery art jewelry photo luthier zerowaste mural',['#fffde6','#ffffff','#332e00','#ffea00','#262200','#fffbb8']],
+ ['pets vet',['#eefaff','#ffffff','#00263a','#00b8ff','#001a29','#d4f1ff']],
+ ['florist',['#fff0fc','#ffffff','#3d0033','#ff2bd6','#2a0023','#ffd6f7']],
+ ['restaurant cheese',['#fff0f2','#ffffff','#33000a','#ff2a3d','#ffffff','#ffd9de']],
+ ['cafe choc',['#fffde6','#ffffff','#332e00','#ffea00','#262200','#fffbb8']],
+ ['bakery pastry',['#fff0fc','#ffffff','#3d0033','#ff2bd6','#2a0023','#ffd6f7']],
+ ['fitness driving',['#fff0f2','#ffffff','#33000a','#ff2a3d','#ffffff','#ffd9de']],
+ ['yoga pilates',['#effff6','#ffffff','#00331a','#00e676','#00240f','#d6ffe9']],
+ ['dance music',['#fff0fc','#ffffff','#3d0033','#ff2bd6','#2a0023','#ffd6f7']],
+ ['language',['#eefaff','#ffffff','#00263a','#00b8ff','#001a29','#d4f1ff']],
+ ['lawyer finance linkedin leadership organizer',['#eefaff','#ffffff','#00263a','#00b8ff','#001a29','#d4f1ff']],
+ ['therapy wellness health nutrition wellcoach tarot holistic meditation hypnosis sound reiki physio podiatry dentist optician',['#effff6','#ffffff','#00331a','#00e676','#00240f','#d6ffe9']],
+ ['realestate interior garden',['#effff6','#ffffff','#00331a','#00e676','#00240f','#d6ffe9']],
+ ['carrepair trades locksmith tailor laundry bike plumber electrician hvac windows cleaning moving detailing',['#fff0f2','#ffffff','#33000a','#ff2a3d','#ffffff','#ffd9de']],
+ ['boutique gift toys',['#fffde6','#ffffff','#332e00','#ffea00','#262200','#fffbb8']],
+ ['books coworking',['#eefaff','#ffffff','#00263a','#00b8ff','#001a29','#d4f1ff']],
+ ['herbal emergency prepper bugout water solar firstaid foodstore selfdefense',['#effff6','#ffffff','#00331a','#00e676','#00240f','#d6ffe9']],
+ ['stay outdoor ski bees horse camping offgrid homestead permaculture',['#effff6','#ffffff','#00331a','#00e676','#00240f','#d6ffe9']],
+ ['party escape photobooth band magic',['#fffde6','#ffffff','#332e00','#ffea00','#262200','#fffbb8']]
 ];
 /* hero title for every category. Spanish | English */
 var ELX_HEAD={
@@ -4347,7 +4345,7 @@ function stepPreview(d){
   var nt=THEMES[(ti+d+THEMES.length)%THEMES.length];   // next / previous colour as well
   select(nb.id,true);        // keeps the map and the detail panel in step with the preview
   var hasK=nb.brand&&nb.brand.k;
-  openPreview(nb,hasK?'brandc':nt.id);pvPicked=!(nb.brand===undefined||hasK);buildThemes();
+  openPreview(nb,nt.id);pvPicked=true;buildThemes();
   
 }
 /* Auto-play: moves on to the next business every few seconds, stops at the end of the list */
