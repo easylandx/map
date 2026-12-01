@@ -672,7 +672,7 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
 .clearrow button{background:var(--n-coral); color:var(--ink)}
 .clearrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 5px}
 .clearrow .expgrp{display:inline-flex;gap:5px}
-#btnExpCsv,#btnExpJson{background:var(--n-cyan)}
+#btnExpCsv,#btnExpJson,#btnExpVcf{background:var(--n-cyan)}
 #here{background:var(--n-cyan)}
 #tools button{background:var(--n-violet); border-radius:3px; font-weight:600}
 .back,.dnav .pn button{background:var(--n-cyan)}
@@ -901,7 +901,7 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
     </div>
   </div>
   <div class="leadbar" id="leadbar"></div>
-  <div class="clearrow" id="clearRow" hidden><button type="button" id="btnClear">🗑 Clear all</button> <button type="button" id="btnFind">🔎 Find data</button> <span class="expgrp"><button type="button" id="btnExpCsv">⬇ CSV</button><button type="button" id="btnExpJson">⬇ JSON</button></span></div>
+  <div class="clearrow" id="clearRow" hidden><button type="button" id="btnClear">🗑 Clear all</button> <button type="button" id="btnFind">🔎 Find data</button> <span class="expgrp"><button type="button" id="btnExpCsv">⬇ CSV</button><button type="button" id="btnExpJson">⬇ JSON</button><button type="button" id="btnExpVcf">⬇ VCF</button></span></div>
   <div class="lhead"><span class="n" id="count"></span><button class="sl" id="btnSaved" type="button" hidden>★ Saved (0)</button></div>
   <section id="list"></section>
   <section id="detail" hidden></section>
@@ -2359,7 +2359,7 @@ var LIX=null,showLeads=false,leadFilter='all',leadQuery='';
  'No leads yet':'Aún no hay contactos en seguimiento','Mark a business as Sent, or add a note or a follow-up date, and it appears here.':'Marca un negocio como Enviado, o añade una nota o una fecha de seguimiento, y aparecerá aquí.',
  'No leads with this status':'Ningún contacto con este estado','Change the status filter above to see the others.':'Cambia el filtro de estado de arriba para ver el resto.',
  'No businesses match this status':'Ningún negocio con este estado','Change the status filter above.':'Cambia el filtro de estado de arriba.',
- 'Export CSV':'Exportar CSV','Export JSON':'Exportar JSON','CSV downloaded':'CSV descargado','Already contacted':'Ya contactado',
+ 'Export CSV':'Exportar CSV','Export JSON':'Exportar JSON','Export VCF':'Exportar VCF','VCF downloaded':'VCF descargado','CSV downloaded':'CSV descargado','Already contacted':'Ya contactado',
  'Name':'Nombre','Category':'Categoría','Phone':'Teléfono','WhatsApp link':'Enlace de WhatsApp','Website':'Web','Social':'Redes sociales','Address':'Dirección','Google Maps':'Google Maps',
  'First contacted':'Primer contacto','Last updated':'Última actualización','Website status':'Estado de la web'
 };Object.keys(X).forEach(function(k){if(ES[k]==null)ES[k]=X[k];});})();
@@ -2445,7 +2445,7 @@ function leadHeader(rows){
   if(due)h+='<button type="button" class="lt s-due'+(leadFilter==='due'?' on':'')+'" data-f="due">📅 '+due+'</button>';
   var fl={due:'Follow-up due'}[leadFilter]||LLAB[leadFilter],
       clrLbl=leadQuery?T('Clear {0}','«'+leadQuery+'»')+' ('+rows.length+')':leadFilter==='all'?T('Clear all leads')+' ('+rows.length+')':T('Clear {0}',T(fl))+' ('+rows.length+')';
-  return h+'<button type="button" class="clr" id="leadClr">🗑 '+esc(clrLbl)+'</button><button type="button" class="exp" id="leadExp">⬇ '+esc(T('Export CSV'))+' ('+rows.length+')</button><button type="button" class="exp" id="leadExpJ">⬇ '+esc(T('Export JSON'))+' ('+rows.length+')</button></div>';
+  return h+'<button type="button" class="clr" id="leadClr">🗑 '+esc(clrLbl)+'</button><button type="button" class="exp" id="leadExp">⬇ '+esc(T('Export CSV'))+' ('+rows.length+')</button><button type="button" class="exp" id="leadExpJ">⬇ '+esc(T('Export JSON'))+' ('+rows.length+')</button><button type="button" class="exp" id="leadExpV">⬇ '+esc(T('Export VCF'))+' ('+rows.length+')</button></div>';
 }
 function wireLeadHeader(rows){
   [].forEach.call($('list').querySelectorAll('.lview [data-f]'),function(bt){
@@ -2453,6 +2453,7 @@ function wireLeadHeader(rows){
   });
   var ex=$('leadExp');if(ex)ex.onclick=function(){exportCSV(rows);};
   var exj=$('leadExpJ');if(exj)exj.onclick=function(){exportLeadsJSON(rows);};
+  var exv=$('leadExpV');if(exv)exv.onclick=function(){exportVCF(rows,true);};
   var cl=$('leadClr');if(cl)cl.onclick=function(){clearLeads(rows);};
   wireLeadSearch();
 }
@@ -2653,7 +2654,36 @@ function exportLeadsJSON(rows){
   dlFile('easylandx-leads-'+todayStr()+'.json',JSON.stringify(out,null,2),'application/json;charset=utf-8');
   toast('JSON downloaded');
 }
+/* ---- VCF (vCard 3.0): opens in Contacts on iPhone, Android and desktop ---- */
+function vEsc(v){return String(v==null?'':v).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
+function vFold(line){var out=[],n=70;while(line.length>n){out.push(line.slice(0,n));line=' '+line.slice(n);n=69;}out.push(line);return out.join('\r\n');}
+function bizVCard(b,withLead){
+  var r=bizRec(b),L=['BEGIN:VCARD','VERSION:3.0','FN:'+vEsc(r.name),'N:'+vEsc(r.name)+';;;;','ORG:'+vEsc(r.name)];
+  if(r.category)L.push('CATEGORIES:'+vEsc(r.category));
+  var dg=function(x){return String(x||'').replace(/\D/g,'');};
+  if(r.phone)L.push('TEL;TYPE=WORK,VOICE:'+vEsc(r.phone));
+  if(r.whatsapp&&dg(r.whatsapp)!==dg(r.phone))L.push('TEL;TYPE=CELL:'+vEsc(r.whatsapp));
+  if(r.email)L.push('EMAIL;TYPE=INTERNET,WORK:'+vEsc(r.email));
+  if(r.website)L.push('URL:'+r.website);
+  if(r.instagram)L.push('URL;TYPE=Instagram:'+r.instagram);
+  if(r.facebook)L.push('URL;TYPE=Facebook:'+r.facebook);
+  if(r.address)L.push('ADR;TYPE=WORK:;;'+vEsc(r.address)+';;;;');
+  if(r.latitude!=null&&r.longitude!=null)L.push('GEO:'+r.latitude+';'+r.longitude);
+  var note=[];
+  if(r.hours)note.push(r.hours);
+  if(r.googleMaps)note.push(r.googleMaps);
+  if(withLead&&r.lead){var l=r.lead;note.push(T(LLAB[l.status]||LLAB.new)+(l.followUp?' · '+l.followUp:''));if(l.notes)note.push(l.notes);}
+  if(note.length)L.push('NOTE:'+vEsc(note.join('\n')));
+  L.push('END:VCARD');
+  return L.map(vFold).join('\r\n');
+}
+function exportVCF(rows,leads){
+  if(!rows||!rows.length){toast('Nothing to export yet.');return;}
+  dlFile('easylandx-'+(leads?'leads':'businesses')+'-'+todayStr()+'.vcf',rows.map(function(b){return bizVCard(b,leads);}).join('\r\n')+'\r\n','text/vcard;charset=utf-8');
+  toast('VCF downloaded');
+}
 $('btnExpCsv').onclick=function(){exportBizCSV(visibleRows());};
+$('btnExpVcf').onclick=function(){exportVCF(visibleRows(),false);};
 $('btnExpJson').onclick=function(){exportBizJSON(visibleRows());};
 
 /* ===== Phone numbers: read every phone-like tag, split combined fields, tell mobile from landline ===== */
@@ -5630,6 +5660,7 @@ var TIPS={
  btnClear:E('Remove every business from the list','Quitar todos los negocios de la lista'),
  btnExpCsv:E('Download the businesses in the list as a CSV file (opens in Excel)','Descargar los negocios de la lista como archivo CSV (se abre en Excel)'),
  btnExpJson:E('Download the businesses in the list as a JSON file','Descargar los negocios de la lista como archivo JSON'),
+ btnExpVcf:E('Download the businesses in the list as a VCF file (phone contacts)','Descargar los negocios de la lista como archivo VCF (contactos del móvil)'),
  btnFind:E('Look up the website, Instagram and phone of each business','Buscar la web, el Instagram y el teléfono de cada negocio'),
  btnFindOne:E('Look up the website, Instagram, email and phone of just this business and update the preview with what is found','Busca la web, el Instagram, el email y el teléfono de solo este negocio y actualiza la vista previa con lo que encuentre'),
  here:E('Search the area you are looking at on the map','Buscar en la zona que ves en el mapa'),
@@ -5641,6 +5672,7 @@ var TIPS={
  leadClr:E('Delete these leads (ask first)','Eliminar estos leads (pregunta antes)'),
  leadExp:E('Download these leads as a CSV file','Descargar estos leads en un archivo CSV'),
  leadExpJ:E('Download these leads as a JSON file','Descargar estos leads en un archivo JSON'),
+ leadExpV:E('Download these leads as a VCF file (phone contacts)','Descargar estos leads en un archivo VCF (contactos del móvil)'),
  dBackBtn:E('Back to the list of results','Volver a la lista de resultados'),
  dPrevBiz:E('Previous business in the list','Negocio anterior de la lista'),
  dNextBiz:E('Next business in the list','Negocio siguiente de la lista'),
@@ -5860,9 +5892,9 @@ var HELP=[
  ['✨',E('Preview a page','Ver una página'),E('See a sample website made for that business. Change its colors, switch between phone and computer, or see it in AR.','Mira una web de muestra hecha para ese negocio. Cambia los colores, alterna móvil y ordenador, o velo en RA.')],
  ['💬',E('Send it','Enviarla'),E('Send the preview by WhatsApp, Instagram, Facebook, email or SMS. Nothing is sent until you press send yourself.','Envía la vista previa por WhatsApp, Instagram, Facebook, correo o SMS. No se envía nada hasta que tú pulses enviar.')],
  ['✏️',E('Message templates','Plantillas de mensajes'),E('Use "Edit templates" to change the message for each channel and category.','Usa "Editar plantillas" para cambiar el mensaje de cada canal y categoría.')],
- ['★',E('Save and Leads','Guardar y Leads'),E('The star saves a business. Leads remembers who you contacted, with notes and follow-up dates, and can export a CSV or JSON.','La estrella guarda un negocio. Leads recuerda a quién contactaste, con notas y fechas de seguimiento, y puede exportar un CSV o JSON.')],
+ ['★',E('Save and Leads','Guardar y Leads'),E('The star saves a business. Leads remembers who you contacted, with notes and follow-up dates, and can export a CSV, JSON or VCF.','La estrella guarda un negocio. Leads recuerda a quién contactaste, con notas y fechas de seguimiento, y puede exportar un CSV, JSON o VCF.')],
  ['＋',E('Add a business','Añadir un negocio'),E('Add one by name, Instagram @handle or website, or paste a whole list at once.','Añade uno por nombre, @usuario de Instagram o web, o pega una lista entera.')],
- ['📥',E('Import and export','Importar y exportar'),E('Tap CSV, or drop a CSV or JSON file anywhere on the page, to add every business in it. Useful columns: name, phone, website, @instagram, address. The ⬇ CSV and ⬇ JSON buttons next to Clear all download the businesses in the list.','Toca CSV, o suelta un archivo CSV o JSON en cualquier parte de la página, para añadir todos sus negocios. Columnas útiles: nombre, teléfono, web, @instagram, dirección. Los botones ⬇ CSV y ⬇ JSON, junto a Borrar todo, descargan los negocios de la lista.')],
+ ['📥',E('Import and export','Importar y exportar'),E('Tap CSV, or drop a CSV or JSON file anywhere on the page, to add every business in it. Useful columns: name, phone, website, @instagram, address. The ⬇ CSV, ⬇ JSON and ⬇ VCF buttons next to Clear all download the businesses in the list.','Toca CSV, o suelta un archivo CSV o JSON en cualquier parte de la página, para añadir todos sus negocios. Columnas útiles: nombre, teléfono, web, @instagram, dirección. Los botones ⬇ CSV, ⬇ JSON y ⬇ VCF, junto a Borrar todo, descargan los negocios de la lista.')],
  ['🧰',E('Find data and Clear all','Buscar datos y Borrar todo'),E('"Find data" looks up each website, Instagram and phone. Inside a preview, the same button searches only that business. "Clear all" empties the list.','"Buscar datos" busca la web, el Instagram y el teléfono de cada uno. Dentro de una vista previa, el mismo botón busca solo ese negocio. "Borrar todo" vacía la lista.')],
  ['🧭',E('Map and tips','Mapa y consejos'),E('3D switches the buildings on or off. EN / ES changes the language. Hover over any button (or press and hold it on a phone) to see what it does.','3D activa o desactiva los edificios. EN / ES cambia el idioma. Pasa el ratón por cualquier botón (o mantenlo pulsado en el móvil) para ver qué hace.')]
 ];
