@@ -4637,50 +4637,50 @@ var CHANNELS=['wa','ig','fb','mail','sms'];
 var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)']];
 var TPL_DEF={
  wa:{
-  es:'{hi} 👋 Vi {name} y he preparado una idea de web para ti. Es una vista previa, sin datos ni pagos.\n{link}\n\n¿Te gusta cómo se ve en el móvil? Si te agrada, te la dejo lista, de cortesía.\n{sign}',
-  en:'{hi} 👋 I came across {name} and put together a web idea for you. It is just a preview, no data or payments.\n{link}\n\nDo you like how it looks on your phone? If it works for you, I can have it ready, no commitment.\n{sign}'},
+  es:'{hi} 👋 Vi {name} y he preparado una idea de web para ti. Es una vista previa, sin datos ni pagos.\n{link}\n\nSi tienes curiosidad por ver la maqueta personalizada, te la mando, de cortesía.\n{sign}',
+  en:'{hi} 👋 I came across {name} and put together a web idea for you. It is just a preview, no data or payments.\n{link}\n\nIf you\u2019re curious to see the personalized mockup, I\u2019ll send it over, no commitment.\n{sign}'},
  ig:{
-  es:'{hi} 👋 Vi {name} y he preparado una idea de web para ti. Antes, mira cómo son las webs reales para este tipo de negocio:\n{example}\n\nSi tienes curiosidad por verla, ¿te la envío? De cortesía 🙂\n{sign}',
-  en:'{hi} 👋 I saw {name} and put together a web idea for you. First, here is what real websites look like for this kind of business:\n{example}\n\nIf you\u2019re curious to see it, shall I send it over? No commitment 🙂\n{sign}'},
+  es:'{hi} 👋 Vi {name} y he preparado una idea de web para ti. Antes, mira este ejemplo de cómo son las webs reales para este tipo de negocio:\n{example}\n\nSi tienes curiosidad por verla, ¿te la envío? De cortesía 🙂\n{sign}',
+  en:'{hi} 👋 I saw {name} and put together a web idea for you. First, here is an example of what real websites look like for this kind of business:\n{example}\n\nIf you\u2019re curious to see it, shall I send it over? No commitment 🙂\n{sign}'},
  mail:{
-  es:'Asunto: Una idea de web para {name}\n\n{hello}\n\nHe preparado una propuesta de web para {name}. Es una vista previa, sin datos ni pagos.\n{link}\n\nAsí son las webs reales para este tipo de negocio.\n{example}\n\n¿Te gusta cómo se ve? Si te agrada, te la dejo lista, de cortesía. Responde a este correo o escríbeme por WhatsApp.\n{order}\n{sign}',
-  en:'Subject: A website idea for {name}\n\n{hello}\n\nI made a website concept for {name}. It is just a preview, no data or payments.\n{link}\n\nHere are real websites I built for this kind of business.\n{example}\n\nDo you like how it looks? If it works for you, I can have it ready, no commitment. Reply to this email or message me on WhatsApp.\n{order}\n{sign}'},
+  es:'Asunto: Una idea de web para {name}\n\n{hello}\n\nHe preparado una propuesta de web para {name}. Es una vista previa, sin datos ni pagos.\n{link}\n\nAsí son las webs reales para este tipo de negocio.\n{example}\n\nSi tienes curiosidad por ver la maqueta personalizada, te la mando, de cortesía. Responde a este correo o escríbeme por WhatsApp.\n{order}\n{sign}',
+  en:'Subject: A website idea for {name}\n\n{hello}\n\nI made a website concept for {name}. It is just a preview, no data or payments.\n{link}\n\nHere are real websites I built for this kind of business.\n{example}\n\nIf you\u2019re curious to see the personalized mockup, I\u2019ll send it over, no commitment. Reply to this email or message me on WhatsApp.\n{order}\n{sign}'},
  sms:{
-  es:'{hiS} He preparado una muestra de web para {name}. {link} Es una vista previa, sin datos ni pagos. De cortesía.',
-  en:'{hiS} I made a website concept for {name}. {link} It is just a preview, no data or payments. No commitment.'}
+  es:'{hiS} He preparado una vista previa de web para {name}. {link} Sin datos ni pagos. Si tienes curiosidad, te mando la maqueta personalizada. De cortesía.',
+  en:'{hiS} I made a website preview for {name}. {link} No data or payments. If you\u2019re curious, I\u2019ll send you the personalized mockup. No commitment.'}
 };
 // Extra wordings that rotate automatically (one per send) so the same text is not sent over and over. A template you edit yourself is always used as written.
 var TPL_ALT={
  wa:{
-  es:['{hi} 👋 He visto {name} y he preparado una propuesta de web para que te encuentren y contacten más fácil desde el móvil. Es una muestra, sin datos ni pagos.\n{link}\n\n¿Qué te parece? Si te gusta, la tienes lista, de cortesía.\n{sign}',
-      '{hi} 👋 He preparado una vista previa de cómo podría verse la web de {name}, con su botón de contacto. Es para mirar, sin datos ni pagos.\n{link}\n\n¿Te agrada? Si sí, te la monto, de cortesía.\n{sign}'],
-  en:['{hi} 👋 I had a look at {name} and made a website concept so customers can find and contact you more easily from their phones. Just a preview, no data or payments.\n{link}\n\nWhat do you think? If you like it, it can be ready, no commitment.\n{sign}',
-      '{hi} 👋 I made a preview of how the website for {name} could look, with a contact button. It is just to look at, no data or payments asked.\n{link}\n\nDoes it work for you? If so, I can build it, no commitment.\n{sign}']},
+  es:['{hi} 👋 He visto {name} y he preparado una propuesta de web para que te encuentren y contacten más fácil desde el móvil. Es una vista previa, sin datos ni pagos.\n{link}\n\n¿Tienes curiosidad por ver cómo quedaría? Te mando la maqueta personalizada, de cortesía.\n{sign}',
+      '{hi} 👋 He preparado una vista previa de cómo podría verse la web de {name}, con su botón de contacto. Es para mirar, sin datos ni pagos.\n{link}\n\nSi te da curiosidad, te mando la maqueta personalizada, de cortesía.\n{sign}'],
+  en:['{hi} 👋 I had a look at {name} and made a website concept so customers can find and contact you more easily from their phones. Just a preview, no data or payments.\n{link}\n\nCurious to see how yours would look? I\u2019ll send you the personalized mockup, no commitment.\n{sign}',
+      '{hi} 👋 I made a preview of how the website for {name} could look, with a contact button. It is just to look at, no data or payments asked.\n{link}\n\nIf you\u2019re curious, I\u2019ll send you the personalized mockup, no commitment.\n{sign}']},
  ig:{
   es:['{hi} 👋 He visto {name} y he preparado una idea de web para ti. Así son las webs reales para este tipo de negocio (es un ejemplo):\n{example}\n\nSi tienes curiosidad por ver la tuya, ¿te la envío? De cortesía 🙂\n{sign}',
-      '{hi} 👋 Vi {name} y pensé en una idea de web para ti. Mira cómo quedan las webs para este tipo de negocio:\n{example}\n\n¿Te animas a ver la tuya? Te la envío 🙂\n{sign}'],
+      '{hi} 👋 Vi {name} y pensé en una idea de web para ti. Mira este ejemplo de cómo quedan las webs para este tipo de negocio:\n{example}\n\n¿Te da curiosidad ver la tuya? Te la envío 🙂\n{sign}'],
   en:['{hi} 👋 I had a look at {name} and put together a web idea for you. This is how real websites look for this kind of business (just an example):\n{example}\n\nIf you\u2019re curious to see yours, shall I send it over? No commitment 🙂\n{sign}',
-      '{hi} 👋 I saw {name} and thought of a web idea for you. Take a look at how websites turn out for this kind of business:\n{example}\n\nWant to see yours? I\u2019ll send it over 🙂\n{sign}']},
+      '{hi} 👋 I saw {name} and thought of a web idea for you. Take a look at this example of how websites turn out for this kind of business:\n{example}\n\nCurious to see yours? I\u2019ll send it over 🙂\n{sign}']},
  mail:{
-  es:['Asunto: Cómo podría verse la web de {name}\n\n{hello}\n\nHe visto {name} y he preparado una vista previa de web para que te encuentren y contacten más fácil desde el móvil. Es una vista previa, sin datos ni pagos.\n{link}\n\nY aquí tienes ejemplos reales de este tipo de negocio.\n{example}\n\n¿Qué te parece? Si te gusta, te la dejo lista, de cortesía. Responde a este correo o escríbeme por WhatsApp.\n{order}\n{sign}'],
-  en:['Subject: How the website for {name} could look\n\n{hello}\n\nI had a look at {name} and made a website preview so customers can find and contact you more easily from their phones. No data or payments are asked.\n{link}\n\nAnd here are real examples for this kind of business.\n{example}\n\nWhat do you think? If you like it, I can have it ready, no commitment. Reply to this email or message me on WhatsApp.\n{order}\n{sign}']}
+  es:['Asunto: Cómo podría verse la web de {name}\n\n{hello}\n\nHe visto {name} y he preparado una vista previa de web para que te encuentren y contacten más fácil desde el móvil. Es una vista previa, sin datos ni pagos.\n{link}\n\nY aquí tienes ejemplos reales de este tipo de negocio.\n{example}\n\nSi te da curiosidad, te mando la maqueta personalizada, de cortesía. Responde a este correo o escríbeme por WhatsApp.\n{order}\n{sign}'],
+  en:['Subject: How the website for {name} could look\n\n{hello}\n\nI had a look at {name} and made a website preview so customers can find and contact you more easily from their phones. No data or payments are asked.\n{link}\n\nAnd here are real examples for this kind of business.\n{example}\n\nIf you\u2019re curious, I\u2019ll send you the personalized mockup, no commitment. Reply to this email or message me on WhatsApp.\n{order}\n{sign}']}
 };
 TPL_ALT.fb=TPL_ALT.ig;
 // Reply when they say yes: their own preview + what is needed to finish it
 var TPL_YES={
  chat:{
-  es:'¡Genial! 🙌 Aquí tienes una muestra con los datos de {name}.\n{link}\n\nEl siguiente paso ya es la maqueta personalizada. Si te gusta, respóndeme "adelante" y la preparo.\n{sign}',
-  en:'Great! 🙌 Here is a sample with the details of {name}.\n{link}\n\nThe next step is the personalized mockup. If you like it, reply "go ahead" and I\u2019ll prepare it.\n{sign}'},
+  es:'¡Genial! 🙌 Aquí tienes una muestra con los datos de {name}.\n{link}\n\nEl siguiente paso ya es la maqueta personalizada. Si tienes curiosidad por verla, respóndeme "adelante" y te la envío.\n{sign}',
+  en:'Great! 🙌 Here is a sample with the details of {name}.\n{link}\n\nThe next step is the personalized mockup. If you\u2019re curious to see it, reply "go ahead" and I\u2019ll send it over.\n{sign}'},
  pre:{
   wa:{
-   es:'¡Genial! 🙌 Me alegra que te guste. La siguiente versión será aún más a medida de {name}. Si quieres seguir, respóndeme "adelante" y la dejo lista.\n{sign}',
-   en:'Great! 🙌 Glad you like it. The next version will be even more tailored to {name}. If you want to continue, reply "go ahead" and I\u2019ll get it ready.\n{sign}'},
+   es:'¡Genial! 🙌 Me alegra tu interés. La siguiente versión será aún más a medida de {name}. Si tienes curiosidad por verla, respóndeme "adelante" y te envío la maqueta personalizada.\n{sign}',
+   en:'Great! 🙌 Glad you\u2019re interested. The next version will be even more tailored to {name}. If you\u2019re curious to see it, reply "go ahead" and I\u2019ll send you the personalized mockup.\n{sign}'},
   mail:{
-   es:'Asunto: Re: Una idea de web para {name}\n\n¡Genial, gracias por responder! 🙌 Me alegra que te guste la propuesta. La siguiente versión será aún más personalizada para {name}. Si quieres seguir, responde a este correo con "adelante" y la dejo lista.\n{sign}',
-   en:'Subject: Re: A website idea for {name}\n\nGreat, thanks for replying! 🙌 Glad you like the proposal. The next version will be even more personalized for {name}. If you want to continue, reply to this email with "go ahead" and I\u2019ll get it ready.\n{sign}'},
+   es:'Asunto: Re: Una idea de web para {name}\n\n¡Genial, gracias por responder! 🙌 Me alegra tu interés. La siguiente versión será aún más personalizada para {name}. Si tienes curiosidad por verla, responde a este correo con "adelante" y te envío la maqueta personalizada.\n{sign}',
+   en:'Subject: Re: A website idea for {name}\n\nGreat, thanks for replying! 🙌 Glad you\u2019re interested. The next version will be even more personalized for {name}. If you\u2019re curious to see it, reply to this email with "go ahead" and I\u2019ll send you the personalized mockup.\n{sign}'},
   sms:{
-   es:'¡Genial! Me alegra que te guste. La siguiente versión será aún más personal para {name}. Si quieres seguir, responde "adelante" y la dejo lista. {sign}',
-   en:'Great! Glad you like it. The next version will be even more personal for {name}. If you want to continue, reply "go ahead" and I\u2019ll get it ready. {sign}'}}
+   es:'¡Genial! Me alegra tu interés. La siguiente versión será aún más personal para {name}. Si tienes curiosidad por verla, responde "adelante" y te envío la maqueta personalizada. {sign}',
+   en:'Great! Glad you\u2019re interested. The next version will be even more personal for {name}. If you\u2019re curious to see it, reply "go ahead" and I\u2019ll send you the personalized mockup. {sign}'}}
 };
 // Reply to "yes": Instagram/Messenger get the sample + next step; WhatsApp, email and SMS already had their own preview in the first message
 function yesTpl(ch,lang){return (ch==='ig'||ch==='fb')?TPL_YES.chat[lang]:TPL_YES.pre[ch][lang];}
