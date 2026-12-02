@@ -1002,6 +1002,7 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
         <p id="sTo"></p>
         <div id="sMailBox" hidden><input id="sMailTo" type="email" inputmode="email" placeholder="email@business.com" aria-label="Recipient email" autocapitalize="off" spellcheck="false"></div>
         <input id="sMe" type="text" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="given-name" spellcheck="false">
+        <p class="note" id="sMeNote" hidden></p>
         <div class="seg" id="langSeg"><button id="sEs" type="button">🇪🇸 Español</button><button id="sEn" type="button">🇬🇧 English</button></div>
         <label id="sFoundBox" hidden><input type="checkbox" id="sFound"> <span id="sFoundLbl">Mention what I found (Instagram, website)</span></label>
         <textarea id="sMsg" aria-label="Message"></textarea>
@@ -3286,9 +3287,9 @@ function copyText(t){
   else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied to clipboard');}catch(e){toast('Could not copy');}ta.remove();}
 }
 function pitch(b,lang){
-  var l=previewLink(b,lang),me=myName();
-  if(lang==='es')return (me?'Hola, soy '+me+', de EasyLandX 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y preparé una idea de web para ti (solo una vista previa, sin datos ni pagos): '+l+'\n¿Te gusta cómo se ve en el móvil? Si te encaja, la dejamos lista en ~24 h, sin compromiso.\n@EasyLandX';
-  return (me?'Hi, I\u2019m '+me+' from EasyLandX 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a web idea for you (just a preview, no data or payments): '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready in ~24 h, no commitment.\n@EasyLandX';
+  var l=previewLink(b,lang),me=myName(),sg=signOf(lang);
+  if(lang==='es')return (me?'Hola, soy '+me+' 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y he preparado una idea de web para ti. Es una vista previa, sin datos ni pagos. '+l+'\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n'+sg;
+  return (me?'Hi, I\u2019m '+me+' 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a web idea for you. It is just a preview, no data or payments. '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n'+sg;
 }
 $('side').addEventListener('click',function(){});
 /* ===== Mobile bottom sheet: drag the handle (or the title) to any height ===== */
@@ -4633,50 +4634,51 @@ var sendLang=LANG,sendEdited=false,sendDrafts={},sendFound=false,sendModeLast=''
 var sendCh=store('elx_sendch')||'wa';if(!/^(wa|ig|fb|mail|sms)$/.test(sendCh))sendCh='wa';
 var CHANNELS=['wa','ig','fb','mail','sms'];
 // ---- Message templates: one per channel x category x language. Tags: {name} {category} {address} {link} {example} {order} {note}
-var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name']];
+var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)']];
 var TPL_DEF={
  wa:{
-  es:'{hi} 👋 Vi {name} y preparé una idea de web para ti (solo una vista previa, sin datos ni pagos):\n{link}\n\n¿Te gusta cómo se ve en el móvil? Si te encaja, la dejamos lista en ~24 h, sin compromiso.\n@EasyLandX',
-  en:'{hi} 👋 I came across {name} and put together a web idea for you (just a preview, no data or payments):\n{link}\n\nDo you like how it looks on your phone? If it works for you, we can have it ready in ~24 h, no commitment.\n@EasyLandX'},
+  es:'{hi} 👋 Vi {name} y he preparado una idea de web para ti. Es una vista previa, sin datos ni pagos.\n{link}\n\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n{sign}',
+  en:'{hi} 👋 I came across {name} and put together a web idea for you. It is just a preview, no data or payments.\n{link}\n\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n{sign}'},
  ig:{
-  es:'{hi} 👋 Estuve viendo {name}. Así son nuestras webs reales para este tipo de negocio (solo para mirar, sin datos ni pagos):\n{example}\n\n¿Te preparo una igual con tu nombre, fotos y servicios? Sin compromiso 🙂\n@EasyLandX',
-  en:'{hi} 👋 I had a look at {name}. Here is what our real websites look like for this kind of business (just to look at, no data or payments):\n{example}\n\nShall I make one like it with your name, photos and services? No commitment 🙂\n@EasyLandX'},
+  es:'{hi} 👋 He visto {name}. Así son las webs reales para este tipo de negocio. Es para mirar, sin datos ni pagos.\n{example}\n\n¿Te preparo una muestra personalizada? De cortesía 🙂\n{sign}',
+  en:'{hi} 👋 I had a look at {name}. Here is what our real websites look like for this kind of business. It is just to look at, no data or payments.\n{example}\n\nShall I make one like it with your name, photos and services? No commitment 🙂\n{sign}'},
  mail:{
-  es:'Asunto: Una idea de web para {name}\n\n{hello}\n\nPreparé una propuesta de Web & App para {name}, solo una vista previa (sin datos ni pagos):\n{link}\n\nAsí son nuestras Web & App reales para este tipo de negocio:\n{example}\n\n¿Te gusta cómo se ve? Si te encaja, la dejamos lista en ~24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n@EasyLandX',
-  en:'Subject: A website idea for {name}\n\n{hello}\n\nI made a Web & App concept for {name}, just a preview (no data or payments):\n{link}\n\nHere are real Web & App projects we built for this kind of business:\n{example}\n\nDo you like how it looks? If it works for you, we can have it ready in ~24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n@EasyLandX'},
+  es:'Asunto: Una idea de web para {name}\n\n{hello}\n\nHe preparado una propuesta de Web & App para {name}. Es una vista previa, sin datos ni pagos.\n{link}\n\nAsí son las Web & App reales para este tipo de negocio.\n{example}\n\n¿Te gusta cómo se ve? Si te agrada, la dejamos lista, de cortesía. Responde a este correo o escríbenos por WhatsApp.\n{order}\n{sign}',
+  en:'Subject: A website idea for {name}\n\n{hello}\n\nI made a Web & App concept for {name}. It is just a preview, no data or payments.\n{link}\n\nHere are real Web & App projects we built for this kind of business.\n{example}\n\nDo you like how it looks? If it works for you, we can have it ready, no commitment. Reply to this email or message us on WhatsApp.\n{order}\n{sign}'},
  sms:{
-  es:'EasyLandX: muestra de Web & App para {name}: {link} Sin compromiso. Enlace seguro. {mail}',
-  en:'EasyLandX: Web & App concept for {name}: {link} No commitment. Safe link. {mail}'}
+  es:'{hiS} He preparado una muestra de Web & App para {name}. {link} Es una vista previa, sin datos ni pagos. De cortesía.',
+  en:'{hiS} I made a Web & App concept for {name}. {link} It is just a preview, no data or payments. No commitment.'}
 };
 // Extra wordings that rotate automatically (one per send) so the same text is not sent over and over. A template you edit yourself is always used as written.
 var TPL_ALT={
  wa:{
-  es:['{hi} 👋 Estuve viendo {name} y armé una propuesta de Web & App para que te encuentren y te contacten más fácil desde el móvil. Es solo una muestra, sin datos ni pagos:\n{link}\n\n¿Qué te parece? Si te gusta, la tienes lista en ~24 h, sin compromiso.\n@EasyLandX',
-      '{hi} 👋 Preparé una vista previa de cómo podría verse la web de {name}, con su botón de contacto (solo para mirar, sin pedir datos ni pagos):\n{link}\n\n¿Te encaja? Si sí, la montamos en ~24 h y sin compromiso.\n@EasyLandX'],
-  en:['{hi} 👋 I had a look at {name} and made a Web & App concept so customers can find and contact you more easily from their phones. Just a preview, no data or payments:\n{link}\n\nWhat do you think? If you like it, it can be ready in ~24 h, no commitment.\n@EasyLandX',
-      '{hi} 👋 I made a preview of how the website for {name} could look, with a contact button (just to look at, no data or payments asked):\n{link}\n\nDoes it work for you? If so, we can build it in ~24 h, no commitment.\n@EasyLandX']},
+  es:['{hi} 👋 He visto {name} y he preparado una propuesta de Web & App para que te encuentren y contacten más fácil desde el móvil. Es una muestra, sin datos ni pagos.\n{link}\n\n¿Qué te parece? Si te gusta, la tienes lista, de cortesía.\n{sign}',
+      '{hi} 👋 He preparado una vista previa de cómo podría verse la web de {name}, con su botón de contacto. Es para mirar, sin datos ni pagos.\n{link}\n\n¿Te agrada? Si sí, la montamos, de cortesía.\n{sign}'],
+  en:['{hi} 👋 I had a look at {name} and made a Web & App concept so customers can find and contact you more easily from their phones. Just a preview, no data or payments.\n{link}\n\nWhat do you think? If you like it, it can be ready, no commitment.\n{sign}',
+      '{hi} 👋 I made a preview of how the website for {name} could look, with a contact button. It is just to look at, no data or payments asked.\n{link}\n\nDoes it work for you? If so, we can build it, no commitment.\n{sign}']},
  ig:{
-  es:['{hi} 👋 Vi {name} y pensé que una web así te podría ayudar a que te encuentren y te escriban desde el móvil (solo un ejemplo, sin datos ni pagos):\n{example}\n\n¿Te la preparo con tu nombre, fotos y servicios? Sin compromiso 🙂\n@EasyLandX',
-      '{hi} 👋 Mira cómo quedan nuestras webs para este tipo de negocio (solo para mirar, sin datos ni pagos):\n{example}\n\nSi te gusta, te preparo una con los datos de {name}. ¿Te animas? 🙂\n@EasyLandX'],
-  en:['{hi} 👋 I saw {name} and thought a website like this could help people find and message you from their phones (just an example, no data or payments):\n{example}\n\nShall I make yours with your name, photos and services? No commitment 🙂\n@EasyLandX',
-      '{hi} 👋 Take a look at how our websites turn out for this kind of business (just to look at, no data or payments):\n{example}\n\nIf you like it, I can make one with the details of {name}. Interested? 🙂\n@EasyLandX']},
+  es:['{hi} 👋 Vi {name} y pensé que una web así te podría ayudar a que te encuentren y te escriban desde el móvil. Es un ejemplo, sin datos ni pagos.\n{example}\n\n¿Te preparo una muestra personalizada? De cortesía 🙂\n{sign}',
+      '{hi} 👋 Mira cómo quedan las webs para este tipo de negocio. Es para mirar, sin datos ni pagos.\n{example}\n\nSi te gusta, te preparo una con los datos de {name}. ¿Te animas? 🙂\n{sign}'],
+  en:['{hi} 👋 I saw {name} and thought a website like this could help people find and message you from their phones. It is just an example, no data or payments.\n{example}\n\nShall I make yours with your name, photos and services? No commitment 🙂\n{sign}',
+      '{hi} 👋 Take a look at how our websites turn out for this kind of business. It is just to look at, no data or payments.\n{example}\n\nIf you like it, I can make one with the details of {name}. Interested? 🙂\n{sign}']},
  mail:{
-  es:['Asunto: Cómo podría verse la web de {name}\n\n{hello}\n\nEstuve viendo {name} y preparé una vista previa de Web & App para que os encuentren y os contacten más fácil desde el móvil (sin pedir datos ni pagos):\n{link}\n\nY aquí tienes ejemplos reales de este tipo de negocio:\n{example}\n\n¿Qué te parece? Si te gusta, la dejamos lista en ~24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n@EasyLandX'],
-  en:['Subject: How the website for {name} could look\n\n{hello}\n\nI had a look at {name} and made a Web & App preview so customers can find and contact you more easily from their phones (no data or payments asked):\n{link}\n\nAnd here are real examples for this kind of business:\n{example}\n\nWhat do you think? If you like it, we can have it ready in ~24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n@EasyLandX']}
+  es:['Asunto: Cómo podría verse la web de {name}\n\n{hello}\n\nHe visto {name} y he preparado una vista previa de Web & App para que os encuentren y contacten más fácil desde el móvil. Es una vista previa, sin datos ni pagos.\n{link}\n\nY aquí tienes ejemplos reales de este tipo de negocio.\n{example}\n\n¿Qué te parece? Si te gusta, la dejamos lista, de cortesía. Responde a este correo o escríbenos por WhatsApp.\n{order}\n{sign}'],
+  en:['Subject: How the website for {name} could look\n\n{hello}\n\nI had a look at {name} and made a Web & App preview so customers can find and contact you more easily from their phones. No data or payments are asked.\n{link}\n\nAnd here are real examples for this kind of business.\n{example}\n\nWhat do you think? If you like it, we can have it ready, no commitment. Reply to this email or message us on WhatsApp.\n{order}\n{sign}']}
 };
 TPL_ALT.fb=TPL_ALT.ig;
 // Reply when they say yes: their own preview + what is needed to finish it
 var TPL_YES={
- es:'¡Genial! 🙌 Aquí tienes la tuya, hecha con los datos de {name}:\n{link}\n\nPara dejarla lista en ~24 h solo necesito tus fotos, tus servicios o precios y el horario. Me los puedes mandar por aquí cuando puedas. Sin compromiso.\n@EasyLandX',
- en:'Great! 🙌 Here is yours, built with the details of {name}:\n{link}\n\nTo have it ready in ~24 h I just need your photos, your services or prices and your opening hours. You can send them here whenever you like. No commitment.\n@EasyLandX'};
+ es:'¡Genial! 🙌 Aquí tienes la tuya, hecha con los datos de {name}.\n{link}\n\nPara dejarla lista solo necesito tus fotos, tus servicios o precios y el horario. Me los puedes mandar por aquí cuando puedas. De cortesía.\n{sign}',
+ en:'Great! 🙌 Here is yours, built with the details of {name}.\n{link}\n\nTo have it ready I just need your photos, your services or prices and your opening hours. You can send them here whenever you like. No commitment.\n{sign}'};
 TPL_DEF.fb=TPL_DEF.ig;   // Messenger uses the same short chat-style message as Instagram until you edit its own template
 // Sender name for "Hi, I'm ...": saved in this browser; if none is saved, a ?ref= that looks like a name is used; if there is none, the greeting is just "Hi!"
 function myName(){var v=store('elx_me');if(v!=null&&v!==undefined)return String(v).trim();var r=(typeof REF==='string'?REF:'');if(/^\p{L}{2,20}(?: \p{L}{2,20})?$/u.test(r))return r.charAt(0).toUpperCase()+r.slice(1);return '';}
-function hiOf(me,lang,emoji){if(lang==='es')return me?'Hola, soy '+me+', de EasyLandX':(emoji?'Hola!':'Hola,');return me?'Hi, I\u2019m '+me+' from EasyLandX':(emoji?'Hi!':'Hi,');}
+function hiOf(me,lang,emoji){if(lang==='es')return me?'Hola, soy '+me:(emoji?'Hola!':'Hola,');return me?'Hi, I\u2019m '+me:(emoji?'Hi!':'Hi,');}
+function signOf(lang){return myName()||(lang==='es'?'Atentamente':'Warm regards');}
 function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
 function varBump(){store('elx_varn',String(varN()+1));}
 function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
-Object.assign(ES,{'Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.'});
+Object.assign(ES,{'Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
 // which template is used: this category's own, the all-categories one, or the built-in default
@@ -4690,8 +4692,8 @@ function getTplRot(ch,cat,lang){
 function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
 function fillTpl(t,b,lang,found){
   var link=previewLink(b,lang),c=catOf(b);
-  var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:exampleUrlForL(b,lang),order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:'',me:myName(),hi:hiOf(myName(),lang,true),hello:hiOf(myName(),lang,false)+(myName()?'.':'')};
-  return String(t).replace(/\{(name|category|address|link|example|order|mail|note|found|me|hi|hello)\}/g,function(m,k){return v[k]==null?'':v[k];});
+  var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:exampleUrlForL(b,lang),order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:'',me:myName(),sign:signOf(lang),hiS:hiOf(myName(),lang,true)+(myName()?'.':''),hi:hiOf(myName(),lang,true),hello:hiOf(myName(),lang,false)+(myName()?'.':'')};
+  return String(t).replace(/\{(name|category|address|link|example|order|mail|note|found|me|hi|hello|sign|hiS)\}/g,function(m,k){return v[k]==null?'':v[k];});
 }
 function foundLine(b,lang){
   var ig=igHandleOf(b),wu=b.web||(b.guess&&b.guess.u)||'',host=wu?hostOf(siteUrl(wu)):'';
@@ -4744,6 +4746,7 @@ function refreshSend(force){
   $('sFoundBox').hidden=!foundLine(pvB,sendLang)||sendCh==='sms';$('sFound').checked=sendFound;
   $('sMsg').value=sendDrafts[sendCh]!=null?sendDrafts[sendCh]:buildChannelMsg(pvB,sendCh,sendLang,sendFound);
   if(document.activeElement!==$('sMe'))$('sMe').value=myName();
+  updMeNote();
   $('sMsg').setAttribute('aria-label',T('Message'));
   $('sGo').textContent=T(GO_LABEL[sendCh]);$('sendBox').dataset.ch=sendCh;
   $('sMailBox').hidden=sendCh!=='mail';
@@ -4774,7 +4777,8 @@ function setSendCh(c){
 }
 $('chWa').onclick=function(){setSendCh('wa');};$('chIg').onclick=function(){setSendCh('ig');};$('chFb').onclick=function(){setSendCh('fb');};$('chMail').onclick=function(){setSendCh('mail');};$('chSms').onclick=function(){setSendCh('sms');};
 $('sFound').onchange=function(){sendFound=this.checked;sendDrafts={};sendEdited=false;refreshSend();};
-$('sMe').addEventListener('input',function(){store('elx_me',this.value.trim());if(!sendEdited){sendDrafts={};refreshSend();}});
+function updMeNote(){var n=$('sMeNote');if(!n)return;var no=!myName();n.hidden=!no;if(no)n.textContent=T('No name set. The message starts with "Hi!" and ends with "Warm regards".');}
+$('sMe').addEventListener('input',function(){store('elx_me',this.value.trim());updMeNote();if(!sendEdited){sendDrafts={};refreshSend();}});
 $('sYes').onclick=function(){
   if(!pvB||isDnc(pvB))return;
   var msg=fillTpl(TPL_YES[sendLang],pvB,sendLang,''),bp=sendCh==='wa'?waPick(pvB):null;
