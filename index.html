@@ -297,6 +297,7 @@ form{padding:8px 16px 4px;display:grid;gap:8px}
 #sendBox .note{margin:8px 0 0}
 #sFoundBox{display:flex;align-items:flex-start;gap:8px;font-weight:700;font-size:.8rem;margin:0 0 8px;cursor:pointer}
 #sFoundBox[hidden]{display:none}
+#sMe{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;margin:0 0 8px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink)}
 /* send buttons: joined group in the top bar, wrapped channel picker in the panel */
 .pill.play{color:var(--teal);border-color:var(--teal);white-space:nowrap}
 .pill.play.playing{background:var(--coral);border-color:var(--coral);color:#fff}
@@ -1000,13 +1001,14 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
         <button class="btn p" id="sGo" type="button">💬 Open WhatsApp with this message</button>
         <p id="sTo"></p>
         <div id="sMailBox" hidden><input id="sMailTo" type="email" inputmode="email" placeholder="email@business.com" aria-label="Recipient email" autocapitalize="off" spellcheck="false"></div>
+        <input id="sMe" type="text" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="given-name" spellcheck="false">
         <div class="seg" id="langSeg"><button id="sEs" type="button">🇪🇸 Español</button><button id="sEn" type="button">🇬🇧 English</button></div>
         <label id="sFoundBox" hidden><input type="checkbox" id="sFound"> <span id="sFoundLbl">Mention what I found (Instagram, website)</span></label>
         <textarea id="sMsg" aria-label="Message"></textarea>
         <div id="sCount" hidden></div>
         <p class="modeDay" id="sDay" hidden></p>
         <p class="modeNote" id="sModeNote"></p>
-        <div class="modeActs"><button class="btn l sm" id="sNo" type="button">🚫 Do not contact</button></div>
+        <div class="modeActs"><button class="btn l sm" id="sYes" type="button">↩ Reply to "yes"</button> <button class="btn l sm" id="sNo" type="button">🚫 Do not contact</button></div>
         <button class="btn l sm" id="sTplBtn" type="button">✏️ Edit templates</button>
         <p class="note">Nothing is sent automatically: you review the message and press send in WhatsApp. Contact businesses only through their public channels and follow local marketing rules (GDPR, LSSI in Spain).</p>
       </div>
@@ -1114,7 +1116,7 @@ var STATIC=[
 ['#pFrame','title','Concept preview'],
 ['.panel>h3:nth-of-type(1)',0,'Device'],['.panel>h3:nth-of-type(2)',0,'Colors'],['.panel>h3:nth-of-type(3)',0,'Your Web & App'],['#hLang',0,'Language'],
 ['#dMob',0,'📱 Phone'],['#dDesk',0,'🖥️ Desktop'],
-['#btnClear',0,'🗑 Clear all'],['#brandLbl',0,'Use brand (colours, logo, services)'],['#photosLbl',0,'Include photos in the proposal'],['#sFoundLbl',0,'Mention what I found (Instagram, website)'],['#sendBox h3',0,'Send proposal'],['#sMsg','aria-label','Message'],['#sGo',0,'💬 Open WhatsApp with this message'],['#sTplBtn',0,'✏️ Edit templates'],['#sMailTo','placeholder','email@business.com'],['#tplT',0,'Message templates'],['#tplHint',0,'Edit the message for each channel and category. Tap a tag to insert it; it is replaced for every business.'],['label[for=tplCat]',0,'Category'],['#tplReset',0,'Reset'],['#tplSave',0,'Save'],['#tplClose',0,'Close'],
+['#btnClear',0,'🗑 Clear all'],['#brandLbl',0,'Use brand (colours, logo, services)'],['#photosLbl',0,'Include photos in the proposal'],['#sFoundLbl',0,'Mention what I found (Instagram, website)'],['#sendBox h3',0,'Send proposal'],['#sMsg','aria-label','Message'],['#sGo',0,'💬 Open WhatsApp with this message'],['#sTplBtn',0,'✏️ Edit templates'],['#sMe','placeholder','Your name'],['#sYes',0,'↩ Reply to "yes"'],['#sMailTo','placeholder','email@business.com'],['#tplT',0,'Message templates'],['#tplHint',0,'Edit the message for each channel and category. Tap a tag to insert it; it is replaced for every business.'],['label[for=tplCat]',0,'Category'],['#tplReset',0,'Reset'],['#tplSave',0,'Save'],['#tplClose',0,'Close'],
 ['#sendBox .note',0,'Nothing is sent automatically: you review the message and press send in WhatsApp. Contact businesses only through their public channels and follow local marketing rules (GDPR, LSSI in Spain).'],
 ['.panel>p',0,"This is a draft of your Web & App ✨ With an online presence, more customers find you, trust you and order from you on their phone."],
 ['#aBack',0,'← Back to preview'],['#arT',0,'Your site in 3D, in your shop'],['#arS',0,'Place the page on your counter'],
@@ -2411,14 +2413,15 @@ function leadList(){
   var c=map?map.getCenter():{lat:CONFIG.CENTER[1],lng:CONFIG.CENTER[0]};
   return Object.keys(LEADS).map(function(k){var l=LEADS[k];if(!l.b||l.b.lat==null)return null;var x=Object.assign({},l.b);x.id=k;x.d=haversine(c.lat,c.lng,x.lat,x.lon);return x;}).filter(Boolean);
 }
-function leadQMatch(b){var q=normName(leadQuery);return !q||normName(b.name).indexOf(q)>-1;}
-function leadSearchHTML(){return '<input type="search" class="lq" id="leadQ" autocomplete="off" enterkeyhint="search" placeholder="🔍 '+esc(T('Search by name'))+'" aria-label="'+esc(T('Search by name'))+'" value="'+esc(leadQuery)+'">';}
+function leadQMatch(b){var q=normName(leadQuery);if(!q)return true;if(normName(b.name).indexOf(q)>-1)return true;var l=LEADS[b.id],h=String((l&&l.ig)||igHandleOf(b)||'').toLowerCase(),r=String(leadQuery).toLowerCase().replace(/^@/,'').trim();return !!(h&&r&&h.indexOf(r)>-1);}
+function leadSearchHTML(){return '<input type="search" class="lq" id="leadQ" autocomplete="off" enterkeyhint="search" placeholder="🔍 '+esc(T('Search by name or @Instagram'))+'" aria-label="'+esc(T('Search by name or @Instagram'))+'" value="'+esc(leadQuery)+'">';}
 function wireLeadSearch(){var q=$('leadQ');if(!q)return;
   q.oninput=function(){var pos=q.selectionStart;leadQuery=q.value;renderList();var n=$('leadQ');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
 }
 function leadPass(b){
   if(leadFilter==='all')return true;
   var l=leadOf(b);if(leadFilter==='due')return isDue(l);
+  if(leadFilter==='ig')return !!(l&&l.st==='sent'&&l.ch==='ig');
   return (l?l.st:'new')===leadFilter;
 }
 // Pipeline order: follow-ups due first (oldest first), then first contact, demo sent, new
@@ -2473,7 +2476,7 @@ function clearLeads(rows){
 function renderLeadbar(){
   var el=$('leadbar');if(!el)return;
   var n=Object.keys(LEADS).length,due=0;Object.keys(LEADS).forEach(function(k){if(isDue(LEADS[k]))due++;});
-  var opts=[['all','All statuses'],['new','Not contacted yet'],['sent','Proposal sent'],['dnc','Do not contact'],['due','Follow-up due']];
+  var opts=[['all','All statuses'],['new','Not contacted yet'],['sent','Proposal sent'],['ig','Sent via Instagram'],['dnc','Do not contact'],['due','Follow-up due']];
   var h='<button type="button" class="lb'+(showLeads?' on':'')+'" id="btnLeads">'+(showLeads?'✕ '+esc(T('Close leads')):'📋 '+esc(T('Leads')))+' ('+n+')</button>';
   if(due)h+='<button type="button" class="lb due" id="btnDue">📅 '+esc(T('{0} due',due))+'</button>';
   h+='<select id="fLead" aria-label="'+esc(T('Filter by status'))+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(leadFilter===o[0]?' selected':'')+'>'+esc(T(o[1]))+'</option>';}).join('')+'</select>';
@@ -2503,7 +2506,7 @@ function leadWarnText(l){
   if(!l||l.st==='new')return '';
   var d=fmtDate(l.at||l.upd);
   if(l.st==='dnc')return T('Do not contact. Sending is blocked for this business.');
-  if(l.st==='sent')return T('You messaged this business on {0}. Only message again as a planned follow-up.',d);
+  if(l.st==='sent'){var CHI={wa:'💬 WhatsApp',ig:'📸 Instagram',fb:'👍 Facebook',mail:'✉️ Email',sms:'📱 SMS'};return T('You messaged this business on {0}. Only message again as a planned follow-up.',d)+(l.ch&&CHI[l.ch]?' · '+CHI[l.ch]+(l.ch==='ig'&&l.ig?' @'+l.ig:''):'');}
   return '';
 }
 function leadBoxHTML(b){
@@ -2551,13 +2554,14 @@ function okToSend(b,mode){
   return confirm(T('You already contacted {0} on {1} (status: {2}). Send another message?',b.name,fmtDate(l.at||l.upd),T(LLAB[st])));
 }
 // After sending: the lead becomes "Proposal sent" (a repeated send keeps its status). Counts today's proposals to protect the sender's accounts.
-function markSent(b,mode){
+function markSent(b,mode,ch){
   if(!b||b.id==='shared')return;
   var st=stOf(b);mode=mode||sendModeOf(b,null);
   if(mode==='dnc')return false;
-  askBump();
-  if(st==='new'){setLead(b,{st:'sent'});toast('Marked as \"Proposal sent\". You can change it in the lead tracker.');}
-  else toast('Proposal sent again. The status stays as it is.');
+  askBump();varBump();
+  var ex={},hh=igHandleOf(b);if(ch)ex.ch=ch;if(hh)ex.ig=hh;   // which channel it went through and the Instagram user, so you can find them when they answer
+  if(st==='new'){setLead(b,Object.assign({st:'sent'},ex));toast('Marked as \"Proposal sent\". You can change it in the lead tracker.');}
+  else{if(ch)setLead(b,ex);toast('Proposal sent again. The status stays as it is.');}
   dView=null;
   if($('leadBox')&&cur)refreshLeadBox(cur);
   if(dsRefresh)dsRefresh();
@@ -3231,28 +3235,28 @@ function renderDetail(b){
       var to=emailOf(b),m=splitMail(msgFor(b,'mail',sendLang,false,md));
       
       if(!to)toast('No email known. Add the recipient in your email app.');
-      markSent(b,md);
+      markSent(b,md,'mail');
       openExt('mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent(m.subject)+mailCc(to)+'&body='+encodeURIComponent(m.body));
     };
     if($('dSendIg'))$('dSendIg').onclick=function(){
       var md=sendModeOf(b,dView),h=igHandleOf(b);if(!h||!okToSend(b,md))return;
       
       copyText(msgFor(b,'ig',sendLang,false,md));openIg(h);
-      markSent(b,md);
+      markSent(b,md,'ig');
     };
     if($('dSendFb'))$('dSendFb').onclick=function(){
       var md=sendModeOf(b,dView),fu=fbOf(b);if(!fu||!okToSend(b,md))return;
       var msg=msgFor(b,'fb',sendLang,false,md);
       
       copyText(msg);window.open(fu,'_blank','noopener');
-      markSent(b,md);
+      markSent(b,md,'fb');
     };
     $('dSend').onclick=function(){
       var md=sendModeOf(b,dView);if(!okToSend(b,md))return;
       var wk=waPick(b),n=wk?wk.d:'',msg=msgFor(b,'wa',sendLang,false,md);
       
       if(!n)toast('No phone listed: choose the chat in WhatsApp.');
-      waOpen(msg,n);markSent(b,md);
+      waOpen(msg,n);markSent(b,md,'wa');
     };
   }
   if(OUTREACH){
@@ -3282,9 +3286,9 @@ function copyText(t){
   else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied to clipboard');}catch(e){toast('Could not copy');}ta.remove();}
 }
 function pitch(b,lang){
-  var l=previewLink(b,lang),unk=b.status==='unk',tn='';
-  if(lang==='es')return 'Hola! Encontré '+b.name+' y '+(unk?'no encontré su web.':'vi que no tiene web registrada.')+' He preparado una propuesta gratuita de cómo podría ser tu página: '+l+'\nSi te gusta, la creo en unas 24h, sin compromiso.\n\nNota: este mensaje no es spam ni phishing. El enlace es seguro y solo muestra una propuesta de página web, sin pedir datos ni pagos.'+tn+'\n@EasyLandX';
-  return 'Hi! I came across '+b.name+' and '+(unk?'could not find a website for it.':'noticed there is no website listed.')+' I put together a free concept of what a page for it could look like: '+l+'\nIf you like it, I can build the real one in about 24h, no commitment.\n\nNote: this message is neither spam nor phishing. The link is safe to open and only shows a Web & App concept, with no data or payment requested.'+tn+'\n@EasyLandX';
+  var l=previewLink(b,lang),me=myName();
+  if(lang==='es')return (me?'Hola, soy '+me+', de EasyLandX 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y preparé una idea de web para ti (solo una vista previa, sin datos ni pagos): '+l+'\n¿Te gusta cómo se ve en el móvil? Si te encaja, la dejamos lista en ~24 h, sin compromiso.\n@EasyLandX';
+  return (me?'Hi, I\u2019m '+me+' from EasyLandX 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a web idea for you (just a preview, no data or payments): '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready in ~24 h, no commitment.\n@EasyLandX';
 }
 $('side').addEventListener('click',function(){});
 /* ===== Mobile bottom sheet: drag the handle (or the title) to any height ===== */
@@ -4629,32 +4633,65 @@ var sendLang=LANG,sendEdited=false,sendDrafts={},sendFound=false,sendModeLast=''
 var sendCh=store('elx_sendch')||'wa';if(!/^(wa|ig|fb|mail|sms)$/.test(sendCh))sendCh='wa';
 var CHANNELS=['wa','ig','fb','mail','sms'];
 // ---- Message templates: one per channel x category x language. Tags: {name} {category} {address} {link} {example} {order} {note}
-var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line']];
+var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name']];
 var TPL_DEF={
  wa:{
-  es:'Hola! Preparé una propuesta de Web & App para {name}:\n{link}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Respóndeme por aquí o escribe a {mail}.\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\n@EasyLandX',
-  en:'Hi! I made a Web & App concept for {name}:\n{link}\n\nIf you like it, we can build it in about 24 h, no commitment. Reply here or write to {mail}.\n\nThe link is safe: it only shows a concept, with no data or payment requested.\n@EasyLandX'},
+  es:'{hi} 👋 Vi {name} y preparé una idea de web para ti (solo una vista previa, sin datos ni pagos):\n{link}\n\n¿Te gusta cómo se ve en el móvil? Si te encaja, la dejamos lista en ~24 h, sin compromiso.\n@EasyLandX',
+  en:'{hi} 👋 I came across {name} and put together a web idea for you (just a preview, no data or payments):\n{link}\n\nDo you like how it looks on your phone? If it works for you, we can have it ready in ~24 h, no commitment.\n@EasyLandX'},
  ig:{
-  es:'Hola! 👋 Vi {name} y preparé una propuesta de Web & App para ti:\n{link}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Respóndeme por aquí cuando quieras 🙂\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\n@EasyLandX',
-  en:'Hi! 👋 I came across {name} and made a Web & App concept:\n{link}\n\nIf you like it, we can build it in about 24 h, no commitment. Just reply here whenever you like 🙂\n\nThe link is safe: it only shows a concept, with no data or payment requested.\n@EasyLandX'},
+  es:'{hi} 👋 Estuve viendo {name}. Así son nuestras webs reales para este tipo de negocio (solo para mirar, sin datos ni pagos):\n{example}\n\n¿Te preparo una igual con tu nombre, fotos y servicios? Sin compromiso 🙂\n@EasyLandX',
+  en:'{hi} 👋 I had a look at {name}. Here is what our real websites look like for this kind of business (just to look at, no data or payments):\n{example}\n\nShall I make one like it with your name, photos and services? No commitment 🙂\n@EasyLandX'},
  mail:{
-  es:'Asunto: Propuesta de Web & App para {name}\n\nHola,\n\nHe preparado una propuesta de Web & App para {name}:\n{link}\n\nAsí son nuestras Web & App reales para este tipo de negocio:\n{example}\n\nSi te gusta, la creamos en unas 24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n\nEl enlace es seguro: solo muestra una propuesta, sin pedir datos ni pagos.\n@EasyLandX',
-  en:'Subject: Web & App concept for {name}\n\nHi,\n\nI made a Web & App concept for {name}:\n{link}\n\nHere are real Web & App projects we built for this kind of business:\n{example}\n\nIf you like it, we can build it in about 24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n\nThe link is safe: it only shows a concept, with no data or payment requested.\n@EasyLandX'},
+  es:'Asunto: Una idea de web para {name}\n\n{hello}\n\nPreparé una propuesta de Web & App para {name}, solo una vista previa (sin datos ni pagos):\n{link}\n\nAsí son nuestras Web & App reales para este tipo de negocio:\n{example}\n\n¿Te gusta cómo se ve? Si te encaja, la dejamos lista en ~24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n@EasyLandX',
+  en:'Subject: A website idea for {name}\n\n{hello}\n\nI made a Web & App concept for {name}, just a preview (no data or payments):\n{link}\n\nHere are real Web & App projects we built for this kind of business:\n{example}\n\nDo you like how it looks? If it works for you, we can have it ready in ~24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n@EasyLandX'},
  sms:{
   es:'EasyLandX: muestra de Web & App para {name}: {link} Sin compromiso. Enlace seguro. {mail}',
   en:'EasyLandX: Web & App concept for {name}: {link} No commitment. Safe link. {mail}'}
 };
+// Extra wordings that rotate automatically (one per send) so the same text is not sent over and over. A template you edit yourself is always used as written.
+var TPL_ALT={
+ wa:{
+  es:['{hi} 👋 Estuve viendo {name} y armé una propuesta de Web & App para que te encuentren y te contacten más fácil desde el móvil. Es solo una muestra, sin datos ni pagos:\n{link}\n\n¿Qué te parece? Si te gusta, la tienes lista en ~24 h, sin compromiso.\n@EasyLandX',
+      '{hi} 👋 Preparé una vista previa de cómo podría verse la web de {name}, con su botón de contacto (solo para mirar, sin pedir datos ni pagos):\n{link}\n\n¿Te encaja? Si sí, la montamos en ~24 h y sin compromiso.\n@EasyLandX'],
+  en:['{hi} 👋 I had a look at {name} and made a Web & App concept so customers can find and contact you more easily from their phones. Just a preview, no data or payments:\n{link}\n\nWhat do you think? If you like it, it can be ready in ~24 h, no commitment.\n@EasyLandX',
+      '{hi} 👋 I made a preview of how the website for {name} could look, with a contact button (just to look at, no data or payments asked):\n{link}\n\nDoes it work for you? If so, we can build it in ~24 h, no commitment.\n@EasyLandX']},
+ ig:{
+  es:['{hi} 👋 Vi {name} y pensé que una web así te podría ayudar a que te encuentren y te escriban desde el móvil (solo un ejemplo, sin datos ni pagos):\n{example}\n\n¿Te la preparo con tu nombre, fotos y servicios? Sin compromiso 🙂\n@EasyLandX',
+      '{hi} 👋 Mira cómo quedan nuestras webs para este tipo de negocio (solo para mirar, sin datos ni pagos):\n{example}\n\nSi te gusta, te preparo una con los datos de {name}. ¿Te animas? 🙂\n@EasyLandX'],
+  en:['{hi} 👋 I saw {name} and thought a website like this could help people find and message you from their phones (just an example, no data or payments):\n{example}\n\nShall I make yours with your name, photos and services? No commitment 🙂\n@EasyLandX',
+      '{hi} 👋 Take a look at how our websites turn out for this kind of business (just to look at, no data or payments):\n{example}\n\nIf you like it, I can make one with the details of {name}. Interested? 🙂\n@EasyLandX']},
+ mail:{
+  es:['Asunto: Cómo podría verse la web de {name}\n\n{hello}\n\nEstuve viendo {name} y preparé una vista previa de Web & App para que os encuentren y os contacten más fácil desde el móvil (sin pedir datos ni pagos):\n{link}\n\nY aquí tienes ejemplos reales de este tipo de negocio:\n{example}\n\n¿Qué te parece? Si te gusta, la dejamos lista en ~24 h, sin compromiso. Responde a este correo o escríbenos por WhatsApp: {order}\n@EasyLandX'],
+  en:['Subject: How the website for {name} could look\n\n{hello}\n\nI had a look at {name} and made a Web & App preview so customers can find and contact you more easily from their phones (no data or payments asked):\n{link}\n\nAnd here are real examples for this kind of business:\n{example}\n\nWhat do you think? If you like it, we can have it ready in ~24 h, no commitment. Reply to this email or message us on WhatsApp: {order}\n@EasyLandX']}
+};
+TPL_ALT.fb=TPL_ALT.ig;
+// Reply when they say yes: their own preview + what is needed to finish it
+var TPL_YES={
+ es:'¡Genial! 🙌 Aquí tienes la tuya, hecha con los datos de {name}:\n{link}\n\nPara dejarla lista en ~24 h solo necesito tus fotos, tus servicios o precios y el horario. Me los puedes mandar por aquí cuando puedas. Sin compromiso.\n@EasyLandX',
+ en:'Great! 🙌 Here is yours, built with the details of {name}:\n{link}\n\nTo have it ready in ~24 h I just need your photos, your services or prices and your opening hours. You can send them here whenever you like. No commitment.\n@EasyLandX'};
 TPL_DEF.fb=TPL_DEF.ig;   // Messenger uses the same short chat-style message as Instagram until you edit its own template
+// Sender name for "Hi, I'm ...": saved in this browser; if none is saved, a ?ref= that looks like a name is used; if there is none, the greeting is just "Hi!"
+function myName(){var v=store('elx_me');if(v!=null&&v!==undefined)return String(v).trim();var r=(typeof REF==='string'?REF:'');if(/^\p{L}{2,20}(?: \p{L}{2,20})?$/u.test(r))return r.charAt(0).toUpperCase()+r.slice(1);return '';}
+function hiOf(me,lang,emoji){if(lang==='es')return me?'Hola, soy '+me+', de EasyLandX':(emoji?'Hola!':'Hola,');return me?'Hi, I\u2019m '+me+' from EasyLandX':(emoji?'Hi!':'Hi,');}
+function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
+function varBump(){store('elx_varn',String(varN()+1));}
+function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
+Object.assign(ES,{'Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.'});
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
 // which template is used: this category's own, the all-categories one, or the built-in default
 function tplSource(ch,cat,lang){var all=tplAll();if(all[tplKey(ch,cat,lang)]!=null)return 'cat';if(all[tplKey(ch,'*',lang)]!=null)return 'all';return 'def';}
 function getTpl(ch,cat,lang){var all=tplAll();var v=all[tplKey(ch,cat,lang)];if(v==null)v=all[tplKey(ch,'*',lang)];return v!=null?v:TPL_DEF[ch][lang];}
+function getTplRot(ch,cat,lang){
+  if(tplSource(ch,cat,lang)!=='def')return getTpl(ch,cat,lang);
+  var arr=[TPL_DEF[ch][lang]].concat((TPL_ALT[ch]&&TPL_ALT[ch][lang])||[]);
+  return arr[varN()%arr.length];
+}
 function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
 function fillTpl(t,b,lang,found){
   var link=previewLink(b,lang),c=catOf(b);
-  var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:c.exUrl,order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:''};
-  return String(t).replace(/\{(name|category|address|link|example|order|mail|note|found)\}/g,function(m,k){return v[k]==null?'':v[k];});
+  var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:exampleUrlForL(b,lang),order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:'',me:myName(),hi:hiOf(myName(),lang,true),hello:hiOf(myName(),lang,false)+(myName()?'.':'')};
+  return String(t).replace(/\{(name|category|address|link|example|order|mail|note|found|me|hi|hello)\}/g,function(m,k){return v[k]==null?'':v[k];});
 }
 function foundLine(b,lang){
   var ig=igHandleOf(b),wu=b.web||(b.guess&&b.guess.u)||'',host=wu?hostOf(siteUrl(wu)):'';
@@ -4669,8 +4706,8 @@ function foundLine(b,lang){
   return 'I had a look at your site ('+host+'), so I built your sample page with that in mind.';
 }
 function buildChannelMsg(b,ch,lang,found){
-  var t=getTpl(ch,b.cat,lang),line=(found&&ch!=='sms')?foundLine(b,lang):'';
-  if(t.indexOf('{mail}')<0&&ch!=='ig'&&ch!=='fb'){   // edited templates saved before {mail} existed still get the reply email
+  var t=getTplRot(ch,b.cat,lang),line=(found&&ch!=='sms')?foundLine(b,lang):'';
+  if(t.indexOf('{mail}')<0&&ch!=='ig'&&ch!=='fb'&&tplSource(ch,b.cat,lang)!=='def'){   // edited templates saved before {mail} existed still get the reply email
     var ml=ch==='sms'?' · {mail}':(lang==='es'?'También puedes escribirnos a {mail}\n':'You can also reach us at {mail}\n'),k=t.lastIndexOf('@EasyLandX');
     if(k>-1)t=ch==='sms'?t.slice(0,k+10)+ml+t.slice(k+10):t.slice(0,k)+ml+t.slice(k);
     else t=t+(ch==='sms'?' ':'\n')+ml.replace(/\n$/,'').replace(/^ · /,'');
@@ -4706,6 +4743,7 @@ function refreshSend(force){
   CHANNELS.forEach(function(c){$('ch'+({wa:'Wa',ig:'Ig',fb:'Fb',mail:'Mail',sms:'Sms'}[c])).classList.toggle('on',sendCh===c);});
   $('sFoundBox').hidden=!foundLine(pvB,sendLang)||sendCh==='sms';$('sFound').checked=sendFound;
   $('sMsg').value=sendDrafts[sendCh]!=null?sendDrafts[sendCh]:buildChannelMsg(pvB,sendCh,sendLang,sendFound);
+  if(document.activeElement!==$('sMe'))$('sMe').value=myName();
   $('sMsg').setAttribute('aria-label',T('Message'));
   $('sGo').textContent=T(GO_LABEL[sendCh]);$('sendBox').dataset.ch=sendCh;
   $('sMailBox').hidden=sendCh!=='mail';
@@ -4736,6 +4774,14 @@ function setSendCh(c){
 }
 $('chWa').onclick=function(){setSendCh('wa');};$('chIg').onclick=function(){setSendCh('ig');};$('chFb').onclick=function(){setSendCh('fb');};$('chMail').onclick=function(){setSendCh('mail');};$('chSms').onclick=function(){setSendCh('sms');};
 $('sFound').onchange=function(){sendFound=this.checked;sendDrafts={};sendEdited=false;refreshSend();};
+$('sMe').addEventListener('input',function(){store('elx_me',this.value.trim());if(!sendEdited){sendDrafts={};refreshSend();}});
+$('sYes').onclick=function(){
+  if(!pvB||isDnc(pvB))return;
+  var msg=fillTpl(TPL_YES[sendLang],pvB,sendLang,''),bp=sendCh==='wa'?waPick(pvB):null;
+  if(bp){waOpen(msg,bp.d);}
+  else{copyText(msg);var h=sendCh==='ig'?igHandleOf(pvB):'';if(h)openIg(h);}
+  track('yes_reply');
+};
 $('sNo').onclick=function(){if(!pvB)return;var was=isDnc(pvB);setLead(pvB,{st:was?'new':'dnc'});if($('leadBox')&&cur)refreshLeadBox(cur);if(dsRefresh)dsRefresh();refreshSend(true);if(!was)toast('Marked as "Do not contact". Sending is blocked.');};
 $('sEs').onclick=function(){sendLang='es';store('elx_sendlang','es');refreshSend(true);};
 $('sEn').onclick=function(){sendLang='en';store('elx_sendlang','en');refreshSend(true);};
@@ -4749,7 +4795,7 @@ $('sGo').onclick=function(){
   if(pvB&&!okToSend(pvB,md))return;
   var msg=$('sMsg').value,bp=sendCh==='wa'?waPick(pvB):bestPhone(pvB),n=bp?bp.d:'';
   
-  var sent=function(){markSent(pvB,md);};
+  var sent=function(){markSent(pvB,md,sendCh);};
   if(sendCh==='wa'){
     if(!n)toast('No phone listed: choose the chat in WhatsApp.');
     waOpen(msg,n);sent();return;
@@ -4769,7 +4815,7 @@ $('sGo').onclick=function(){
     openExt('mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent(m.subject)+mailCc(to)+'&body='+encodeURIComponent(m.body));
     sent();return;
   }
-  if(!n){copyText(msg);toast('No phone listed. Message copied.');markSent(pvB,md);return;}
+  if(!n){copyText(msg);toast('No phone listed. Message copied.');markSent(pvB,md,'sms');return;}
   openExt('sms:+'+n+'?&body='+encodeURIComponent(msg));sent();
 };
 /* ---- template editor ---- */
