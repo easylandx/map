@@ -298,7 +298,7 @@ var CONFIG={WA:'34609204298',MAIL:'easylandx@proton.me',SITE:'https://easylandx.
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 var LANG=(function(){var s=store('elx_lang');if(s==='es'||s==='en')return s;return /^es/i.test(navigator.language||'')?'es':'en';})();
 var PAGE=/\/p\.html$/.test(location.pathname)?'p':'map';
-var REF=(function(){try{var m=/[?&]ref=([^&#]*)/.exec(location.search);if(m){var r=decodeURIComponent(m[1]).replace(/[^\p{L}\p{N}_.@ -]/gu,'').trim().slice(0,40);if(r){store('elx_ref',r);return r;}}}catch(e){}return store('elx_ref')||'';})();   // ?ref=name in the link: who brought this visit
+var REF=(function(){try{var m=/[?&]ref=([^&#]*)/.exec(location.search);if(m){var r=decodeURIComponent(m[1]).replace(/[^\p{L}\p{N}_.@ -]/gu,'').trim().slice(0,40);if(r){try{sessionStorage.setItem('elx_ref',r);}catch(e){}return r;}}}catch(e){}try{return sessionStorage.getItem('elx_ref')||'';}catch(e){return '';}})();   // ?ref=name in the link: who brought this visit
 function withRef(t){return REF?t+'\n\n(ref: '+REF+')':t;}
 function track(n,p){try{var d={e:n,ref:REF||'',page:PAGE,lang:LANG,ts:new Date().toISOString()};for(var k in (p||{}))d[k]=p[k];if(window.gtag)gtag('event',n,d);var u=CONFIG.TRACK_URL;if(u){var s=JSON.stringify(d);if(navigator.sendBeacon)navigator.sendBeacon(u,new Blob([s],{type:'text/plain;charset=UTF-8'}));else fetch(u,{method:'POST',mode:'no-cors',keepalive:true,body:s});}}catch(e){}}
 try{if(!sessionStorage.getItem('elx_s')){sessionStorage.setItem('elx_s','1');track('app_open');}}catch(e){}
