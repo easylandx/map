@@ -4705,7 +4705,7 @@ var RUBI_LINE={es:'🐱 Y mira a Rubi, nuestra mascota: tiene ideas para tu nego
 function rubiTpl(t,ch,lang){
   if(String(t).indexOf('{rubi}')>-1)return t;
   if(ch==='sms')return t+(lang==='es'?' Ideas de Rubi 🐱 {rubi}':' Rubi’s ideas 🐱 {rubi}');
-  if(ch==='wa'||ch==='ig'||ch==='fb')return (lang==='es'?'🐱 Antes de nada, te presento a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}\n\n':'🐱 First, meet Rubi, our mascot: she has ideas for your business\n{rubi}\n\n')+t;   // chats preview only the FIRST link, so Rubi goes first
+  if(ch==='wa'||ch==='ig'||ch==='fb')return (lang==='es'?'🐱 Te presento a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}\n\n':'🐱 Meet Rubi, our mascot: she has ideas for your business\n{rubi}\n\n')+t;   // chats preview only the FIRST link, so Rubi goes first
   var ln=RUBI_LINE[lang==='es'?'es':'en'];
   if(t.indexOf('{sign}')>-1)return t.replace('{sign}',ln+'\n{sign}');
   return t+'\n\n'+ln;
