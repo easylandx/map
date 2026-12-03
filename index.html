@@ -4701,10 +4701,11 @@ function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
 // Rubi (mascot page). The link always carries the language of the message, so the visitor lands on the right version.
 function rubiUrl(lang){return CONFIG.RUBI+'?lang='+(lang==='es'?'es':'en');}
 var RUBI_LINE={es:'🐱 Y mira a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}',en:'🐱 And meet Rubi, our mascot: she has ideas for your business\n{rubi}'};
-// Adds the Rubi line to any template (default, rotating variants and templates you edited) unless it already uses {rubi}. Chat/mail: just before the signature. SMS: short, at the end.
+// Adds the Rubi line to any template (default, rotating variants and templates you edited) unless it already uses {rubi}. WhatsApp/Instagram/Facebook: at the very start (they only preview the first link). Mail: just before the signature. SMS: short, at the end.
 function rubiTpl(t,ch,lang){
   if(String(t).indexOf('{rubi}')>-1)return t;
   if(ch==='sms')return t+(lang==='es'?' Ideas de Rubi 🐱 {rubi}':' Rubi’s ideas 🐱 {rubi}');
+  if(ch==='wa'||ch==='ig'||ch==='fb')return (lang==='es'?'🐱 Antes de nada, te presento a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}\n\n':'🐱 First, meet Rubi, our mascot: she has ideas for your business\n{rubi}\n\n')+t;   // chats preview only the FIRST link, so Rubi goes first
   var ln=RUBI_LINE[lang==='es'?'es':'en'];
   if(t.indexOf('{sign}')>-1)return t.replace('{sign}',ln+'\n{sign}');
   return t+'\n\n'+ln;
