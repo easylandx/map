@@ -1080,6 +1080,7 @@ var CONFIG={
   MAIL:'easylandx@proton.me',   // reply-contact email added to every message (tag {mail})
   CC:'easylandx@proton.me',   // copied (CC) on every proposal email you send, so you keep a copy
   SITE:'https://easylandx.github.io/',
+  RUBI:'https://easylandx.github.io/app/rubi.html',   // Rubi the mascot page; always opened with ?lang=es or ?lang=en to match the message / demo language
   TRACK_URL:'https://script.google.com/macros/s/AKfycbxpS-LsdOujF9Fpo5KtXT5KUgTE8XU8mI7_vmfzs_FO3Vs-r7r82Boob9bXvIv-YcJT/exec',   // optional: URL that receives the anonymous usage events (see elx-track-apps-script.gs). Empty = nothing is sent.
   CENTER:[-3.7038,40.4168]                                  // Madrid, until the visitor searches
 };
@@ -3288,8 +3289,8 @@ function copyText(t){
 }
 function pitch(b,lang){
   var l=previewLink(b,lang),me=myName(),sg=signOf(lang);
-  if(lang==='es')return (me?'Hola, soy '+me+' 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y he preparado una idea de Web & App para ti. Es una vista previa, sin datos ni pagos. '+l+'\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n'+sg;
-  return (me?'Hi, I\u2019m '+me+' 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a Web & App idea for you. It is just a preview, no data or payments. '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n'+sg;
+  if(lang==='es')return (me?'Hola, soy '+me+' 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y he preparado una idea de Web & App para ti. Es una vista previa, sin datos ni pagos. '+l+'\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n🐱 Y mira a Rubi, nuestra mascota: tiene ideas para tu negocio\n'+rubiUrl('es')+'\n'+sg;
+  return (me?'Hi, I\u2019m '+me+' 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a Web & App idea for you. It is just a preview, no data or payments. '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n🐱 And meet Rubi, our mascot: she has ideas for your business\n'+rubiUrl('en')+'\n'+sg;
 }
 $('side').addEventListener('click',function(){});
 /* ===== Mobile bottom sheet: drag the handle (or the title) to any height ===== */
@@ -4290,12 +4291,13 @@ function pageHTML(b,t){
   escaparate:'nav{justify-content:space-between;flex-direction:row-reverse;border-bottom:6px solid '+soft+'}.hero{max-width:940px;margin:0 auto;padding:16px}.pic{border-radius:24px}.copy{position:relative;background:'+card+';margin:-46px 14px 0;padding:24px 20px;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.12)}.pic figcaption{top:10px;bottom:auto}.hero h1{font-size:clamp(31px,8vw,52px);font-weight:400}.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:700px){.shelf{grid-template-columns:repeat(3,1fr)}}.shelf button{background:'+card+';border:2px solid transparent;border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:9px;box-shadow:0 6px 18px rgba(0,0,0,.07)}.shelf i{font-style:normal;font-size:38px;color:'+acc+';background:'+soft+';border-radius:12px;display:grid;place-items:center;aspect-ratio:4/3}.shelf span{font-weight:700}.shelf em:after{content:"+ Me interesa";font-style:normal;font-size:12.5px;font-weight:700;color:'+acc+'}.shelf button[aria-pressed=true]{border-color:'+acc+'}.shelf button[aria-pressed=true] em:after{content:"✓ Añadido"}'+(es?'':'.shelf em:after{content:"+ Interested"}.shelf button[aria-pressed=true] em:after{content:"✓ Added"}'),
   escapada:'nav{position:absolute;left:0;right:0;z-index:3;color:#fff;text-shadow:0 1px 8px #000}.heroWrap{position:relative}.hero{position:relative;min-height:600px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}.hero .pic{position:absolute;inset:0}.hero .pic>img,.hero .pic>svg{aspect-ratio:auto}.hero .pic:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}.pic figcaption{z-index:2;bottom:62px}.copy{position:relative;padding:50px 22px}.hero h1{font-size:clamp(46px,13vw,88px);line-height:1}.box{margin-top:-46px;position:relative;z-index:3}.rail{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}.rail div{flex:0 0 68%;max-width:240px;scroll-snap-align:start;min-height:160px;display:flex;align-items:flex-end;padding:16px;border-radius:120px 120px 16px 16px;background:'+soft+';font:700 23px/1.15 '+F1+'}'
   };
+  var rubiH='<a class="rubi" href="'+esc(CONFIG.RUBI+'?lang='+(es?'es':'en'))+'" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 84px;max-width:420px;padding:11px 16px;border-radius:99px;background:#fff;color:#14212b;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.14);border:2px solid '+acc+'">🐱 '+esc(L('Rubi tiene ideas para tu negocio','Rubi has ideas for your business'))+' →</a>';
   var fabH=wad?'<a class="fab" aria-label="WhatsApp" href="'+esc(waLink(intro,wad))+'">'+ico('wa')+'</a>':'';
   var cfg=JSON.stringify({intro:intro,fields:fields,wa:wad?waLink('__MSG__',wad):''}).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,' ');
   var foot=(real?L('Boceto creado con tu contenido actual.','Draft created with your current content.'):L('Esto es un boceto. La versión final lleva tus fotos, tus servicios y tus reservas.','This is a draft. The final version has your photos, services and bookings.'))+((svEx||!real)?' '+L('Los contenidos marcados como muestra o ejemplo son ilustrativos.','Content marked as sample is illustrative.'):'');
   var navH='<nav>'+logo+'<span class="nm"><b class="nn">'+esc(b.name)+'</b>'+(web?'<a class="wb" href="'+esc(web)+'">'+ico('web')+esc(L('Web','Website'))+'</a>':'')+'</span></nav>';
   return '<!doctype html><html lang="'+LANG+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+fontQ+'&display=swap"><style>'+css+LCSS[lay]+'</style></head><body class="l-'+lay+'"><div class="ban">✨ '+esc(L('Boceto creado para ','Sketch created for ')+b.name)+'</div>'+
-  (lay==='escapada'?'<div class="heroWrap">'+navH+hero+'</div>':navH+hero)+'<main>'+main+galH+insta+visit+'</main><footer>'+esc(foot)+' · <a href="'+esc(CONFIG.SITE)+'">EasyLandX</a></footer>'+fabH+
+  (lay==='escapada'?'<div class="heroWrap">'+navH+hero+'</div>':navH+hero)+'<main>'+main+galH+insta+visit+'</main><footer>'+esc(foot)+' · <a href="'+esc(CONFIG.SITE)+'">EasyLandX</a></footer>'+rubiH+fabH+
   '<script>('+elxRun.toString()+')('+cfg+');[].forEach.call(document.querySelectorAll("[data-go]"),function(a){a.addEventListener("click",function(e){e.preventDefault();var x=document.getElementById(a.getAttribute("data-go"));if(x)x.scrollIntoView({behavior:"smooth"});});});<\/script></body></html>';
 }
 /* ===== END ELX DEMO KIT ===== */
@@ -4634,7 +4636,7 @@ var sendLang=LANG,sendEdited=false,sendDrafts={},sendFound=false,sendModeLast=''
 var sendCh=store('elx_sendch')||'wa';if(!/^(wa|ig|fb|mail|sms)$/.test(sendCh))sendCh='wa';
 var CHANNELS=['wa','ig','fb','mail','sms'];
 // ---- Message templates: one per channel x category x language. Tags: {name} {category} {address} {link} {example} {order} {note}
-var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)']];
+var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)'],['rubi','Rubi link (auto-added before the signature)']];
 var TPL_DEF={
  wa:{
   es:'{hi} 👋 Vi {name} y tengo una idea de Web & App para ti. Antes, mira este ejemplo de cómo son las Web & App reales para este tipo de negocio:\n{example}\n\nSi tienes curiosidad por ver la tuya, te la mando, de cortesía.\n{sign}',
@@ -4684,7 +4686,7 @@ function signOf(lang){return myName()||(lang==='es'?'Atentamente':'Warm regards'
 function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
 function varBump(){store('elx_varn',String(varN()+1));}
 function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
-Object.assign(ES,{'Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
+Object.assign(ES,{'Rubi link (auto-added before the signature)':'Enlace de Rubi (se añade antes de la firma)','Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
 // which template is used: this category's own, the all-categories one, or the built-in default
@@ -4696,10 +4698,21 @@ function getTplRot(ch,cat,lang){
   return arr[varN()%arr.length];
 }
 function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
+// Rubi (mascot page). The link always carries the language of the message, so the visitor lands on the right version.
+function rubiUrl(lang){return CONFIG.RUBI+'?lang='+(lang==='es'?'es':'en');}
+var RUBI_LINE={es:'🐱 Y mira a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}',en:'🐱 And meet Rubi, our mascot: she has ideas for your business\n{rubi}'};
+// Adds the Rubi line to any template (default, rotating variants and templates you edited) unless it already uses {rubi}. Chat/mail: just before the signature. SMS: short, at the end.
+function rubiTpl(t,ch,lang){
+  if(String(t).indexOf('{rubi}')>-1)return t;
+  if(ch==='sms')return t+(lang==='es'?' Ideas de Rubi 🐱 {rubi}':' Rubi’s ideas 🐱 {rubi}');
+  var ln=RUBI_LINE[lang==='es'?'es':'en'];
+  if(t.indexOf('{sign}')>-1)return t.replace('{sign}',ln+'\n{sign}');
+  return t+'\n\n'+ln;
+}
 function fillTpl(t,b,lang,found){
   var link=previewLink(b,lang),c=catOf(b);
-  var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:exampleUrlForL(b,lang),order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:'',me:myName(),sign:signOf(lang),hiS:hiOf(myName(),lang,true)+(myName()?'.':''),hi:hiOf(myName(),lang,true),hello:hiOf(myName(),lang,false)+(myName()?'.':'')};
-  return String(t).replace(/\{(name|category|address|link|example|order|mail|note|found|me|hi|hello|sign|hiS)\}/g,function(m,k){return v[k]==null?'':v[k];});
+  var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:exampleUrlForL(b,lang),order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:'',me:myName(),sign:signOf(lang),hiS:hiOf(myName(),lang,true)+(myName()?'.':''),rubi:rubiUrl(lang),hi:hiOf(myName(),lang,true),hello:hiOf(myName(),lang,false)+(myName()?'.':'')};
+  return String(t).replace(/\{(name|category|address|link|example|order|mail|note|found|me|hi|hello|sign|hiS|rubi)\}/g,function(m,k){return v[k]==null?'':v[k];});
 }
 function foundLine(b,lang){
   var ig=igHandleOf(b),wu=b.web||(b.guess&&b.guess.u)||'',host=wu?hostOf(siteUrl(wu)):'';
@@ -4721,6 +4734,7 @@ function buildChannelMsg(b,ch,lang,found){
     else t=t+(ch==='sms'?' ':'\n')+ml.replace(/\n$/,'').replace(/^ · /,'');
   }
   if(line&&t.indexOf('{found}')<0)t=t.indexOf('{link}')>=0?t.replace('{link}','{link}{found}'):t.replace('{example}','{example}{found}');   // templates without the tag get the line right after the preview link
+  t=rubiTpl(t,ch,lang);
   var msg=addOptOut(fillTpl(t,b,lang,line),lang);
   return msg;
 }
@@ -4787,7 +4801,7 @@ function updMeNote(){var n=$('sMeNote');if(!n)return;var no=!myName();n.hidden=!
 $('sMe').addEventListener('input',function(){store('elx_me',this.value.trim());updMeNote();if(!sendEdited){sendDrafts={};refreshSend();}});
 $('sYes').onclick=function(){
   if(!pvB||isDnc(pvB))return;
-  var msg=fillTpl(yesTpl(sendCh,sendLang),pvB,sendLang,''),bp=sendCh==='wa'?waPick(pvB):null;
+  var msg=fillTpl(rubiTpl(yesTpl(sendCh,sendLang),sendCh,sendLang),pvB,sendLang,''),bp=sendCh==='wa'?waPick(pvB):null;
   if(bp){waOpen(msg,bp.d);}
   else{copyText(msg);var h=sendCh==='ig'?igHandleOf(pvB):'';if(h)openIg(h);}
   track('yes_reply');
