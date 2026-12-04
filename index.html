@@ -762,6 +762,11 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
 .lview .exp{background:var(--n-cyan); color:var(--ink)}
 .lview input.lq{flex:1 0 100%; min-width:0; box-sizing:border-box; font:inherit; font-size:16px; font-weight:600; color:var(--ink); background:#fff; border:1px solid var(--ink); border-radius:3px; box-shadow:2px 2px 0 var(--ink); padding:9px 12px; margin:0 0 4px; outline:none}
 .lview input.lq::placeholder{color:#4C6074; font-weight:500}
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:2px 4px 10px}
+.sortbar span{font-size:.78rem;font-weight:800;color:var(--ink)}
+.sortbar button{font:inherit;font-size:.78rem;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:3px;box-shadow:2px 2px 0 var(--ink);padding:7px 10px;cursor:pointer}
+.sortbar button.on{background:var(--n-cyan);font-weight:800}
+.cathead{font-size:.8rem;font-weight:800;color:var(--ink);padding:8px 4px 4px;border-bottom:2px solid var(--ink);margin-bottom:6px}
 .lview input.lq:focus{background:var(--n-yellow)}
 .ll .lf{color:var(--mute)} .ll .lf.due{color:var(--coral)}
 .empty{background:rgba(255,255,255,.6); border:1px dashed var(--ink); border-radius:3px; color:var(--mute)}
@@ -2423,6 +2428,7 @@ function setLead(b,patch){
   for(var p in patch)l[p]=patch[p];
   if(l.st!=='new'&&!l.at)l.at=Date.now();
   if(l.st==='new')l.at=0;
+  if(!LEADS[k])l.c=Date.now();
   l.upd=Date.now();l.b=snap(b);l.b.id=k;
   if(l.st==='new'&&!String(l.notes||'').trim()&&!l.fu)delete LEADS[k];else LEADS[k]=l;
   saveLeads();renderLeadbar();pushData();
@@ -2766,7 +2772,7 @@ function hasWa(b){return !!b.wa||phoneList(b.phone).some(function(x){return x.m;
 function hasIg(b){return !!igHandleOf(b)||/instagram\.com\/[\w.]+/i.test(String((b&&b.guess&&b.guess.ig)||''));}
 function hasFb(b){return !!fbOf(b);}
 function visibleRows(){
-  if(showLeads){var lr=leadList().filter(leadPass).filter(leadQMatch);lr.sort(leadSort);return lr;}
+  if(showLeads){var lr=leadList().filter(leadPass).filter(leadQMatch);lr.sort(leadSort);return userSort(lr);}
   var onlyWeb=$('fWeb').checked,onlyWa=$('fWa').checked,onlyIg=$('fIg').checked,onlyFb=$('fFb').checked;
   // several ticked boxes = OR: a business shows if it matches ANY of them (no box ticked = everything)
   var anyF=onlyWeb||onlyWa||onlyIg||onlyFb;
@@ -2774,7 +2780,40 @@ function visibleRows(){
   // "No web" is a strict restriction: only businesses without a website (none listed, or social only); it combines with the others
   var rows=results.filter(function(b){return (!onlyNoWeb||b.status==='noweb'||b.status==='social')&&(!anyF||(onlyWeb&&b.status==='web')||(onlyWa&&hasWa(b))||(onlyIg&&hasIg(b))||(onlyFb&&hasFb(b)))&&leadPass(b);});
   rows.sort(function(a,b){return a.d-b.d;});
-  return rows;
+  return userSort(rows);
+}
+/* ---- Sort buttons (businesses list and lead tracker): default, by category, most recently added ---- */
+Object.assign(ES,{'Sort':'Ordenar','Nearest':'Cercanía','By status':'Estado','Category':'Categoría','Most recent':'Recientes'});
+var SORT={biz:store('elx_sort_biz')||'def',lead:store('elx_sort_lead')||'def'};
+function sortKey(){return showLeads?'lead':'biz';}
+// Higher = added later. Entries saved before this feature have no date, so their saved order is used.
+function addedRank(){
+  var r={};
+  if(showLeads)Object.keys(LEADS).forEach(function(k,i){r[k]=[LEADS[k].c||0,i];});
+  else{ACC.forEach(function(b,i){r[b.id]=[b.ad||0,i];});if(showSaved)Object.keys(saved).forEach(function(k,i){r[k]=[0,i];});}
+  return r;
+}
+function userSort(rows){
+  var m=SORT[sortKey()];if(m!=='cat'&&m!=='new')return rows;
+  var r=addedRank(),z=[0,-1];
+  function recent(a,b){var x=r[a.id]||z,y=r[b.id]||z;return (y[0]-x[0])||(y[1]-x[1]);}
+  return rows.sort(function(a,b){
+    if(m==='cat'){var c=lbl(catOf(a)).localeCompare(lbl(catOf(b)),LANG);if(c)return c;}
+    return recent(a,b);
+  });
+}
+function sortBarHTML(){
+  var m=SORT[sortKey()],o=[['def',showLeads?'📋':'📍',showLeads?'By status':'Nearest'],['cat','🏷️','Category'],['new','🕒','Most recent']];
+  return '<div class="sortbar" role="group" aria-label="'+esc(T('Sort'))+'"><span>'+esc(T('Sort'))+':</span>'+o.map(function(x){var on=x[0]===m||(x[0]==='def'&&m!=='cat'&&m!=='new');return '<button type="button" data-sort="'+x[0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+x[1]+' '+esc(T(x[2]))+'</button>';}).join('')+'</div>';
+}
+function catHeadHTML(c,rows){
+  var n=rows.filter(function(x){return lbl(catOf(x))===lbl(c);}).length;
+  return '<div class="cathead">'+c.emoji+' '+esc(lbl(c))+' ('+n+')</div>';
+}
+function wireSortBar(){
+  [].forEach.call($('list').querySelectorAll('.sortbar [data-sort]'),function(bt){
+    bt.onclick=function(){var k=sortKey();SORT[k]=bt.dataset.sort;store('elx_sort_'+k,SORT[k]);renderList();$('list').scrollTop=0;};
+  });
 }
 function renderList(){
   lastEmpty=null;$('side').classList.remove('indetail');$('detail').hidden=true;$('list').hidden=false;
@@ -2803,15 +2842,16 @@ function renderList(){
     else if(showSaved)emptyMsg('No saved businesses yet','Open a business and tap the star to save it.');
     return;
   }
-  var h=showLeads?leadHeader(rows):'';
+  var h=(showLeads?leadHeader(rows):'')+sortBarHTML(),lastCat=null;
   rows.forEach(function(b){
     var c=catOf(b),lab=T({noweb:'No website listed',social:'Social only',web:'Has website',unk:'Website unknown'}[b.status]);
+    if(SORT[sortKey()]==='cat'&&lbl(c)!==lastCat){lastCat=lbl(c);h+=catHeadHTML(c,rows);}
     h+='<button class="biz'+(b.id===selId?' on':'')+'" data-id="'+esc(b.id)+'"><span class="ico">'+c.emoji+'</span><span class="tx"><b>'+esc(b.name)+'</b><small>'+esc(lbl(c))+' · '+fmtDist(b.d)+(hasWa(b)?' · 📱 '+esc(T('Mobile')):'')+'</small><small>'+esc(b.addr||T('Address not listed'))+'</small>'+guessLine(b)+leadLine(b)+'</span><span class="badge '+b.status+'">'+lab+'</span></button>';
   });
   if(capped&&!showSaved)h+='<div class="empty" style="margin:4px 0 0;padding:12px;border-style:solid">'+T('Showing the first {0}. Zoom in or move the map and press <b style="display:inline">Search this area</b> to see more.',rows.length)+'</div>';
   $('list').innerHTML=h;
   [].forEach.call($('list').querySelectorAll('.biz'),function(el){el.onclick=function(){if(el._sw){el._sw=false;return;}select(el.dataset.id,true);};});
-  wireRemove();
+  wireRemove();wireSortBar();
   if(showLeads)wireLeadHeader(rows);
 }
 /* Remove a business from the list: right click (desktop) or swipe left (touch).
@@ -5608,7 +5648,7 @@ function accAdd(list){
   var ix={};ACC.forEach(function(b,i){ix[b.id]=i;});
   (list||[]).forEach(function(b){
     if(!b||!b.id)return;
-    if(ix[b.id]!=null)ACC[ix[b.id]]=b;else{ix[b.id]=ACC.length;ACC.push(b);}
+    if(ix[b.id]!=null){if(ACC[ix[b.id]].ad)b.ad=ACC[ix[b.id]].ad;ACC[ix[b.id]]=b;}else{if(!b.ad)b.ad=Date.now();ix[b.id]=ACC.length;ACC.push(b);}
   });
   if(ACC.length>ACC_MAX){ACC=ACC.slice(-ACC_MAX);}
   accSave();
