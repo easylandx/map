@@ -767,6 +767,18 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
 .sortbar button{font:inherit;font-size:.78rem;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:3px;box-shadow:2px 2px 0 var(--ink);padding:7px 10px;cursor:pointer}
 .sortbar button.on{background:var(--n-cyan);font-weight:800}
 .cathead{font-size:.8rem;font-weight:800;color:var(--ink);padding:8px 4px 4px;border-bottom:2px solid var(--ink);margin-bottom:6px}
+.bulk{margin:0 4px 10px;border:1px solid var(--ink);border-radius:3px;background:#fff;box-shadow:2px 2px 0 var(--ink);padding:8px 10px;font-size:.8rem;color:var(--ink)}
+.bulk summary{font-weight:800;cursor:pointer}
+.bulk label{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700}
+.bulk label select{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px;border:1px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink)}
+.bulk .bq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-weight:700}
+.bulk .bq input{width:68px;font:inherit;font-size:16px;padding:5px;border:1px solid var(--ink);border-radius:3px}
+.bulk .bq button{font:inherit;font-weight:700;padding:7px 10px;border:1px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);cursor:pointer}
+.bulk .bl{max-height:220px;overflow:auto;margin-top:8px;border:1px solid var(--ink);border-radius:3px}
+.bulk label.bi{margin:0;padding:8px;border-bottom:1px solid rgba(0,0,0,.12);font-weight:600;cursor:pointer}
+.bulk label.bi input{width:18px;height:18px;flex:none}
+.bulk #bulkGo:disabled{opacity:.5}
+.bulk #bulkGo{width:100%;margin-top:10px;font:inherit;font-weight:800;padding:9px;border:1px solid var(--ink);border-radius:3px;background:var(--n-cyan);color:var(--ink);cursor:pointer}
 .lview input.lq:focus{background:var(--n-yellow)}
 .ll .lf{color:var(--mute)} .ll .lf.due{color:var(--coral)}
 .empty{background:rgba(255,255,255,.6); border:1px dashed var(--ink); border-radius:3px; color:var(--mute)}
@@ -2815,6 +2827,64 @@ function wireSortBar(){
     bt.onclick=function(){var k=sortKey();SORT[k]=bt.dataset.sort;store('elx_sort_'+k,SORT[k]);renderList();$('list').scrollTop=0;};
   });
 }
+/* ---- Change the category of many businesses at once (list shown: businesses or lead tracker) ---- */
+Object.assign(ES,{'Change category in bulk':'Cambiar categoría en bloque','Tick the most recent':'Marcar los más recientes','Tick':'Marcar','All':'Todos','None':'Ninguno','From':'De','To':'A','Change':'Cambiar','Change {0} businesses to “{1}”?':'¿Cambiar {0} negocios a «{1}»?','Category changed: {0}':'Categoría cambiada: {0}'});
+var bulkOpen=false,bulkFrom='',bulkTo='bakery';
+var bulkOff={};   // ids unticked in the bulk list
+function bulkRows(rows,from){   // businesses of that category, most recently added first
+  var r=addedRank(),z=[0,-1];
+  return rows.filter(function(b){return catOf(b).id===from;}).sort(function(a,b){var x=r[a.id]||z,y=r[b.id]||z;return (y[0]-x[0])||(y[1]-x[1]);});
+}
+function bulkItemsHTML(rows){
+  return bulkRows(rows,bulkFrom).map(function(b){return '<label class="bi"><input type="checkbox" value="'+esc(b.id)+'"'+(bulkOff[b.id]?'':' checked')+'><span>'+esc(b.name)+'</span></label>';}).join('');
+}
+function bulkHTML(rows){
+  var n={},used={};rows.forEach(function(b){var id=catOf(b).id;n[id]=(n[id]||0)+1;used[id]=catOf(b);});
+  var ids=Object.keys(n).sort(function(x,y){return lbl(used[x]).localeCompare(lbl(used[y]),LANG);});
+  if(!n[bulkFrom]){bulkFrom=n.generic?'generic':ids[0];bulkOff={};}
+  var all=CATS.slice();if(!all.some(function(c){return c.id==='generic';}))all.push(GENERIC);
+  all.sort(function(x,y){return lbl(x).localeCompare(lbl(y),LANG);});
+  var o=function(c,sel,extra){return '<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+c.emoji+' '+esc(lbl(c))+(extra||'')+'</option>';};
+  return '<details class="bulk"'+(bulkOpen?' open':'')+'><summary>✏️ '+esc(T('Change category in bulk'))+'</summary>'+
+    '<label>'+esc(T('From'))+'<select id="bulkFrom">'+ids.map(function(i){return o(used[i],bulkFrom,' ('+n[i]+')');}).join('')+'</select></label>'+
+    '<label>'+esc(T('To'))+'<select id="bulkTo">'+all.map(function(c){return o(c,bulkTo);}).join('')+'</select></label>'+
+    '<div class="bq"><span>'+esc(T('Tick the most recent'))+'</span><input type="number" id="bulkN" min="1" inputmode="numeric" placeholder="16"><button type="button" data-bq="n">'+esc(T('Tick'))+'</button></div>'+
+    '<div class="bq"><button type="button" data-bq="all">☑ '+esc(T('All'))+'</button><button type="button" data-bq="none">☐ '+esc(T('None'))+'</button></div>'+
+    '<div class="bl" id="bulkList">'+bulkItemsHTML(rows)+'</div>'+
+    '<button type="button" id="bulkGo"></button></details>';
+}
+function wireBulk(rows){
+  var d=$('list').querySelector('.bulk');if(!d)return;
+  var boxes=function(){return [].slice.call($('bulkList').querySelectorAll('input'));};
+  function count(){var k=boxes().filter(function(x){return x.checked;}).length;$('bulkGo').textContent='✔ '+T('Change')+' ('+k+')';$('bulkGo').disabled=!k;}
+  function mark(fn){boxes().forEach(function(x,i){x.checked=fn(i);if(x.checked)delete bulkOff[x.value];else bulkOff[x.value]=1;});count();}
+  function wireBoxes(){boxes().forEach(function(x){x.onchange=function(){if(x.checked)delete bulkOff[x.value];else bulkOff[x.value]=1;count();};});count();}
+  wireBoxes();
+  d.ontoggle=function(){bulkOpen=d.open;};
+  $('bulkFrom').onchange=function(){bulkFrom=this.value;bulkOpen=true;bulkOff={};$('bulkList').innerHTML=bulkItemsHTML(rows);wireBoxes();};
+  $('bulkTo').onchange=function(){bulkTo=this.value;};
+  [].forEach.call(d.querySelectorAll('[data-bq]'),function(bt){bt.onclick=function(){
+    var m=bt.dataset.bq,k=parseInt($('bulkN').value,10);
+    if(m==='n'){if(!(k>0)){$('bulkN').focus();return;}mark(function(i){return i<k;});}
+    else mark(function(){return m==='all';});
+  };});
+  $('bulkGo').onclick=function(){
+    var to=$('bulkTo').value,on={};boxes().forEach(function(x){if(x.checked)on[x.value]=1;});
+    var list=rows.filter(function(b){return on[b.id];});
+    if(!list.length||to===bulkFrom||!confirm(T('Change {0} businesses to “{1}”?',list.length,lbl(CAT[to]||GENERIC))))return;
+    setManyCat(list,to);bulkOpen=false;bulkFrom='';bulkOff={};renderList();pushData();toast('Category changed: {0}',list.length);
+  };
+}
+function setManyCat(list,id){
+  var o=catOvr(),ph=elxPhAll(),ids={},keys={};
+  list.forEach(function(b){ids[b.id]=1;o[b.id]=id;delete ph[b.id];PH_MEM[b.id]='';b.ph='';b.cat=id;var k=leadKeyOf(b);if(k)keys[k]=1;});
+  store('elx_cat',JSON.stringify(o));store('elx_ph',JSON.stringify(ph));
+  [results,ACC,IMP].forEach(function(a){a.forEach(function(b){if(ids[b.id])b.cat=id;});});
+  Object.keys(LEADS).forEach(function(k){if((ids[k]||keys[k])&&LEADS[k].b){LEADS[k].b.cat=id;o[k]=id;}});
+  store('elx_cat',JSON.stringify(o));saveLeads();
+  Object.keys(saved).forEach(function(k){if(ids[k])saved[k].cat=id;});persistSaved();
+  accSave();
+}
 function renderList(){
   lastEmpty=null;$('side').classList.remove('indetail');$('detail').hidden=true;$('list').hidden=false;
   var rows=visibleRows();
@@ -2842,7 +2912,7 @@ function renderList(){
     else if(showSaved)emptyMsg('No saved businesses yet','Open a business and tap the star to save it.');
     return;
   }
-  var h=(showLeads?leadHeader(rows):'')+sortBarHTML(),lastCat=null;
+  var h=(showLeads?leadHeader(rows):'')+sortBarHTML()+bulkHTML(rows),lastCat=null;
   rows.forEach(function(b){
     var c=catOf(b),lab=T({noweb:'No website listed',social:'Social only',web:'Has website',unk:'Website unknown'}[b.status]);
     if(SORT[sortKey()]==='cat'&&lbl(c)!==lastCat){lastCat=lbl(c);h+=catHeadHTML(c,rows);}
@@ -2851,7 +2921,7 @@ function renderList(){
   if(capped&&!showSaved)h+='<div class="empty" style="margin:4px 0 0;padding:12px;border-style:solid">'+T('Showing the first {0}. Zoom in or move the map and press <b style="display:inline">Search this area</b> to see more.',rows.length)+'</div>';
   $('list').innerHTML=h;
   [].forEach.call($('list').querySelectorAll('.biz'),function(el){el.onclick=function(){if(el._sw){el._sw=false;return;}select(el.dataset.id,true);};});
-  wireRemove();wireSortBar();
+  wireRemove();wireSortBar();wireBulk(rows);
   if(showLeads)wireLeadHeader(rows);
 }
 /* Remove a business from the list: right click (desktop) or swipe left (touch).
