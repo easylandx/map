@@ -2432,6 +2432,7 @@ function isDue(l){return !!(l&&l.fu&&l.fu<=todayStr()&&l.st!=='dnc');}
 function setLead(b,patch){
   var k=leadKeyOf(b)||b.id,l=LEADS[k]||{st:'new',notes:'',fu:'',at:0,upd:0};
   for(var p in patch)l[p]=patch[p];
+  if(patch.st==='replied'&&!l.ra)l.ra=Date.now();
   if(l.st!=='new'&&!l.at)l.at=Date.now();
   if(l.st==='new')l.at=0;
   if(!LEADS[k])l.c=Date.now();
@@ -2472,13 +2473,26 @@ function leadLine(b){
   if(l.notes)s+='<span class="ln">'+esc(String(l.notes).replace(/\s+/g,' ').slice(0,70))+'</span>';
   return s+'</small>';
 }
-// Replies per message variant: sent -> replied (Replied or Sold)
+// Replies per message variant, per time of day and per weekday: sent -> replied (Replied or Sold). Time = when the proposal was first sent (local time).
+function hhmm(t){var d=new Date(+t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function slotOf(t){var h=new Date(+t).getHours();return h>=9&&h<12?0:h>=12&&h<15?1:h>=15&&h<19?2:3;}
 function leadStats(){
-  var S={},k,l,v,any=false;
-  for(k in LEADS){l=LEADS[k];if(!l||!l.v||l.st==='new')continue;v=String(l.v).replace('*','');S[v]=S[v]||{n:0,r:0};S[v].n++;if(l.st==='replied'||l.st==='sold')S[v].r++;any=true;}
-  if(!any)return '';
-  var ids=VAR_IDS.concat(['custom']).filter(function(x){return S[x];});
-  return '<div class="lstats">📊 '+esc(T('Replies by message'))+': '+ids.map(function(x){var o=S[x];return esc(varLabel(x))+' <b>'+o.r+'/'+o.n+'</b> ('+Math.round(100*o.r/o.n)+'%)';}).join(' · ')+'</div>';
+  var S={},SL=[{n:0,r:0},{n:0,r:0},{n:0,r:0},{n:0,r:0}],WD=[0,1,2,3,4,5,6].map(function(){return {n:0,r:0};}),k,l,v,rp,anyV=false,anyT=false,es=LANG==='es';
+  for(k in LEADS){
+    l=LEADS[k];if(!l||l.st==='new')continue;rp=(l.st==='replied'||l.st==='sold')?1:0;
+    if(l.v){v=String(l.v).replace('*','');S[v]=S[v]||{n:0,r:0};S[v].n++;S[v].r+=rp;anyV=true;}
+    if(l.at&&l.st!=='dnc'){var sl=SL[slotOf(l.at)],wd=WD[new Date(+l.at).getDay()];sl.n++;sl.r+=rp;wd.n++;wd.r+=rp;anyT=true;}
+  }
+  var fmt=function(o){return '<b>'+o.r+'/'+o.n+'</b> ('+Math.round(100*o.r/o.n)+'%)';},h='';
+  if(anyV){var ids=VAR_IDS.concat(['custom']).filter(function(x){return S[x];});
+    h+='<div class="lstats">📊 '+esc(T('Replies by message'))+': '+ids.map(function(x){return esc(varLabel(x))+' '+fmt(S[x]);}).join(' · ')+'</div>';}
+  if(anyT){
+    var SLN=es?['Mañana 9–12','Mediodía 12–15','Tarde 15–19','Otras horas']:['Morning 9–12','Midday 12–15','Afternoon 15–19','Other hours'],
+        DN=es?['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    h+='<div class="lstats">🕒 '+esc(T('Replies by time sent'))+': '+SLN.map(function(n,i){return SL[i].n?esc(n)+' '+fmt(SL[i]):'';}).filter(Boolean).join(' · ')+'</div>';
+    h+='<div class="lstats">🗓 '+esc(T('Replies by weekday'))+': '+[1,2,3,4,5,6,0].map(function(d){return WD[d].n?DN[d]+' '+fmt(WD[d]):'';}).filter(Boolean).join(' · ')+'</div>';
+  }
+  return h;
 }
 function leadHeader(rows){
   var cnt={},due=0,k,h='<div class="lview">'+leadSearchHTML();
@@ -2599,7 +2613,7 @@ function markSent(b,mode,ch){
   var st=stOf(b);mode=mode||sendModeOf(b,null);
   if(mode==='dnc')return false;
   askBump();varBump();
-  var ex={},hh=igHandleOf(b);if(ch){ex.ch=ch;ex.v=varTag(ch,b);}if(hh)ex.ig=hh;   // which channel it went through and the Instagram user, so you can find them when they answer
+  var ex={},hh=igHandleOf(b);if(ch){ex.ch=ch;ex.v=varTag(ch,b);ex.sec=sectOf(b);}if(hh)ex.ig=hh;   // which channel it went through and the Instagram user, so you can find them when they answer
   if(st==='new'){var l0=leadOf(b);if(!(l0&&l0.fu))ex.fu=isoDay(Date.now()+3*864e5);setLead(b,Object.assign({st:'sent'},ex));toast('Marked as \"Proposal sent\". You can change it in the lead tracker.');}
   else{if(ch)setLead(b,ex);toast('Proposal sent again. The status stays as it is.');}
   dView=null;
@@ -2630,11 +2644,11 @@ function exportCSV(rows){
   if(!rows||!rows.length){toast('Nothing to export yet.');return;}
   var sep=LANG==='es'?';':',';   // Spanish Excel expects semicolons
   var WL={noweb:'No website listed',social:'Social only',web:'Has website',unk:'Website unknown'};
-  var head=['Name','Category','Lead status','Follow-up date','Notes','Phone','WhatsApp link','Website','Social','Address','Google Maps','First contacted','Last updated','Website status','Possible website','Email (found on the web)','Instagram (found on the web)','Facebook (found on the web)','WhatsApp (found on the web)','Message variant'].map(function(x){return csvCell(T(x),sep);}).join(sep);
+  var head=['Name','Category','Lead status','Follow-up date','Notes','Phone','WhatsApp link','Website','Social','Address','Google Maps','First contacted','Last updated','Website status','Possible website','Email (found on the web)','Instagram (found on the web)','Facebook (found on the web)','WhatsApp (found on the web)','Message variant','Sent time','Replied on'].map(function(x){return csvCell(T(x),sep);}).join(sep);
   var lines=[head];
   rows.forEach(function(b){
     var l=leadOf(b)||{st:'new',notes:'',fu:'',at:0,upd:0},wk=waPick(b),n=wk?wk.d:'';
-    lines.push([[b.name],[lbl(catOf(b))],[T(LLAB[l.st])],[l.fu||''],[l.notes||''],[b.phone||'',1],[n?'https://wa.me/'+n:''],[b.web||''],[b.social||''],[b.addr||''],[gMapsUrl(b)],[isoDay(l.at)],[isoDay(l.upd)],[T(WL[b.status]||WL.unk)],[b.guess&&b.guess.u||''],[b.email||(b.guess&&b.guess.e)||''],[b.guess&&b.guess.ig||''],[b.guess&&b.guess.fb||''],[b.guess&&b.guess.wa&&!hasWa(b)?'https://wa.me/'+b.guess.wa:''],[l.v||'']]
+    lines.push([[b.name],[lbl(catOf(b))],[T(LLAB[l.st])],[l.fu||''],[l.notes||''],[b.phone||'',1],[n?'https://wa.me/'+n:''],[b.web||''],[b.social||''],[b.addr||''],[gMapsUrl(b)],[isoDay(l.at)],[isoDay(l.upd)],[T(WL[b.status]||WL.unk)],[b.guess&&b.guess.u||''],[b.email||(b.guess&&b.guess.e)||''],[b.guess&&b.guess.ig||''],[b.guess&&b.guess.fb||''],[b.guess&&b.guess.wa&&!hasWa(b)?'https://wa.me/'+b.guess.wa:''],[l.v||''],[l.at?hhmm(l.at):''],[isoDay(l.ra)]]
       .map(function(c){return csvCell(c[0],sep,c[1]);}).join(sep));
   });
   var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -4790,8 +4804,31 @@ var PROMISE={
  find:{es:{q:'¿Y si tus clientes encontraran {name} más fácil en Google?',s:'Más fácil de encontrar: {name}'},en:{q:'What if customers could find {name} more easily on Google?',s:'Easier to find: {name}'}},
  button:{es:{q:'¿Y si {name} tuviera un botón para que te escriban por WhatsApp con un toque?',s:'Un botón de contacto para {name}'},en:{q:'What if {name} had a button so customers can message you on WhatsApp in one tap?',s:'A contact button for {name}'}}
 };
-function tplBuild(ch,lang,id){
-  var es=lang==='es',p=PROMISE[id][lang],ask=es?'¿Te mando la tuya?':'Want me to send yours?',look=es?'Mira cómo quedaría para tu sector:':'Here’s how it could look for your kind of business:';
+// The key action of each kind of business: the "contacts" and "contact button" promises name it (reservas, citas, presupuestos...). "find" and the original stay generic.
+var SECT={
+ book:{n:['reservas','bookings'],a:['reservar','book']},
+ appt:{n:['citas','appointments'],a:['pedir cita','book an appointment']},
+ quote:{n:['presupuestos','quote requests'],a:['pedir presupuesto','ask for a quote']},
+ order:{n:['pedidos','orders'],a:['pedir','order']},
+ signup:{n:['inscripciones','sign-ups'],a:['apuntarse','sign up']}
+};
+var SECT_G={beauty:'appt',wellbeing:'appt',pets:'appt',food:'book',outdoor:'book',fitness:'book',edu:'signup',events:'quote',creative:'quote',home:'quote',auto:'quote',pro:'quote',special:'quote',shops:'order'};
+var SECT_C={lawyer:'appt',finance:'appt',realestate:'',linkedin:'',leadership:'',organizer:'',bees:'',driving:'signup',pottery:'order',jewelry:'order',zerowaste:'order',escape:'book',coworking:'book'};
+function sectOf(b){
+  var c=b?catOf(b):null;if(!c)return '';
+  if(SECT_C[c.id]!==undefined)return SECT_C[c.id];
+  for(var i=0;i<GROUPS.length;i++){if((GROUPS[i].m||[]).indexOf(c.id)>-1)return SECT_G[GROUPS[i].id]||'';}
+  return '';
+}
+function promiseFor(id,lang,sect){
+  var es=lang==='es',x=SECT[sect];
+  if(!x||id==='find')return PROMISE[id][lang];
+  var n=x.n[es?0:1],a=x.a[es?0:1];
+  if(id==='contacts')return es?{q:'¿Y si {name} recibiera más '+n+' desde el móvil?',s:'¿Más '+n+' desde el móvil para {name}?'}:{q:'What if {name} got more '+n+' from phones?',s:'More '+n+' from phones for {name}?'};
+  return es?{q:'¿Y si {name} tuviera un botón para '+a+' por WhatsApp con un toque?',s:'Un botón para '+a+': {name}'}:{q:'What if {name} had a button so customers can '+a+' on WhatsApp in one tap?',s:'A button to '+a+': {name}'};
+}
+function tplBuild(ch,lang,id,sect){
+  var es=lang==='es',p=promiseFor(id,lang,sect),ask=es?'¿Te mando la tuya?':'Want me to send yours?',look=es?'Mira cómo quedaría para tu sector:':'Here’s how it could look for your kind of business:';
   if(ch==='sms')return '{hiS} '+p.q+' '+(es?'Mira cómo quedaría:':'Here’s how it could look:')+' {example}';
   if(ch==='mail')return (es?'Asunto: ':'Subject: ')+p.s+'\n\n{hello}\n\n'+p.q+' '+look.slice(0,-1)+' '+(es?'(solo para mirar, sin datos ni pagos):':'(just to look at, no data or payments):')+'\n{example}\n\n'+ask+(es?' Responde a este correo y te la envío, sin compromiso.':' Just reply to this email and I’ll send it, no commitment.')+'\n{sign}';
   return '{hi} 👋 '+p.q+' '+look+'\n{example}\n\n'+ask+(ch==='ig'?' 🙂':'')+'\n{sign}';
@@ -4832,7 +4869,7 @@ function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
 function varBump(){store('elx_varn',String(varN()+1));}
 function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
 Object.assign(ES,{'Rubi link':'Enlace de Rubi','Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
-Object.assign(ES,{'Replied':'Respondió','Sold':'Vendido','↻ Follow-up':'↻ Seguimiento','Replies by message':'Respuestas por mensaje','Message variant':'Variante del mensaje'});
+Object.assign(ES,{'Replies by time sent':'Respuestas por hora de envío','Replies by weekday':'Respuestas por día de la semana','Sent time':'Hora de envío','Replied on':'Fecha de respuesta','Replied':'Respondió','Sold':'Vendido','↻ Follow-up':'↻ Seguimiento','Replies by message':'Respuestas por mensaje','Message variant':'Variante del mensaje'});
 STATIC.push(['#sFu',0,'↻ Follow-up']);
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
@@ -4842,7 +4879,7 @@ function getTpl(ch,cat,lang){var all=tplAll();var v=all[tplKey(ch,cat,lang)];if(
 function getTplRot(ch,cat,lang,b){
   if(tplSource(ch,cat,lang)!=='def')return getTpl(ch,cat,lang);
   var id=varIdOf(b);
-  return id==='legacy'?TPL_LEGACY[ch][lang]:tplBuild(ch,lang,id);
+  return id==='legacy'?TPL_LEGACY[ch][lang]:tplBuild(ch,lang,id,sectOf(b));
 }
 function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
 // Rubi (mascot page). The link always carries the language of the message, so the visitor lands on the right version.
