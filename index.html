@@ -3408,8 +3408,8 @@ function copyText(t){
 }
 function pitch(b,lang){
   var l=previewLink(b,lang),me=myName(),sg=signOf(lang);
-  if(lang==='es')return (me?'Hola, soy '+me+' 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y he preparado una idea de Web & App para ti. Es una vista previa, sin datos ni pagos. '+l+'\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n🐱 Y mira a Rubi, nuestra mascota: tiene ideas para tu negocio\n'+rubiUrl('es')+'\n'+sg;
-  return (me?'Hi, I\u2019m '+me+' 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a Web & App idea for you. It is just a preview, no data or payments. '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n🐱 And meet Rubi, our mascot: she has ideas for your business\n'+rubiUrl('en')+'\n'+sg;
+  if(lang==='es')return (me?'Hola, soy '+me+' 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y he preparado una idea de Web & App para ti. Es una vista previa, sin datos ni pagos. '+l+'\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n'+sg;
+  return (me?'Hi, I\u2019m '+me+' 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a Web & App idea for you. It is just a preview, no data or payments. '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n'+sg;
 }
 $('side').addEventListener('click',function(){});
 /* ===== Mobile bottom sheet: drag the handle (or the title) to any height ===== */
@@ -4755,7 +4755,7 @@ var sendLang=LANG,sendEdited=false,sendDrafts={},sendFound=false,sendModeLast=''
 var sendCh=store('elx_sendch')||'wa';if(!/^(wa|ig|fb|mail|sms)$/.test(sendCh))sendCh='wa';
 var CHANNELS=['wa','ig','fb','mail','sms'];
 // ---- Message templates: one per channel x category x language. Tags: {name} {category} {address} {link} {example} {order} {note}
-var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)'],['rubi','Rubi link (auto-added before the signature)']];
+var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)'],['rubi','Rubi link']];
 var TPL_DEF={
  wa:{
   es:'{hi} 👋 Vi {name} y tengo una idea de Web & App para ti. Antes, mira este ejemplo de cómo son las Web & App reales para este tipo de negocio:\n{example}\n\nSi tienes curiosidad por ver la tuya, te la mando, de cortesía.\n{sign}',
@@ -4805,7 +4805,7 @@ function signOf(lang){return myName()||(lang==='es'?'Atentamente':'Warm regards'
 function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
 function varBump(){store('elx_varn',String(varN()+1));}
 function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
-Object.assign(ES,{'Rubi link (auto-added before the signature)':'Enlace de Rubi (se añade antes de la firma)','Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
+Object.assign(ES,{'Rubi link':'Enlace de Rubi','Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
 // which template is used: this category's own, the all-categories one, or the built-in default
@@ -4819,16 +4819,9 @@ function getTplRot(ch,cat,lang){
 function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
 // Rubi (mascot page). The link always carries the language of the message, so the visitor lands on the right version.
 function rubiUrl(lang){return CONFIG.RUBI+'?lang='+(lang==='es'?'es':'en');}
-var RUBI_LINE={es:'🐱 Y mira a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}',en:'🐱 And meet Rubi, our mascot: she has ideas for your business\n{rubi}'};
-// Adds the Rubi line to any template (default, rotating variants and templates you edited) unless it already uses {rubi}. WhatsApp/Instagram/Facebook: at the very start (they only preview the first link). Mail: just before the signature. SMS: short, at the end.
-function rubiTpl(t,ch,lang){
-  if(String(t).indexOf('{rubi}')>-1)return t;
-  if(ch==='sms')return t+(lang==='es'?' Ideas de Rubi 🐱 {rubi}':' Rubi’s ideas 🐱 {rubi}');
-  if(ch==='wa'||ch==='ig'||ch==='fb')return (lang==='es'?'🐱 Te presento a Rubi, nuestra mascota: tiene ideas para tu negocio\n{rubi}\n\n':'🐱 Meet Rubi, our mascot: she has ideas for your business\n{rubi}\n\n')+t;   // chats preview only the FIRST link, so Rubi goes first
-  var ln=RUBI_LINE[lang==='es'?'es':'en'];
-  if(t.indexOf('{sign}')>-1)return t.replace('{sign}',ln+'\n{sign}');
-  return t+'\n\n'+ln;
-}
+// Rubi intro removed from all proposal messages (it made them too long, with two links, and WhatsApp did not deliver them).
+// rubiTpl is kept as a pass-through so the call sites keep working. {rubi} still works if you type it into a template yourself.
+function rubiTpl(t,ch,lang){return t;}
 function fillTpl(t,b,lang,found){
   var link=previewLink(b,lang),c=catOf(b);
   var v={name:b.name,category:catLabelL(c,lang).toLowerCase(),address:b.addr||'',link:link,example:exampleUrlForL(b,lang),order:'https://wa.me/'+CONFIG.WA,mail:CONFIG.MAIL,note:'',found:found?'\n\n'+found:'',me:myName(),sign:signOf(lang),hiS:hiOf(myName(),lang,true)+(myName()?'.':''),rubi:rubiUrl(lang),hi:hiOf(myName(),lang,true),hello:hiOf(myName(),lang,false)+(myName()?'.':'')};
