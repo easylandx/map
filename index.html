@@ -2408,7 +2408,13 @@ function fmtDate(v){
   var o={day:'numeric',month:'short'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';
   try{return d.toLocaleDateString(LANG==='es'?'es-ES':'en-GB',o);}catch(e){return String(v);}
 }
-function saveLeads(){store('elx_leads',JSON.stringify(LEADS));LIX=null;}
+var storWarned=false;
+// If the browser is not keeping data (private window, a preview inside another app, blocked site data), say so once instead of silently losing the "Proposal sent" tags
+function storageWorks(){try{var k='elx_probe';localStorage.setItem(k,'1');var ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok;}catch(e){return false;}}
+function warnStorage(){if(storWarned)return;storWarned=true;try{toast(T('This browser is not saving data here (private window or preview). Open the app at its normal web address, in a normal window, so the Proposal sent tags are kept.'));}catch(e){}}
+function saveLeads(){var t=JSON.stringify(LEADS);store('elx_leads',t);LIX=null;if(store('elx_leads')!==t)warnStorage();}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}   // ask the browser not to evict saved leads
+setTimeout(function(){if(!storageWorks())warnStorage();},2500);
 function snap(b){var o={};['id','name','cat','addr','phone','wa','hours','lat','lon','web','social','ig','fb','status','custom','rating','ratingN','gmaps','gsrc','guess','email'].forEach(function(k){if(b[k]!=null&&b[k]!=='')o[k]=b[k];});return o;}
 function reindex(){
   LIX={ph:{},nm:{}};
@@ -4869,7 +4875,7 @@ function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
 function varBump(){store('elx_varn',String(varN()+1));}
 function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
 Object.assign(ES,{'Rubi link':'Enlace de Rubi','Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
-Object.assign(ES,{'Replies by time sent':'Respuestas por hora de envío','Replies by weekday':'Respuestas por día de la semana','Sent time':'Hora de envío','Replied on':'Fecha de respuesta','Replied':'Respondió','Sold':'Vendido','↻ Follow-up':'↻ Seguimiento','Replies by message':'Respuestas por mensaje','Message variant':'Variante del mensaje'});
+Object.assign(ES,{'This browser is not saving data here (private window or preview). Open the app at its normal web address, in a normal window, so the Proposal sent tags are kept.':'Este navegador no guarda datos aquí (ventana privada o vista previa). Abre la app en su dirección web normal, en una ventana normal, para que se conserven las etiquetas de Propuesta enviada.','Replies by time sent':'Respuestas por hora de envío','Replies by weekday':'Respuestas por día de la semana','Sent time':'Hora de envío','Replied on':'Fecha de respuesta','Replied':'Respondió','Sold':'Vendido','↻ Follow-up':'↻ Seguimiento','Replies by message':'Respuestas por mensaje','Message variant':'Variante del mensaje'});
 STATIC.push(['#sFu',0,'↻ Follow-up']);
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
