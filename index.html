@@ -884,6 +884,8 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
 #pwaIos[hidden]{display:none}
 #pwaIos b{display:block;margin-bottom:6px;font-size:1rem}
 #pwaIos button{margin-top:10px;border:0;border-radius:99px;background:var(--teal,#0f766e);color:#fff;font-weight:700;padding:8px 18px;cursor:pointer}
+.lseg{flex-wrap:wrap!important}.lseg button{flex:1 1 30%!important}
+.lstats{flex:1 0 100%;width:100%;font-size:.78rem;color:var(--mute);padding:4px 2px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1035,7 +1037,7 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
         <div id="sCount" hidden></div>
         <p class="modeDay" id="sDay" hidden></p>
         <p class="modeNote" id="sModeNote"></p>
-        <div class="modeActs"><button class="btn l sm" id="sYes" type="button">↩ Reply to "yes"</button> <button class="btn l sm" id="sNo" type="button">🚫 Do not contact</button></div>
+        <div class="modeActs"><button class="btn l sm" id="sFu" type="button">↻ Follow-up</button> <button class="btn l sm" id="sYes" type="button">↩ Reply to "yes"</button> <button class="btn l sm" id="sNo" type="button">🚫 Do not contact</button></div>
         <button class="btn l sm" id="sTplBtn" type="button">✏️ Edit templates</button>
         <p class="note">Nothing is sent automatically: you review the message and press send in WhatsApp. Contact businesses only through their public channels and follow local marketing rules (GDPR, LSSI in Spain).</p>
       </div>
@@ -1104,7 +1106,7 @@ var CONFIG={
   GOOGLE_KEY:'',   // paste a Google Places API key here (restrict it to your site in Google Cloud) to complete phone, website, hours and rating
   WA:'34609204298',
   MAIL:'easylandx@proton.me',   // reply-contact email added to every message (tag {mail})
-  CC:'easylandx@proton.me',   // copied (CC) on every proposal email you send, so you keep a copy
+  CC:'easylandx@proton.me',   // copied in BCC on every proposal email you send, so you keep a copy and the recipient does not see it
   SITE:'https://easylandx.github.io/',
   RUBI:'https://easylandx.github.io/rubi/',   // Rubi the mascot page; always opened with ?lang=es or ?lang=en to match the message / demo language
   TRACK_URL:'https://script.google.com/macros/s/AKfycbxpS-LsdOujF9Fpo5KtXT5KUgTE8XU8mI7_vmfzs_FO3Vs-r7r82Boob9bXvIv-YcJT/exec',   // optional: URL that receives the anonymous usage events (see elx-track-apps-script.gs). Empty = nothing is sent.
@@ -1178,7 +1180,7 @@ function waLink(t,ph){
   var q='phone='+(ph||CONFIG.WA)+'&text='+encodeURIComponent(t);
   return isMobile()?'https://api.whatsapp.com/send?'+q:'https://web.whatsapp.com/send?'+q;
 }
-function mailCc(to){var c=CONFIG.CC||'';return(c&&String(to||'').trim().toLowerCase()!==c.toLowerCase())?'&cc='+encodeURIComponent(c).replace(/%40/g,'@'):'';}
+function mailCc(to){var c=CONFIG.CC||'';return(c&&String(to||'').trim().toLowerCase()!==c.toLowerCase())?'&bcc='+encodeURIComponent(c).replace(/%40/g,'@'):'';}
 function openExt(u){var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},500);}
 /* Opens WhatsApp straight away with the message ready, without asking anything:
    computer -> WhatsApp Web (same tab every time, so it is not reloaded in a new tab for each business);
@@ -2352,9 +2354,9 @@ $('btnClear').onclick=function(){
 /* ================= LEAD TRACKER =================
    Remembers who you already contacted. Status (new / first contact / demo sent), notes and a follow-up date
    per business, saved in this browser (localStorage 'elx_leads'). CSV export doubles as a backup. */
-var LSTAT=['new','sent','dnc'];
-var LLAB={new:'New',sent:'Proposal sent',dnc:'Do not contact'};
-var LORD={sent:3,new:5,dnc:7};
+var LSTAT=['new','sent','replied','sold','dnc'];
+var LLAB={new:'New',sent:'Proposal sent',replied:'Replied',sold:'Sold',dnc:'Do not contact'};
+var LORD={replied:2,sent:3,new:5,sold:6,dnc:7};
 Object.assign(ES,{'No phone listed: choose the chat in WhatsApp.':'Sin teléfono: elige el chat en WhatsApp.','💬 Send proposal WhatsApp':'💬 Enviar propuesta WhatsApp','📸 Send proposal Instagram':'📸 Enviar propuesta Instagram','👍 Send proposal Facebook':'👍 Enviar propuesta Facebook','✉️ Send proposal Email':'✉️ Enviar propuesta Email','📱 Send proposal SMS':'📱 Enviar propuesta SMS',' · The message is copied: paste it in the chat that opens.':' · El mensaje se copia: pégalo en el chat que se abre.','Send proposal':'Enviar propuesta','Proposal sent':'Propuesta enviada','Proposals sent today: {0}':'Propuestas enviadas hoy: {0}','🚀 One message with their own page ready to open.':'🚀 Un solo mensaje con su página lista para abrir.','Marked as "Proposal sent". You can change it in the lead tracker.':'Marcado como "Propuesta enviada". Puedes cambiarlo en el seguimiento.','Proposal sent again. The status stays as it is.':'Propuesta enviada de nuevo. El estado se queda como está.','Sends the proposal: opens WhatsApp to {0} with the link to their sample page and the example for their niche.':'Envía la propuesta: abre WhatsApp a {0} con el enlace a su página de muestra y el ejemplo de su sector.','Showing the first-contact message again (no demo link). Press step 2 to go back to the demo.':'Mostrando de nuevo el mensaje de primer contacto (sin enlace a la demo). Pulsa el paso 2 para volver a la demo.','First-contact message sent again. The status stays as it is.':'Mensaje de primer contacto enviado de nuevo. El estado se queda como está.','First contact':'Primer contacto','Demo sent':'Demo enviada','Do not contact':'No contactar',
  '1 · First contact':'1 · Primer contacto','2 · Send demo':'2 · Enviar demo','🚫 Do not contact':'🚫 No contactar','↩ Allow contact again':'↩ Permitir contacto de nuevo',
  'Step 1: first contact. No demo link yet. The demo unlocks once you have sent it.':'Paso 1: primer contacto. Aún no incluye el enlace a la demo. La demo se desbloquea cuando lo hayas enviado.',
@@ -2371,7 +2373,7 @@ Object.assign(ES,{'No phone listed: choose the chat in WhatsApp.':'Sin teléfono
  'You made first contact on {0}. The demo is unlocked.':'Hiciste el primer contacto el {0}. La demo está desbloqueada.',
  'Do not contact. Sending is blocked for this business.':'No contactar. El envío está bloqueado para este negocio.'});
 var LEADS={};try{LEADS=JSON.parse(store('elx_leads')||'{}')||{};}catch(e){LEADS={};}
-for(var _lk in LEADS){if(!LEADS[_lk])continue;var _s=LEADS[_lk].st;if(_s==='ok'||_s==='ask'||_s==='replied'||_s==='sold')LEADS[_lk].st='sent';}   // old statuses: "First contact" / "Permission given" / "Replied" / "Sold" now all count as "Proposal sent"
+for(var _lk in LEADS){if(!LEADS[_lk])continue;var _s=LEADS[_lk].st;if(_s==='ok'||_s==='ask')LEADS[_lk].st='sent';}   // old statuses: "First contact" / "Permission given" / "Replied" / "Sold" now all count as "Proposal sent"
 var LIX=null,showLeads=false,leadFilter='all',leadQuery='';
 (function(){var X={
  'Search by name':'Buscar por nombre','No leads match “{0}”':'Ningún contacto coincide con «{0}»','Try another name or clear the search.':'Prueba con otro nombre o borra la búsqueda.',
@@ -2470,11 +2472,20 @@ function leadLine(b){
   if(l.notes)s+='<span class="ln">'+esc(String(l.notes).replace(/\s+/g,' ').slice(0,70))+'</span>';
   return s+'</small>';
 }
+// Replies per message variant: sent -> replied (Replied or Sold)
+function leadStats(){
+  var S={},k,l,v,any=false;
+  for(k in LEADS){l=LEADS[k];if(!l||!l.v||l.st==='new')continue;v=String(l.v).replace('*','');S[v]=S[v]||{n:0,r:0};S[v].n++;if(l.st==='replied'||l.st==='sold')S[v].r++;any=true;}
+  if(!any)return '';
+  var ids=VAR_IDS.concat(['custom']).filter(function(x){return S[x];});
+  return '<div class="lstats">📊 '+esc(T('Replies by message'))+': '+ids.map(function(x){var o=S[x];return esc(varLabel(x))+' <b>'+o.r+'/'+o.n+'</b> ('+Math.round(100*o.r/o.n)+'%)';}).join(' · ')+'</div>';
+}
 function leadHeader(rows){
   var cnt={},due=0,k,h='<div class="lview">'+leadSearchHTML();
   LSTAT.forEach(function(x){cnt[x]=0;});for(k in LEADS){cnt[LEADS[k].st]=(cnt[LEADS[k].st]||0)+1;if(isDue(LEADS[k]))due++;}
   LSTAT.forEach(function(s){h+='<button type="button" class="lt s-'+s+(leadFilter===s?' on':'')+'" data-f="'+s+'">'+esc(T(LLAB[s]))+' '+cnt[s]+'</button>';});
   if(due)h+='<button type="button" class="lt s-due'+(leadFilter==='due'?' on':'')+'" data-f="due">📅 '+due+'</button>';
+  h+=leadStats();
   var fl={due:'Follow-up due'}[leadFilter]||LLAB[leadFilter],
       clrLbl=leadQuery?T('Clear {0}','«'+leadQuery+'»')+' ('+rows.length+')':leadFilter==='all'?T('Clear all leads')+' ('+rows.length+')':T('Clear {0}',T(fl))+' ('+rows.length+')';
   return h+'<button type="button" class="clr" id="leadClr">🗑 '+esc(clrLbl)+'</button><button type="button" class="exp" id="leadExp">⬇ '+esc(T('Export CSV'))+' ('+rows.length+')</button><button type="button" class="exp" id="leadExpJ">⬇ '+esc(T('Export JSON'))+' ('+rows.length+')</button><button type="button" class="exp" id="leadExpV">⬇ '+esc(T('Export VCF'))+' ('+rows.length+')</button></div>';
@@ -2588,8 +2599,8 @@ function markSent(b,mode,ch){
   var st=stOf(b);mode=mode||sendModeOf(b,null);
   if(mode==='dnc')return false;
   askBump();varBump();
-  var ex={},hh=igHandleOf(b);if(ch)ex.ch=ch;if(hh)ex.ig=hh;   // which channel it went through and the Instagram user, so you can find them when they answer
-  if(st==='new'){setLead(b,Object.assign({st:'sent'},ex));toast('Marked as \"Proposal sent\". You can change it in the lead tracker.');}
+  var ex={},hh=igHandleOf(b);if(ch){ex.ch=ch;ex.v=varTag(ch,b);}if(hh)ex.ig=hh;   // which channel it went through and the Instagram user, so you can find them when they answer
+  if(st==='new'){var l0=leadOf(b);if(!(l0&&l0.fu))ex.fu=isoDay(Date.now()+3*864e5);setLead(b,Object.assign({st:'sent'},ex));toast('Marked as \"Proposal sent\". You can change it in the lead tracker.');}
   else{if(ch)setLead(b,ex);toast('Proposal sent again. The status stays as it is.');}
   dView=null;
   if($('leadBox')&&cur)refreshLeadBox(cur);
@@ -2619,11 +2630,11 @@ function exportCSV(rows){
   if(!rows||!rows.length){toast('Nothing to export yet.');return;}
   var sep=LANG==='es'?';':',';   // Spanish Excel expects semicolons
   var WL={noweb:'No website listed',social:'Social only',web:'Has website',unk:'Website unknown'};
-  var head=['Name','Category','Lead status','Follow-up date','Notes','Phone','WhatsApp link','Website','Social','Address','Google Maps','First contacted','Last updated','Website status','Possible website','Email (found on the web)','Instagram (found on the web)','Facebook (found on the web)','WhatsApp (found on the web)'].map(function(x){return csvCell(T(x),sep);}).join(sep);
+  var head=['Name','Category','Lead status','Follow-up date','Notes','Phone','WhatsApp link','Website','Social','Address','Google Maps','First contacted','Last updated','Website status','Possible website','Email (found on the web)','Instagram (found on the web)','Facebook (found on the web)','WhatsApp (found on the web)','Message variant'].map(function(x){return csvCell(T(x),sep);}).join(sep);
   var lines=[head];
   rows.forEach(function(b){
     var l=leadOf(b)||{st:'new',notes:'',fu:'',at:0,upd:0},wk=waPick(b),n=wk?wk.d:'';
-    lines.push([[b.name],[lbl(catOf(b))],[T(LLAB[l.st])],[l.fu||''],[l.notes||''],[b.phone||'',1],[n?'https://wa.me/'+n:''],[b.web||''],[b.social||''],[b.addr||''],[gMapsUrl(b)],[isoDay(l.at)],[isoDay(l.upd)],[T(WL[b.status]||WL.unk)],[b.guess&&b.guess.u||''],[b.email||(b.guess&&b.guess.e)||''],[b.guess&&b.guess.ig||''],[b.guess&&b.guess.fb||''],[b.guess&&b.guess.wa&&!hasWa(b)?'https://wa.me/'+b.guess.wa:'']]
+    lines.push([[b.name],[lbl(catOf(b))],[T(LLAB[l.st])],[l.fu||''],[l.notes||''],[b.phone||'',1],[n?'https://wa.me/'+n:''],[b.web||''],[b.social||''],[b.addr||''],[gMapsUrl(b)],[isoDay(l.at)],[isoDay(l.upd)],[T(WL[b.status]||WL.unk)],[b.guess&&b.guess.u||''],[b.email||(b.guess&&b.guess.e)||''],[b.guess&&b.guess.ig||''],[b.guess&&b.guess.fb||''],[b.guess&&b.guess.wa&&!hasWa(b)?'https://wa.me/'+b.guess.wa:''],[l.v||'']]
       .map(function(c){return csvCell(c[0],sep,c[1]);}).join(sep));
   });
   var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -4756,7 +4767,7 @@ var sendCh=store('elx_sendch')||'wa';if(!/^(wa|ig|fb|mail|sms)$/.test(sendCh))se
 var CHANNELS=['wa','ig','fb','mail','sms'];
 // ---- Message templates: one per channel x category x language. Tags: {name} {category} {address} {link} {example} {order} {note}
 var TPL_VARS=[['name','Business name'],['category','Category'],['address','Address'],['link','Preview link'],['example','Example site'],['order','WhatsApp order link'],['mail','Reply email'],['found','Found details line'],['hi','Greeting (chat)'],['hello','Greeting (email)'],['me','Your name'],['sign','Signature'],['hiS','Greeting (SMS)'],['rubi','Rubi link']];
-var TPL_DEF={
+var TPL_LEGACY={
  wa:{
   es:'{hi} 👋 Vi {name} y tengo una idea de Web & App para ti. Antes, mira este ejemplo de cómo son las Web & App reales para este tipo de negocio:\n{example}\n\nSi tienes curiosidad por ver la tuya, te la mando, de cortesía.\n{sign}',
   en:'{hi} 👋 I saw {name} and I have a Web & App idea for you. First, here is an example of what a real Web & App looks like for this kind of business:\n{example}\n\nIf you\u2019re curious to see yours, I\u2019ll send it over, no commitment.\n{sign}'},
@@ -4770,34 +4781,49 @@ var TPL_DEF={
   es:'{hiS} Vi {name} y tengo una idea de Web & App para ti. Mira este ejemplo de tu sector: {example} Si tienes curiosidad por ver la tuya, te la mando. De cortesía.',
   en:'{hiS} I saw {name} and I have a Web & App idea for you. Here is an example for your sector: {example} If you\u2019re curious to see yours, I\u2019ll send it over. No commitment.'}
 };
-// Extra wordings that rotate automatically (one per send) so the same text is not sent over and over. A template you edit yourself is always used as written.
-var TPL_ALT={
- wa:{
-  es:['{hi} 👋 He visto {name} y tengo una idea de Web & App para que te encuentren y contacten más fácil desde el móvil. Mira este ejemplo de cómo quedan las Web & App para este tipo de negocio:\n{example}\n\n¿Tienes curiosidad por ver la tuya? Te la mando, de cortesía.\n{sign}',
-      '{hi} 👋 Pensé en una idea de Web & App para {name}, con su botón de contacto. Mira este ejemplo de este tipo de negocio:\n{example}\n\nSi te da curiosidad ver la tuya, te la mando, de cortesía.\n{sign}'],
-  en:['{hi} 👋 I had a look at {name} and have a Web & App idea so customers can find and contact you more easily from their phones. Here is an example of how a Web & App turns out for this kind of business:\n{example}\n\nCurious to see yours? I\u2019ll send it over, no commitment.\n{sign}',
-      '{hi} 👋 I thought of a Web & App idea for {name}, with a contact button. Take a look at this example for this kind of business:\n{example}\n\nIf you\u2019re curious to see yours, I\u2019ll send it over, no commitment.\n{sign}']},
- ig:{
-  es:['{hi} 👋 He visto {name} y he preparado una idea de Web & App para ti. Así son las Web & App reales para este tipo de negocio (es un ejemplo):\n{example}\n\nSi tienes curiosidad por ver la tuya, ¿te la envío? De cortesía 🙂\n{sign}',
-      '{hi} 👋 Vi {name} y pensé en una idea de Web & App para ti. Mira este ejemplo de cómo quedan las Web & App para este tipo de negocio:\n{example}\n\n¿Te da curiosidad ver la tuya? Te la envío 🙂\n{sign}'],
-  en:['{hi} 👋 I had a look at {name} and put together a Web & App idea for you. This is how a real Web & App looks for this kind of business (just an example):\n{example}\n\nIf you\u2019re curious to see yours, shall I send it over? No commitment 🙂\n{sign}',
-      '{hi} 👋 I saw {name} and thought of a Web & App idea for you. Take a look at this example of how a Web & App turns out for this kind of business:\n{example}\n\nCurious to see yours? I\u2019ll send it over 🙂\n{sign}']},
- mail:{
-  es:['Asunto: Cómo podría verse la Web & App de {name}\n\n{hello}\n\nHe visto {name} y tengo una idea de Web & App para que te encuentren y contacten más fácil desde el móvil. Aquí tienes un ejemplo real de este tipo de negocio. Es solo para mirar, sin datos ni pagos.\n{example}\n\nSi te da curiosidad ver la tuya, te la mando, de cortesía. Responde a este correo o escríbeme por WhatsApp.\n{order}\n{sign}'],
-  en:['Subject: How the Web & App for {name} could look\n\n{hello}\n\nI had a look at {name} and have a Web & App idea so customers can find and contact you more easily from their phones. Here is a real example for this kind of business. It is just to look at, no data or payments.\n{example}\n\nIf you\u2019re curious to see yours, I\u2019ll send it over, no commitment. Reply to this email or message me on WhatsApp.\n{order}\n{sign}']}
+// ---- Message variants. Each tests ONE promise (same structure: promise, example link, one question). The original wording is kept as "legacy" for comparison.
+// A business always gets the same variant (picked from its id), and the variant is saved on the lead so replies can be counted per variant.
+var VAR_IDS=['contacts','find','button','legacy'];
+var VAR_LAB={contacts:['Más contactos','More contacts'],find:['Más fácil de encontrar','Easier to find'],button:['Botón de contacto','Contact button'],legacy:['Original','Original'],custom:['Propia','Custom']};
+var PROMISE={
+ contacts:{es:{q:'¿Y si {name} recibiera más contactos desde el móvil?',s:'¿Más contactos desde el móvil para {name}?'},en:{q:'What if {name} got more customers getting in touch from their phones?',s:'More enquiries from phones for {name}?'}},
+ find:{es:{q:'¿Y si tus clientes encontraran {name} más fácil en Google?',s:'Más fácil de encontrar: {name}'},en:{q:'What if customers could find {name} more easily on Google?',s:'Easier to find: {name}'}},
+ button:{es:{q:'¿Y si {name} tuviera un botón para que te escriban por WhatsApp con un toque?',s:'Un botón de contacto para {name}'},en:{q:'What if {name} had a button so customers can message you on WhatsApp in one tap?',s:'A contact button for {name}'}}
 };
-TPL_ALT.fb=TPL_ALT.ig;
-// Reply when they say yes: every channel first sent only the sector example, so the reply sends their own sample + the next step
+function tplBuild(ch,lang,id){
+  var es=lang==='es',p=PROMISE[id][lang],ask=es?'¿Te mando la tuya?':'Want me to send yours?',look=es?'Mira cómo quedaría para tu sector:':'Here’s how it could look for your kind of business:';
+  if(ch==='sms')return '{hiS} '+p.q+' '+(es?'Mira cómo quedaría:':'Here’s how it could look:')+' {example}';
+  if(ch==='mail')return (es?'Asunto: ':'Subject: ')+p.s+'\n\n{hello}\n\n'+p.q+' '+look.slice(0,-1)+' '+(es?'(solo para mirar, sin datos ni pagos):':'(just to look at, no data or payments):')+'\n{example}\n\n'+ask+(es?' Responde a este correo y te la envío, sin compromiso.':' Just reply to this email and I’ll send it, no commitment.')+'\n{sign}';
+  return '{hi} 👋 '+p.q+' '+look+'\n{example}\n\n'+ask+(ch==='ig'?' 🙂':'')+'\n{sign}';
+}
+var TPL_DEF={};
+CHANNELS.forEach(function(ch){TPL_DEF[ch]={es:tplBuild(ch,'es','contacts'),en:tplBuild(ch,'en','contacts')};});
+function varHash(x){var h=5381;x=String(x||'');for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h;}
+function varIdOf(b){return VAR_IDS[varHash(b&&b.id)%VAR_IDS.length];}
+// What gets saved on the lead: the variant id, "*" if you edited the text before sending, "custom" if you use your own template
+function varTag(ch,b){if(tplSource(ch,b.cat,sendLang)!=='def')return 'custom';var id=varIdOf(b);return (sendEdited&&sendDrafts[ch]!=null)?id+'*':id;}
+function varLabel(v){var x=VAR_LAB[v];return x?x[LANG==='es'?0:1]:v;}
+// Reply when they say yes: their own sample + one light question
 var TPL_YES={
  chat:{
-  es:'¡Genial! 🙌 Aquí tienes una muestra de Web & App con los datos de {name}.\n{link}\n\nEl siguiente paso ya es la maqueta personalizada de tu Web & App. Si tienes curiosidad por verla, respóndeme "adelante" y te la envío.\n{sign}',
-  en:'Great! 🙌 Here is a sample Web & App with the details of {name}.\n{link}\n\nThe next step is the personalized mockup of your Web & App. If you\u2019re curious to see it, reply "go ahead" and I\u2019ll send it over.\n{sign}'},
+  es:'¡Genial! 🙌 Aquí tienes tu muestra con los datos de {name}:\n{link}\n\n¿Te gusta cómo queda? Si sí, te la dejo lista.\n{sign}',
+  en:'Great! 🙌 Here is your sample with the details of {name}:\n{link}\n\nDo you like how it looks? If so, I’ll get it ready for you.\n{sign}'},
  mail:{
-  es:'Asunto: Re: Una idea de Web & App para {name}\n\n¡Genial, gracias por responder! 🙌 Aquí tienes una muestra de Web & App con los datos de {name}.\n{link}\n\nEl siguiente paso ya es la maqueta personalizada de tu Web & App. Si tienes curiosidad por verla, responde a este correo con "adelante" y te la envío.\n{sign}',
-  en:'Subject: Re: A Web & App idea for {name}\n\nGreat, thanks for replying! 🙌 Here is a sample Web & App with the details of {name}.\n{link}\n\nThe next step is the personalized mockup of your Web & App. If you\u2019re curious to see it, reply to this email with "go ahead" and I\u2019ll send it over.\n{sign}'}
+  es:'Asunto: Tu muestra para {name}\n\n¡Genial, gracias por responder! 🙌 Aquí tienes tu muestra con los datos de {name}:\n{link}\n\n¿Te gusta cómo queda? Responde a este correo y te la dejo lista.\n{sign}',
+  en:'Subject: Your sample for {name}\n\nGreat, thanks for replying! 🙌 Here is your sample with the details of {name}:\n{link}\n\nDo you like how it looks? Reply to this email and I’ll get it ready for you.\n{sign}'}
 };
 function yesTpl(ch,lang){return (ch==='mail'?TPL_YES.mail:TPL_YES.chat)[lang];}
-TPL_DEF.fb=TPL_DEF.ig;   // Messenger uses the same short chat-style message as Instagram until you edit its own template
+// Follow-up (when the follow-up date comes due and there was no answer)
+var TPL_FU={
+ chat:{
+  es:'{hi} 👋 ¿Pudiste ver el ejemplo para {name}?\n{example}\n\nSi no es para ti, no pasa nada.\n{sign}',
+  en:'{hi} 👋 Did you get a chance to look at the example for {name}?\n{example}\n\nIf it’s not for you, no worries.\n{sign}'},
+ mail:{
+  es:'Asunto: ¿Pudiste ver el ejemplo para {name}?\n\n{hello}\n\nTe escribí hace unos días con un ejemplo para {name}:\n{example}\n\n¿Te mando la tuya? Si no es para ti, no pasa nada.\n{sign}',
+  en:'Subject: Did you get to see the example for {name}?\n\n{hello}\n\nI wrote a few days ago with an example for {name}:\n{example}\n\nWant me to send yours? If it’s not for you, no worries.\n{sign}'}
+};
+function fuTpl(ch,lang){return (ch==='mail'?TPL_FU.mail:TPL_FU.chat)[lang];}
+TPL_LEGACY.fb=TPL_LEGACY.ig;
 // Sender name for "Hi, I'm ...": saved in this browser; if none is saved, a ?ref= that looks like a name is used; if there is none, the greeting is just "Hi!"
 function myName(){var v=store('elx_me');if(v!=null&&v!==undefined)return String(v).trim();var r=(typeof REF==='string'?REF:'');if(/^\p{L}{2,20}(?: \p{L}{2,20})?$/u.test(r))return r.charAt(0).toUpperCase()+r.slice(1);return '';}
 function hiOf(me,lang,emoji){if(lang==='es')return me?'Hola, soy '+me:(emoji?'Hola!':'Hola,');return me?'Hi, I\u2019m '+me:(emoji?'Hi!':'Hi,');}
@@ -4806,15 +4832,17 @@ function varN(){return parseInt(store('elx_varn')||'0',10)||0;}
 function varBump(){store('elx_varn',String(varN()+1));}
 function exampleUrlForL(b,lang){var c=catOf(b),nx=nicheEx(b,c);if(nx)return CONFIG.SITE+nx;if(lang==='es')return CONFIG.SITE+(ES_EXAMPLE_URLS[c.id]||'app/hubes.html');return c.exUrl||CONFIG.SITE+'app/hub.html';}
 Object.assign(ES,{'Rubi link':'Enlace de Rubi','Your name':'Tu nombre','↩ Reply to \"yes\"':'↩ Respuesta al sí','Sent via Instagram':'Enviados por Instagram','Search by name or @Instagram':'Buscar por nombre o @Instagram','Greeting (chat)':'Saludo (chat)','Greeting (email)':'Saludo (correo)','Your name (tag)':'Tu nombre','Reply to yes copied: paste it in the chat.':'Respuesta al sí copiada: pégala en el chat.','No name set. The message starts with "Hi!" and ends with "Warm regards".':'Sin nombre, el mensaje empieza con «Hola!» y se cierra con «Atentamente».'});
+Object.assign(ES,{'Replied':'Respondió','Sold':'Vendido','↻ Follow-up':'↻ Seguimiento','Replies by message':'Respuestas por mensaje','Message variant':'Variante del mensaje'});
+STATIC.push(['#sFu',0,'↻ Follow-up']);
 function tplAll(){try{return JSON.parse(store('elx_tpl')||'{}')||{};}catch(e){return {};}}
 function tplKey(ch,cat,lang){return ch+'|'+(cat||'*')+'|'+lang;}
 // which template is used: this category's own, the all-categories one, or the built-in default
 function tplSource(ch,cat,lang){var all=tplAll();if(all[tplKey(ch,cat,lang)]!=null)return 'cat';if(all[tplKey(ch,'*',lang)]!=null)return 'all';return 'def';}
 function getTpl(ch,cat,lang){var all=tplAll();var v=all[tplKey(ch,cat,lang)];if(v==null)v=all[tplKey(ch,'*',lang)];return v!=null?v:TPL_DEF[ch][lang];}
-function getTplRot(ch,cat,lang){
+function getTplRot(ch,cat,lang,b){
   if(tplSource(ch,cat,lang)!=='def')return getTpl(ch,cat,lang);
-  var arr=[TPL_DEF[ch][lang]].concat((TPL_ALT[ch]&&TPL_ALT[ch][lang])||[]);
-  return arr[varN()%arr.length];
+  var id=varIdOf(b);
+  return id==='legacy'?TPL_LEGACY[ch][lang]:tplBuild(ch,lang,id);
 }
 function catLabelL(c,lang){return lang==='es'?(CAT_ES[c.id]||c.label):c.label;}
 // Rubi (mascot page). The link always carries the language of the message, so the visitor lands on the right version.
@@ -4840,7 +4868,7 @@ function foundLine(b,lang){
   return 'I had a look at your site ('+host+'), so I built your sample Web & App with that in mind.';
 }
 function buildChannelMsg(b,ch,lang,found){
-  var t=getTplRot(ch,b.cat,lang),line=(found&&ch!=='sms')?foundLine(b,lang):'';
+  var t=getTplRot(ch,b.cat,lang,b),line=(found&&ch==='mail')?foundLine(b,lang):'';
   if(t.indexOf('{mail}')<0&&ch!=='ig'&&ch!=='fb'&&tplSource(ch,b.cat,lang)!=='def'){   // edited templates saved before {mail} existed still get the reply email
     var ml=ch==='sms'?' · {mail}':(lang==='es'?'También puedes escribirnos a {mail}\n':'You can also reach us at {mail}\n'),k=t.lastIndexOf('@EasyLandX');
     if(k>-1)t=ch==='sms'?t.slice(0,k+10)+ml+t.slice(k+10):t.slice(0,k)+ml+t.slice(k);
@@ -4873,10 +4901,10 @@ function refreshSend(force){
   else tx=T('🚀 One message with their own page ready to open.');
   mn.textContent=tx;mn.className='modeNote '+(md==='dnc'?'bad':'ok');
   $('sNo').textContent=T(dnc0?'↩ Allow contact again':'🚫 Do not contact');
-  var sd=$('sDay');sd.hidden=md==='dnc'||askCount()<1;if(!sd.hidden){var ac=askCount();sd.textContent=T('Proposals sent today: {0}',ac)+(ac>=15?' · '+T('That is a lot for one day. Slow down to protect your accounts.'):'');}
+  var sd=$('sDay');sd.hidden=md==='dnc'||askCount()<1;if(!sd.hidden){var ac=askCount();sd.textContent=T('Proposals sent today: {0}',ac)+(ac>=10?' · '+T('That is a lot for one day. Slow down to protect your accounts.'):'');}
   $('sEs').classList.toggle('on',sendLang==='es');$('sEn').classList.toggle('on',sendLang==='en');
   CHANNELS.forEach(function(c){$('ch'+({wa:'Wa',ig:'Ig',fb:'Fb',mail:'Mail',sms:'Sms'}[c])).classList.toggle('on',sendCh===c);});
-  $('sFoundBox').hidden=!foundLine(pvB,sendLang)||sendCh==='sms';$('sFound').checked=sendFound;
+  $('sFoundBox').hidden=!foundLine(pvB,sendLang)||sendCh!=='mail';$('sFound').checked=sendFound;
   $('sMsg').value=sendDrafts[sendCh]!=null?sendDrafts[sendCh]:buildChannelMsg(pvB,sendCh,sendLang,sendFound);
   if(document.activeElement!==$('sMe'))$('sMe').value=myName();
   updMeNote();
@@ -4918,6 +4946,14 @@ $('sYes').onclick=function(){
   if(bp){waOpen(msg,bp.d);}
   else{copyText(msg);var h=sendCh==='ig'?igHandleOf(pvB):'';if(h)openIg(h);}
   track('yes_reply');
+};
+$('sFu').onclick=function(){
+  if(!pvB||isDnc(pvB))return;
+  var msg=fillTpl(fuTpl(sendCh,sendLang),pvB,sendLang,''),bp=sendCh==='wa'?waPick(pvB):null;
+  if(bp){waOpen(msg,bp.d);}
+  else{copyText(msg);var h=sendCh==='ig'?igHandleOf(pvB):'';if(h)openIg(h);}
+  try{setLead(pvB,{fu:''});if($('leadBox')&&cur)refreshLeadBox(cur);if(dsRefresh)dsRefresh();}catch(e){}
+  track('followup');
 };
 $('sNo').onclick=function(){if(!pvB)return;var was=isDnc(pvB);setLead(pvB,{st:was?'new':'dnc'});if($('leadBox')&&cur)refreshLeadBox(cur);if(dsRefresh)dsRefresh();refreshSend(true);if(!was)toast('Marked as "Do not contact". Sending is blocked.');};
 $('sEs').onclick=function(){sendLang='es';store('elx_sendlang','es');refreshSend(true);};
