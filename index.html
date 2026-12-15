@@ -2491,7 +2491,7 @@ function leadStats(){
     if(l.at&&l.st!=='dnc'){var sl=SL[slotOf(l.at)],wd=WD[new Date(+l.at).getDay()];sl.n++;sl.r+=rp;wd.n++;wd.r+=rp;anyT=true;}
   }
   var fmt=function(o){return '<b>'+o.r+'/'+o.n+'</b> ('+Math.round(100*o.r/o.n)+'%)';},h='';
-  if(anyV){var ids=VAR_IDS.concat(['custom']).filter(function(x){return S[x];});
+  if(anyV){var ids=VAR_IDS.concat(['find','button','custom']).filter(function(x){return S[x];});
     h+='<div class="lstats">📊 '+esc(T('Replies by message'))+': '+ids.map(function(x){return esc(varLabel(x))+' '+fmt(S[x]);}).join(' · ')+'</div>';}
   if(anyT){
     var SLN=es?['Mañana 9–12','Mediodía 12–15','Tarde 15–19','Otras horas']:['Morning 9–12','Midday 12–15','Afternoon 15–19','Other hours'],
@@ -4804,14 +4804,14 @@ var TPL_LEGACY={
 };
 // ---- Message variants. Each tests ONE promise (same structure: promise, example link, one question). The original wording is kept as "legacy" for comparison.
 // A business always gets the same variant (picked from its id), and the variant is saved on the lead so replies can be counted per variant.
-var VAR_IDS=['contacts','find','button','legacy'];
-var VAR_LAB={contacts:['Más contactos','More contacts'],find:['Más fácil de encontrar','Easier to find'],button:['Botón de contacto','Contact button'],legacy:['Original','Original'],custom:['Propia','Custom']};
+var VAR_IDS=['contacts','first','easy','legacy'];
+var VAR_LAB={contacts:['Más contactos','More contacts'],first:['Primera impresión','First impression'],easy:['Un solo toque','One tap'],find:['Más fácil de encontrar (antigua)','Easier to find (old)'],button:['Botón de contacto (antigua)','Contact button (old)'],legacy:['Original','Original'],custom:['Propia','Custom']};
 var PROMISE={
  contacts:{es:{q:'¿Y si {name} recibiera más contactos desde el móvil?',s:'¿Más contactos desde el móvil para {name}?'},en:{q:'What if {name} got more customers getting in touch from their phones?',s:'More enquiries from phones for {name}?'}},
- find:{es:{q:'¿Y si tus clientes encontraran {name} más fácil en Google?',s:'Más fácil de encontrar: {name}'},en:{q:'What if customers could find {name} more easily on Google?',s:'Easier to find: {name}'}},
- button:{es:{q:'¿Y si {name} tuviera un botón para que te escriban por WhatsApp con un toque?',s:'Un botón de contacto para {name}'},en:{q:'What if {name} had a button so customers can message you on WhatsApp in one tap?',s:'A contact button for {name}'}}
+ first:{es:{q:'¿Y si la primera impresión de {name} en el móvil fuera aún mejor?',s:'Una primera impresión aún mejor para {name}'},en:{q:'What if the first impression of {name} on a phone was even better?',s:'An even better first impression for {name}'}},
+ easy:{es:{q:'¿Y si tus clientes pudieran contactar con {name} en un solo toque?',s:'Un solo toque para contactar con {name}'},en:{q:'What if your customers could get in touch with {name} in one tap?',s:'One tap to get in touch with {name}'}}
 };
-// The key action of each kind of business: the "contacts" and "contact button" promises name it (reservas, citas, presupuestos...). "find" and the original stay generic.
+// The key action of each kind of business: the "contacts" and "easy" (one tap) promises name it (reservas, citas, presupuestos...). "first" and the original stay generic.
 var SECT={
  book:{n:['reservas','bookings'],a:['reservar','book']},
  appt:{n:['citas','appointments'],a:['pedir cita','book an appointment']},
@@ -4829,10 +4829,10 @@ function sectOf(b){
 }
 function promiseFor(id,lang,sect){
   var es=lang==='es',x=SECT[sect];
-  if(!x||id==='find')return PROMISE[id][lang];
+  if(!x||id==='first')return PROMISE[id][lang];
   var n=x.n[es?0:1],a=x.a[es?0:1];
   if(id==='contacts')return es?{q:'¿Y si {name} recibiera más '+n+' desde el móvil?',s:'¿Más '+n+' desde el móvil para {name}?'}:{q:'What if {name} got more '+n+' from phones?',s:'More '+n+' from phones for {name}?'};
-  return es?{q:'¿Y si {name} tuviera un botón para '+a+' por WhatsApp con un toque?',s:'Un botón para '+a+': {name}'}:{q:'What if {name} had a button so customers can '+a+' on WhatsApp in one tap?',s:'A button to '+a+': {name}'};
+  return es?{q:'¿Y si tus clientes pudieran '+a+' en {name} en un solo toque?',s:'Un toque para '+a+': {name}'}:{q:'What if your customers could '+a+' at {name} in one tap?',s:'One tap to '+a+': {name}'};
 }
 function tplBuild(ch,lang,id,sect){
   var es=lang==='es',p=promiseFor(id,lang,sect),ask=es?'¿Te mando la tuya?':'Want me to send yours?',look=es?'Mira cómo quedaría para tu sector:':'Here’s how it could look for your kind of business:';
