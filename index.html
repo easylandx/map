@@ -6376,7 +6376,7 @@ function tar(data){
 }
 async function publish(){
   var b=pvB;if(!b||b.id==='shared')return;
-  var token=store('poppage_surge_token');if(!token){tok.scrollIntoView({block:'nearest'});f3[2].focus();return;}
+  var token=store('poppage_surge_token');if(!token){tok.open=true;tok.scrollIntoView({block:'nearest'});f3[2].focus();return;}
   btn.disabled=true;out.textContent='Publishing…';
   try{
     var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode(await page(b,LANG));
@@ -6398,10 +6398,10 @@ function show(){var u=pvB&&all()[key(pvB)];if(pvB)dom.value=u?cleanDom(u):slug(p
 var oldLink=previewLink;previewLink=function(b,l){return all()[key(b)]||oldLink(b,l);};
 var oldMsg=buildChannelMsg;buildChannelMsg=function(b,ch,lang,found){var m=oldMsg(b,ch,lang,found);return ch==='mail'?m+'\n\nGoogle: '+gMapsUrl(b):m;};
 var last=null,oldSend=refreshSend;refreshSend=function(f){oldSend(f);if(pvB&&key(pvB)!==last){last=key(pvB);out.textContent='';show();}};
-var es=LANG==='es',T=function(a,e){return es?a:e;},tok=document.createElement('div');
+var es=LANG==='es',T=function(a,e){return es?a:e;},tok=document.createElement('details');
 tok.style.cssText='background:#fff6e0;color:#2b241d;border-radius:14px;padding:14px;margin:10px 0';
 var inp='display:block;width:100%;box-sizing:border-box;padding:12px;margin:4px 0 10px;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d';
-tok.innerHTML='<b>'+T('¿No tienes token de Surge? Consíguelo en 1 clic','No Surge token? Get one in 1 click')+'</b><label style="display:block;margin-top:8px">Email<input type="email" autocomplete="email" placeholder="you@gmail.com" style="'+inp+'"></label><label>'+T('Nueva contraseña de Surge','New Surge password')+'<input type="password" autocomplete="new-password" style="'+inp+'"></label><p style="font-size:13px">'+T('Elige una contraseña nueva para Surge, no la de tu correo. Si ya tienes cuenta, usa la suya. El email y la contraseña pasan por el servidor de EasyLandX hasta Surge y no se guardan.','Choose a new password for Surge, not your email password. If you already have an account, use its password. Your email and password go through the EasyLandX server to Surge and are not saved.')+'</p><button type="button" class="btn p">'+T('Obtener token gratis','Get free Surge token')+'</button><p role="status"></p><label>'+T('O pega tu token','Or paste your token')+'<textarea rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';font-family:monospace;word-break:break-all;resize:none"></textarea></label><small></small>';
+tok.innerHTML='<summary style="cursor:pointer;padding:4px 0"><b>'+T('¿No tienes token de Surge? Consíguelo en 1 clic','No Surge token? Get one in 1 click')+'</b></summary><label style="display:block;margin-top:8px">Email<input type="email" autocomplete="email" placeholder="you@gmail.com" style="'+inp+'"></label><label>'+T('Nueva contraseña de Surge','New Surge password')+'<input type="password" autocomplete="new-password" style="'+inp+'"></label><p style="font-size:13px">'+T('Elige una contraseña nueva para Surge, no la de tu correo. Si ya tienes cuenta, usa la suya. El email y la contraseña pasan por el servidor de EasyLandX hasta Surge y no se guardan.','Choose a new password for Surge, not your email password. If you already have an account, use its password. Your email and password go through the EasyLandX server to Surge and are not saved.')+'</p><button type="button" class="btn p">'+T('Obtener token gratis','Get free Surge token')+'</button><p role="status"></p><label>'+T('O pega tu token','Or paste your token')+'<textarea rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';font-family:monospace;word-break:break-all;resize:none"></textarea></label><small></small>';
 var f3=tok.querySelectorAll('input,textarea'),cnt=tok.querySelector('small'),go=tok.querySelector('button'),note=tok.querySelector('[role=status]');
 function count(){var n=f3[2].value.length;cnt.textContent=n?T('Token guardado, '+n+' caracteres','Token saved, '+n+' characters'):'';}
 f3[2].value=store('poppage_surge_token')||'';count();
