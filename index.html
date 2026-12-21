@@ -6561,6 +6561,34 @@ var oldFill=fillTpl;fillTpl=function(t,b,lang,found){
   return oldFill(t,b,lang,found);
 };
 var oldPitch=pitch;pitch=function(b,l){return oldPitch(b,l).replace(previewLink(b,l),msgUrl(b,l));};
+/* Published page: it is already theirs, so no sector example, no questions, no requests. Templates you edited yourself are not touched. */
+function pubTpl(ch,lang,kind,id){
+  var es=lang==='es',mail=ch==='mail',sms=ch==='sms',close,txt,subj;
+  var hello=mail?'{hello}':sms?'{hiS}':'{hi} 👋';
+  if(kind==='yes'){
+    subj=es?'Tu web para {name}':'Your website for {name}';
+    txt=es?'Aquí tienes la web para {name}:':'Here is the website for {name}:';
+    close=es?'Si te gusta y quieres dejarla lista, '+(mail?'puedes responder a este correo.':'contesta a este mensaje.'):'If you like it and want it finished, '+(mail?'you can reply to this email.':'just reply to this message.');
+  }else if(kind==='fu'){
+    subj=es?'Tu web para {name}':'Your website for {name}';
+    txt=es?'Tu web para {name}:':'Your website for {name}:';
+    close=es?'Sigue disponible. Si quieres avanzar, '+(mail?'puedes responder a este correo.':'puedes contestar a este mensaje.'):'It’s still available. If you want to go ahead, '+(mail?'you can reply to this email.':'you can reply to this message.');
+  }else{
+    subj=es?'Una web para {name}':'A website for {name}';
+    txt=es?'He preparado esta web para {name}:':'I’ve prepared this website for {name}:';
+    if(mail)close=es?'Si te gusta y quieres avanzar, puedes responder a este correo.':'If you like it and want to go ahead, you can reply to this email.';
+    else if(!sms&&id==='first')close=es?'Si te convence y quieres seguir adelante, puedes contestar a este mensaje.':'If it works for you and you want to move forward, you can reply to this message.';
+    else if(!sms&&id==='easy')close=es?'Si la quieres para tu negocio, puedes contestar a este mensaje.':'If you want it for your business, you can reply to this message.';
+    else close=es?'Si te gusta y quieres avanzar, contesta a este mensaje.':'If you like it and want to go ahead, just reply to this message.';
+  }
+  if(sms)return hello+' '+txt+' {link} '+close+' {sign}';
+  return (mail?(es?'Asunto: ':'Subject: ')+subj+'\n\n':'')+hello+(mail?'\n\n':'\n')+txt+'\n{link}\n\n'+close+'\n{sign}';
+}
+function isPub(b){return !!(b&&all()[key(b)]);}
+var oldRot=getTplRot;getTplRot=function(ch,cat,lang,b){return isPub(b)&&tplSource(ch,cat,lang)==='def'?pubTpl(ch,lang,'first',varIdOf(b)):oldRot(ch,cat,lang,b);};
+var oldYes=yesTpl;yesTpl=function(ch,lang){return isPub(pvB)?pubTpl(ch,lang,'yes'):oldYes(ch,lang);};
+var oldFu=fuTpl;fuTpl=function(ch,lang){return isPub(pvB)?pubTpl(ch,lang,'fu'):oldFu(ch,lang);};
+var basePitch=pitch;pitch=function(b,l){return isPub(b)?fillTpl(pubTpl('wa',l,'first',varIdOf(b)),b,l,''):basePitch(b,l);};
 var oldMsg=buildChannelMsg;buildChannelMsg=function(b,ch,lang,found){var m=oldMsg(b,ch,lang,found);return ch==='mail'?m+'\n\nGoogle: '+gMapsUrl(b):m;};
 var last=null,oldSend=refreshSend;refreshSend=function(f){oldSend(f);if(pvB&&key(pvB)!==last){last=key(pvB);out.textContent='';show();}};
 var es=LANG==='es',T=function(a,e){return es?a:e;},tok=document.createElement('details');
