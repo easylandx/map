@@ -6500,7 +6500,7 @@ section{padding:6px 22px}h2{font-size:1.1rem;color:${ink}}li{padding:12px;margin
 var SK='elx_surge_style';
 function styles(){try{return JSON.parse(store(SK)||'{}');}catch(e){return {};}}
 function styleOf(b){return styles()[key(b)]||{t:'card',c:PALETTE[hash(b.name)%PALETTE.length]};}
-function setStyle(o){var m=styles();m[key(pvB)]=Object.assign(styleOf(pvB),o);store(SK,JSON.stringify(m));if(view==='s')view='m';syncStyle();renderFrame();}
+function setStyle(o){var m=styles();m[key(pvB)]=Object.assign(styleOf(pvB),o);store(SK,JSON.stringify(m));syncStyle();renderFrame();}
 async function page(b,l){
   var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),st=styleOf(b);
   var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),ph=await photos(c);
@@ -6544,6 +6544,8 @@ function cleanDom(v){return String(v).toLowerCase().replace(/^https?:\/\//,'').r
 function show(){var u=pvB&&all()[key(pvB)];if(pvB)dom.value=u?cleanDom(u):slug(pvB);var st='display:inline-block;margin:8px 4px 0;padding:11px 18px;border:0;border-radius:99px;font:700 15px system-ui;text-decoration:none;cursor:pointer;';
   out.innerHTML=u?'<span style="display:block;background:#e9f9ec;color:#17321f;border-radius:14px;padding:14px;text-align:center"><b>'+T('¡Publicado!','Published!')+'</b><br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:#0b57d0">'+esc(u)+'</a><br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="'+st+'background:#17753a;color:#fff">'+T('Abrir web','Open site')+'</a><button type="button" style="'+st+'background:#fff;color:#17321f">'+T('Copiar enlace','Copy link')+'</button></span>':'';
   var c=out.querySelector('button');if(c)c.onclick=function(){navigator.clipboard.writeText(u).then(function(){c.textContent=T('Copiado','Copied');});};btn.textContent=u?'🔄 Update Surge site':'🚀 Publish sample site';}
+/* The old sketch controls are no longer used */
+var hide=document.createElement('style');hide.textContent='#themes,h3:has(+#themes),#phRow,#brandBox,#dMob,#dDesk,h3:has(+.seg>#dMob),.seg:has(>#dMob){display:none!important}';document.head.appendChild(hide);
 var oldLink=previewLink;previewLink=function(b,l){return all()[key(b)]||oldLink(b,l);};
 /* Every proposal message carries one link: the published Surge site, or else the sector example */
 function msgUrl(b,l){return all()[key(b)]||exampleUrlForL(b,l);}
@@ -6587,13 +6589,12 @@ var dom=lab.querySelector('input');
 var view='m',dev=document.getElementById('device'),frame=document.getElementById('pFrame'),bar=document.createElement('div'),run=0;
 bar.style.cssText='position:absolute;top:6px;left:0;right:0;z-index:6;display:flex;justify-content:center;gap:6px';
 dev.parentNode.style.position='relative';dev.parentNode.appendChild(bar);
-[['m',T('📱 Móvil','📱 Mobile')],['d',T('🖥 Escritorio','🖥 Desktop')],['s',T('Plantillas','Templates')]].forEach(function(v){
+[['m',T('📱 Móvil','📱 Mobile')],['d',T('🖥 Escritorio','🖥 Desktop')]].forEach(function(v){
   var x=document.createElement('button');x.type='button';x.className='pill';x.dataset.v=v[0];x.textContent=v[1];x.onclick=function(){view=v[0];renderFrame();};bar.appendChild(x);
 });
 function size(){
   [].forEach.call(bar.children,function(x){var on=x.dataset.v===view;x.style.background=on?'#2b241d':'#fff';x.style.color=on?'#fff':'#2b241d';});
   dev.style.cssText='';frame.style.cssText='';
-  if(view==='s')return;
   var cv=dev.parentNode,W=cv.clientWidth-16,H=cv.clientHeight-56;if(W<=0||H<=0)return;
   var fw=view==='d'?1200:390,w=view==='d'?W:Math.min(390,W),k=w/fw;
   dev.style.cssText='width:'+w+'px;height:'+H+'px;max-width:none;max-height:none;aspect-ratio:auto;margin:48px auto 0;padding:0;border:1px solid #d9b96a;border-radius:'+(view==='d'?10:28)+'px;overflow:hidden;position:relative;background:#fff';
@@ -6602,7 +6603,8 @@ function size(){
 new ResizeObserver(size).observe(dev.parentNode);
 var oldFrame=renderFrame;renderFrame=function(){
   oldFrame();syncStyle();var n=++run;size();
-  if(view==='s'||!pvB||pvB.id==='shared')return;
+  if(!pvB||pvB.id==='shared')return;
+  frame.srcdoc='';
   var b=pvB;page(b,LANG).then(function(h){
     if(n!==run||pvB!==b)return;
     frame.srcdoc=h.replace(/<iframe[^>]*><\/iframe>/,'<p>📍 '+T('El mapa se ve en la web publicada','The map shows on the published site')+'</p>');
