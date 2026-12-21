@@ -1773,6 +1773,17 @@ function socialsOf(t){
   else if(web&&/(tiktok|twitter|x|youtube)\.com|linktr\.ee|linktree/i.test(web)){other=other||web;web='';}
   return{web:web,ig:ig,fb:fb,social:fb||ig||other};
 }
+/* Extra facts from OpenStreetMap tags, shown on the sample site before (or without) Google data */
+function extrasOf(t){
+  var out=[],yes=function(k){return /^(yes|only|designated|wlan|free)$/.test(t[k]||'');};
+  String(t.cuisine||'').split(';').forEach(function(c){c=c.trim();if(c)out.push('c:'+c);});
+  [['outdoor_seating','terrace'],['takeaway','takeaway'],['delivery','delivery'],['wheelchair','access'],['internet_access','wifi'],['diet:vegetarian','veggie'],['diet:vegan','vegan']].forEach(function(x){if(yes(x[0]))out.push(x[1]);});
+  if(/^(yes|recommended|required)$/.test(t.reservation||''))out.push('booking');
+  if(t['payment:credit_cards']==='yes'||t['payment:debit_cards']==='yes'||t['payment:visa']==='yes')out.push('cards');
+  return out.slice(0,12);
+}
+var EXTRA_LAB={terrace:['Terraza','Outdoor seating'],takeaway:['Para llevar','Takeaway'],delivery:['Reparto a domicilio','Delivery'],access:['Accesible en silla de ruedas','Wheelchair accessible'],wifi:['Wifi','Wi-Fi'],veggie:['Opciones vegetarianas','Vegetarian options'],vegan:['Opciones veganas','Vegan options'],booking:['Admite reservas','Reservations'],cards:['Pago con tarjeta','Card payments'],
+  'c:spanish':['Cocina española','Spanish food'],'c:regional':['Cocina regional','Regional food'],'c:mediterranean':['Cocina mediterránea','Mediterranean food'],'c:italian':['Cocina italiana','Italian food'],'c:pizza':['Pizza','Pizza'],'c:tapas':['Tapas','Tapas'],'c:burger':['Hamburguesas','Burgers'],'c:japanese':['Cocina japonesa','Japanese food'],'c:sushi':['Sushi','Sushi'],'c:chinese':['Cocina china','Chinese food'],'c:mexican':['Cocina mexicana','Mexican food'],'c:peruvian':['Cocina peruana','Peruvian food'],'c:indian':['Cocina india','Indian food'],'c:asian':['Cocina asiática','Asian food'],'c:seafood':['Pescado y marisco','Seafood'],'c:coffee_shop':['Cafetería','Coffee'],'c:kebab':['Kebab','Kebab'],'c:french':['Cocina francesa','French food']};
 function normalize(els,forced){
   var out=[],seen={};
   els.forEach(function(e){
@@ -1782,7 +1793,7 @@ function normalize(els,forced){
     var so=socialsOf(t),web=so.web,social=so.social;
     var addr=[((t['addr:street']||'')+' '+(t['addr:housenumber']||'')).trim(),t['addr:city']||t['addr:suburb']||''].filter(Boolean).join(', ');
     var cat=forced||catForTags(t),ph=collectPhones(t);
-    out.push({id:id,name:t.name,cat:cat.id,lat:lat,lon:lon,web:web,social:social,ig:so.ig,fb:so.fb,phone:ph.phone,wa:ph.wa,hours:t.opening_hours||'',addr:addr,
+    out.push({id:id,name:t.name,cat:cat.id,lat:lat,lon:lon,web:web,social:social,ig:so.ig,fb:so.fb,phone:ph.phone,wa:ph.wa,hours:t.opening_hours||'',addr:addr,extra:extrasOf(t),desc:t['description:es']||t.description||'',
       status:web?'web':(social?'social':'noweb')});
   });
   return out;
@@ -2143,7 +2154,7 @@ function nominatimName(name,b){
       var ad=x.address||{},so=socialsOf(ex),web=so.web,social=so.social;
       var ph=collectPhones(ex),cat=catForTags(t);
       var addr=[((ad.road||'')+' '+(ad.house_number||'')).trim(),ad.city||ad.town||ad.village||ad.suburb||''].filter(Boolean).join(', ');
-      out.push({id:String(x.osm_type||'n')[0]+x.osm_id,name:x.name,cat:cat.id,lat:+x.lat,lon:+x.lon,web:web,social:social,ig:so.ig,fb:so.fb,phone:ph.phone,wa:ph.wa,hours:ex.opening_hours||'',addr:addr,status:web?'web':(social?'social':'noweb')});
+      out.push({id:String(x.osm_type||'n')[0]+x.osm_id,name:x.name,cat:cat.id,lat:+x.lat,lon:+x.lon,web:web,social:social,ig:so.ig,fb:so.fb,phone:ph.phone,wa:ph.wa,hours:ex.opening_hours||'',addr:addr,extra:extrasOf(ex),desc:ex.description||'',status:web?'web':(social?'social':'noweb')});
     });
     return out;
   });
@@ -2442,7 +2453,7 @@ function saveLeads(){
 }
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}   // ask the browser not to evict saved leads
 setTimeout(function(){if(!storageWorks())ldbPut(1,'probe').then(function(ok){if(!ok)warnStorage();});},2500);
-function snap(b){var o={};['id','name','cat','addr','phone','wa','hours','lat','lon','web','social','ig','fb','status','custom','rating','ratingN','gmaps','gsrc','guess','email'].forEach(function(k){if(b[k]!=null&&b[k]!=='')o[k]=b[k];});return o;}
+function snap(b){var o={};['id','name','cat','addr','phone','wa','hours','lat','lon','web','social','ig','fb','status','custom','rating','ratingN','gmaps','gsrc','guess','email','extra','desc'].forEach(function(k){if(b[k]!=null&&b[k]!=='')o[k]=b[k];});return o;}
 function reindex(){
   LIX={ph:{},nm:{}};
   Object.keys(LEADS).forEach(function(k){var x=LEADS[k].b||{},wk=waPick(x),ph=wk?wk.d:'',nn=normName(x.name);
@@ -6505,21 +6516,37 @@ async function page(b,l){
   var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),st=styleOf(b);
   var k=key(b)+'|'+l,g=gdata(k),gp=g?await gphotos(k,g):[];
   if(g)b=Object.assign({},b,{name:g.name||b.name,addr:g.address||b.addr,phone:g.phone||b.phone,hours:(g.hours||[]).join('; ')||b.hours,web:g.website||b.web,ig:g.instagram||b.ig,gmaps:g.mapsUrl||b.gmaps});
-  var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),ph=gp.length?gp:await photos(c);
+  var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),br=b.brand||null,ph=gp.length?gp:((br&&br.i)||[]).map(function(u){return {src:u};});
+  var ig=igHandleOf(b),fb=fbOf(b),mail=emailOf(b),city=String(b.addr||'').indexOf(',')>-1?String(b.addr).split(',').pop().trim():'';
+  var about=(g&&g.bio)||b.desc||(cat+(city?' '+t('en','in')+' '+city:''));
+  var extras=(b.extra||[]).map(function(x){return EXTRA_LAB[x]?EXTRA_LAB[x][es?0:1]:'';}).filter(Boolean);
+  var svcs=((br&&br.s)||[]).filter(function(x){return !JUNK_SVC.test(String(x).trim());}).slice(0,8);
+  var list=function(title,items,note){return items.length?'<section><h2>'+title+'</h2>'+(note?'<small class="note">'+note+'</small>':'')+'<ul>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></section>':'';};
+  var link=function(u,x){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(x)+'</a>';};
+  var contact=[];
+  if(b.phone)contact.push('📞 '+link('tel:'+tel,String(b.phone).split(/[;,\/]/)[0].trim()));
+  if(mail)contact.push('✉️ '+link('mailto:'+mail,mail));
+  if(b.web)contact.push('🌐 '+link(siteUrl(b.web),hostOf(siteUrl(b.web))));
+  if(ig)contact.push('📸 '+link('https://instagram.com/'+ig,'@'+ig));
+  if(fb)contact.push('👍 '+link(fb,'Facebook'));
+  var rows=parseHours(b.hours,l),hours=rows?rows.map(function(r){return esc(r[0])+': '+esc(r[1]);}):String(b.hours||'').split(/;\s*/).filter(Boolean).map(esc);
+  var initials=String(b.name).split(/\s+/).filter(function(w){return w.length>2;}).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join('')||String(b.name).charAt(0).toUpperCase();
   if(!wa&&g&&/^\+?34[67]\d{8}$/.test(tel))wa=tel.replace('+','');
   var rgb=function(i){var v=parseInt(st.c.slice(i,i+2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},fg=(.2126*rgb(1)+.7152*rgb(3)+.0722*rgb(5))>.3?'#1d1020':'#fff';
+  var top=br&&br.logo?'<img src="'+esc(br.logo)+'" alt="" onerror="this.remove()" style="width:92px;height:92px;object-fit:contain;border-radius:20px;background:#fff;margin:0 auto 12px">'
+    :(ph.length?'':'<div aria-hidden="true" style="width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;font:800 32px system-ui;background:'+st.c+';color:'+fg+';border:4px solid '+fg+';box-shadow:0 6px 18px #0003;text-shadow:none">'+esc(initials)+'</div>');
   var btn=function(k,u,x){return u?'<a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ic" style="background:'+BTN_ICONS[k][0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+BTN_ICONS[k][1]+'</svg></span><span>'+x+'</span></a>':'';};
   var ok=function(u){return /^https?:\/\//.test(u||'')?u:'';};
   tpl=st.t;
-  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.14);text-align:left}.rv p{margin:0 0 6px}</style></head><body><main>'
-  +'<header><div><small class="note">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small><h1>'+esc(b.name)+'</h1><p class="lead">'+esc((g&&g.bio)||cat)+'</p>'+(g&&g.rating?'<p><b>★ '+esc(g.rating)+'</b> · '+esc(g.count)+' '+t('reseñas en Google','Google reviews')+'</p>':'')+'</div></header>'+(ph[0]?'<img class="hero" src="'+esc(ph[0].src)+'" alt="'+esc(cat)+'">':'')
-  +'<nav class="actions">'+btn('wa',wa&&'https://wa.me/'+wa,'WhatsApp')+btn('call',tel&&'tel:'+tel,t('Llamar','Call'))+btn('mail',b.email&&'mailto:'+b.email,'Email')+btn('pin',gMapsUrl(b),t('Cómo llegar','Find us'))+btn('ig',ok(b.ig),'Instagram')+btn('web',ok(b.web),t('Web','Website'))+'</nav>'
-  +(g?((g.reviews||[]).length?'<section><h2>'+t('Lo que dicen los clientes','What customers say')+'</h2><small class="note">'+t('Reseñas de Google','Google reviews')+'</small>'+g.reviews.map(function(r){return '<div class="rv"><p>'+esc(r.text.length>260?r.text.slice(0,257)+'…':r.text)+'</p><small>★ '+esc(r.rating)+' · '+esc(r.author)+'</small></div>';}).join('')+'</section>':'')
-    :'<section><h2>'+t('Qué ofrecemos','What we offer')+'</h2><small class="note">'+t('Ejemplo, a personalizar','Example, to be personalised')+'</small><ul>'+offer(c,es)+'</ul></section>')
-  +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small class="note">'+(gp.length?t('Fotos de Google Maps','Photos from Google Maps'):t('Fotos ilustrativas','Illustrative photos'))+'</small><div class="gallery">'+ph.slice(1).map(function(p){return '<img src="'+esc(p.src)+'" alt="">';}).join('')+'</div></section>':'')
-  +(b.hours?'<section><h2>'+t('Horario','Opening hours')+'</h2><p>'+esc(b.hours).replace(/;\s*/g,'<br>')+'</p></section>':'')
+  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.14);text-align:left}.rv p{margin:0 0 6px}li{overflow-wrap:anywhere}</style></head><body><main>'
+  +'<header><div><small class="note">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small>'+top+'<h1>'+esc(b.name)+'</h1><p class="lead">'+esc(about)+'</p>'+(g&&g.rating?'<p><b>★ '+esc(g.rating)+'</b> · '+esc(g.count)+' '+t('reseñas en Google','Google reviews')+'</p>':'')+'</div></header>'+(ph[0]?'<img class="hero" src="'+esc(ph[0].src)+'" alt="'+esc(cat)+'">':'')
+  +'<nav class="actions">'+btn('wa',wa&&'https://wa.me/'+wa,'WhatsApp')+btn('call',tel&&'tel:'+tel,t('Llamar','Call'))+btn('mail',b.email&&'mailto:'+b.email,'Email')+btn('pin',gMapsUrl(b),t('Cómo llegar','Find us'))+btn('ig',ig&&'https://instagram.com/'+ig,'Instagram')+btn('web',b.web&&ok(siteUrl(b.web)),t('Web','Website'))+'</nav>'
+  +list(t('Destacados','Highlights'),extras.map(esc))+list(t('Qué ofrecemos','What we offer'),svcs.map(esc))
+  +(g?((g.reviews||[]).length?'<section><h2>'+t('Lo que dicen los clientes','What customers say')+'</h2><small class="note">'+t('Reseñas de Google','Google reviews')+'</small>'+g.reviews.map(function(r){return '<div class="rv"><p>'+esc(r.text.length>260?r.text.slice(0,257)+'…':r.text)+'</p><small>★ '+esc(r.rating)+' · '+esc(r.author)+'</small></div>';}).join('')+'</section>':''):'')
+  +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small class="note">'+(gp.length?t('Fotos de Google Maps','Photos from Google Maps'):t('Fotos de su web o redes','Photos from their website or social media'))+'</small><div class="gallery">'+ph.slice(1).map(function(p){return '<img src="'+esc(p.src)+'" alt="">';}).join('')+'</div></section>':'')
+  +list(t('Horario','Opening hours'),hours)+list(t('Contacto','Contact'),contact)
   +'<section class="where">'+(b.addr?'<p>📍 '+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon))+'&output=embed"></iframe></section>'
-  +'</main><footer class="foot">'+(ph.length&&!gp.length?'<details><summary>'+t('Créditos de fotos','Photo credits')+'</summary>'+ph.map(function(p){return '<div><a href="'+esc(p.page)+'">'+esc((p.by||'Wikimedia Commons')+', '+p.lic)+'</a></div>';}).join('')+'</details>':'')+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></p></footer></body></html>';
+  +'</main><footer class="foot">'+''+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></p></footer></body></html>';
 }
 function tar(data){
   var e=new TextEncoder(),h=new Uint8Array(512),put=function(o,s){h.set(e.encode(s),o);},oct=function(o,n,len){put(o,n.toString(8).padStart(len-1,'0')+'\0');};
