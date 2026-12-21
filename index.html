@@ -6335,19 +6335,36 @@ function key(b){return String(leadKeyOf(b));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
 function hash(s){for(var h=0,i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
 function slug(b){return (b.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'web')+'-'+hash(key(b)).toString(36).slice(0,5);}
-function page(b,l){
-  var es=l==='es',t=function(a,e){return es?a:e;},cat=catLabelL(catOf(b),l),h=hash(b.name)%360,tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=String(b.wa||'').replace(/\D/g,'');
-  var a=function(u,x){return '<a class="b" href="'+esc(u)+'" target="_blank" rel="noopener">'+x+'</a>';};
-  var sec=function(n,x){return x?'<section><h2>'+n+'</h2>'+x+'</section>':'';};
-  var q=encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon));
+async function photos(c){
+  try{
+    var r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(catLabelL(c,'en').split(/[\/&,(]/)[0].trim()+' filetype:bitmap filemime:image/jpeg')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=960');
+    var d=await r.json();
+    return Object.values((d.query||{}).pages||{}).sort(function(a,b){return a.index-b.index;}).map(function(p){var i=p.imageinfo[0],m=i.extmetadata||{},v=function(k){return String((m[k]||{}).value||'').replace(/<[^>]*>/g,'').trim();};return {src:i.thumburl,page:i.descriptionurl,by:v('Artist'),lic:v('LicenseShortName')};}).slice(0,4);
+  }catch(e){return [];}
+}
+function offer(c,es){
+  var id=(c.id+' '+c.label).toLowerCase(),list=
+  /restaur|caf|bar\b|pub|food|baker|pastry/.test(id)?[['Carta de la casa','House menu'],['Reservas','Table booking'],['Para llevar','Takeaway'],['Celebraciones y grupos','Groups and celebrations']]:
+  /hair|beaut|barber|nail|spa/.test(id)?[['Cita previa','Appointments'],['Asesoramiento personal','Personal advice'],['Tratamientos','Treatments'],['Bonos y regalos','Vouchers and gifts']]:
+  /shop|store|market|florist/.test(id)?[['Productos seleccionados','Selected products'],['Encargos','Special orders'],['Consulta disponibilidad','Check availability'],['Ideas para regalo','Gift ideas']]:
+  [['Presupuestos','Quotes'],['Cita previa','Appointments'],['Atención personalizada','Personal service'],['Consultas por WhatsApp o teléfono','Questions by phone or WhatsApp']];
+  return list.map(function(x){return '<li>'+x[es?0:1]+'</li>';}).join('');
+}
+async function page(b,l){
+  var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),ac=['#1565c0','#b3432b','#8a3d7c','#0f766e','#9a5b00','#b0235f'][hash(b.name)%6];
+  var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=String(b.wa||'').replace(/\D/g,''),ph=await photos(c);
+  var ico={wa:['#12a150','<path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6z"/>'],tel:['#2563eb','<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'],mail:['#f2574b','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>'],map:['#e11d48','<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2"/>'],ig:['#c13584','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>'],web:['#7c3aed','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/>']};
+  var btn=function(k,u,x){return u?'<a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener"><span style="background:'+ico[k][0]+'"><svg viewBox="0 0 24 24">'+ico[k][1]+'</svg></span>'+x+'</a>':'';};
+  var ok=function(u){return /^https?:\/\//.test(u||'')?u:'';},img=function(p,k){return '<img class="'+k+'" src="'+esc(p.src)+'" alt="'+esc(cat)+'">';};
   return '<!doctype html><html lang="'+l+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'
-  +'body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#fff9ee;color:#2b241d;text-align:center}header,section,footer{padding:32px 24px;max-width:640px;margin:auto}header{background:hsl('+h+' 75% 90%);border-radius:0 0 32px 32px}h1{font:700 2.4rem/1.15 Georgia,serif;margin:8px 0}h2{font-family:Georgia,serif}.b{display:inline-block;margin:6px;padding:13px 22px;border-radius:99px;background:hsl('+h+' 60% 32%);color:#fff;text-decoration:none;font-weight:700}iframe{width:100%;height:280px;border:0;border-radius:20px}small{display:block;opacity:.75}</style>'
-  +'<header><small>'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small><h1>'+esc(b.name)+'</h1><p>'+esc(cat)+'</p>'
-  +(tel?a('tel:'+tel,t('Llamar','Call')):'')+(wa?a('https://wa.me/'+wa,'WhatsApp'):'')+a(gMapsUrl(b),t('Ver en Google','View on Google'))+'</header>'
-  +sec(t('Horario','Opening hours'),b.hours?'<p>'+esc(b.hours).replace(/;\s*/g,'<br>')+'</p>':'')
-  +sec(t('Dónde estamos','Find us'),(b.addr?'<p>'+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+q+'&output=embed"></iframe>'+a('https://www.google.com/maps/dir/?api=1&destination='+q,t('Cómo llegar','Directions')))
-  +sec(t('Síguenos','Follow us'),[['Instagram',b.ig],['Facebook',b.fb]].filter(function(s){return /^https:\/\//.test(s[1]||'');}).map(function(s){return a(s[1],s[0]);}).join(''))
-  +'<footer><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></footer>';
+  +'*{box-sizing:border-box}body{margin:0;padding:24px 14px;font:17px/1.55 system-ui,sans-serif;text-align:center;color:#241a29;background:linear-gradient(160deg,color-mix(in srgb,'+ac+' 22%,#fff),#fff5df 60%,#fffaf0)}main{max-width:600px;margin:auto;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px #0001}h1,h2{color:color-mix(in srgb,'+ac+' 75%,#1d1020);overflow-wrap:anywhere}h1{font-size:2.1rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem}header,section,footer{padding:18px 22px}img{display:block;width:100%;object-fit:cover}.hero{aspect-ratio:3/2}nav{display:flex;flex-wrap:wrap;gap:10px;padding:18px 22px}.btn{flex:1 1 150px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:99px;background:'+ac+';color:#fff;font-weight:700;text-decoration:none}.btn span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}ul{list-style:none;padding:0}li{padding:12px;margin:8px 0;border-radius:14px;background:color-mix(in srgb,'+ac+' 10%,#fff)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.g img{aspect-ratio:1;border-radius:14px}iframe{width:100%;height:240px;border:0;border-radius:14px}small{display:block;font-size:.75rem;opacity:.75}footer a{color:inherit}</style><main>'
+  +'<header><small>'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small><h1>'+esc(b.name)+'</h1><div>'+esc(cat)+(b.addr?'<br>'+esc(b.addr):'')+'</div></header>'+(ph[0]?img(ph[0],'hero'):'')
+  +'<nav>'+btn('wa',wa&&'https://wa.me/'+wa,'WhatsApp')+btn('tel',tel&&'tel:'+tel,t('Llamar','Call'))+btn('mail',b.email&&'mailto:'+b.email,'Email')+btn('map',gMapsUrl(b),t('Cómo llegar','Find us'))+btn('ig',ok(b.ig),'Instagram')+btn('web',ok(b.web),t('Web','Website'))+'</nav>'
+  +'<section><h2>'+t('Qué ofrecemos','What we offer')+'</h2><small>'+t('Ejemplo, a personalizar','Example, to be personalised')+'</small><ul>'+offer(c,es)+'</ul></section>'
+  +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small>'+t('Fotos ilustrativas','Illustrative photos')+'</small><div class="g">'+ph.slice(1).map(function(p){return img(p,'');}).join('')+'</div></section>':'')
+  +(b.hours?'<section><h2>'+t('Horario','Opening hours')+'</h2>'+esc(b.hours).replace(/;\s*/g,'<br>')+'</section>':'')
+  +'<section><iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon))+'&output=embed"></iframe></section>'
+  +'<footer>'+(ph.length?'<details><summary>'+t('Créditos de fotos','Photo credits')+'</summary>'+ph.map(function(p){return '<small><a href="'+esc(p.page)+'">'+esc((p.by||'Wikimedia Commons')+', '+p.lic)+'</a></small>';}).join('')+'</details>':'')+'<p><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></p></footer></main>';
 }
 function tar(data){
   var e=new TextEncoder(),h=new Uint8Array(512),put=function(o,s){h.set(e.encode(s),o);},oct=function(o,n,len){put(o,n.toString(8).padStart(len-1,'0')+'\0');};
@@ -6360,7 +6377,7 @@ async function publish(){
   var token=store('poppage_surge_token');if(!token){tok.scrollIntoView({block:'nearest'});f3[2].focus();return;}
   btn.disabled=true;out.textContent='Publishing…';
   try{
-    var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode(page(b,LANG));
+    var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode(await page(b,LANG));
     var gz=await new Response(tar(data).stream().pipeThrough(new CompressionStream('gzip'))).blob();
     var f=new FormData();f.set('slug',s);f.set('token',token);f.set('fileCount',1);f.set('projectSize',data.length);f.set('archive',gz,'site.tar.gz');
     var r=await fetch(API+'/api/publish-surge',{method:'POST',body:f}),txt=await r.text();
