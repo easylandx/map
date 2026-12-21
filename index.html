@@ -6331,7 +6331,7 @@ window.__elx={get map(){return map;},get results(){return results;},select:selec
 (function(){
 var API='https://map.paniaguai.workers.dev',K='elx_surge_sites',btn,out;
 var mem={};function all(){var m={};try{m=JSON.parse(store(K)||'{}');}catch(e){}return Object.assign(m,mem);}
-function key(b){return String(leadKeyOf(b));}
+function key(b){return String(leadKeyOf(b)||b.id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
 function hash(s){for(var h=0,i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
 function slug(b){return (b.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'web')+'-'+hash(key(b)).toString(36).slice(0,5);}
@@ -6503,19 +6503,23 @@ function styleOf(b){return styles()[key(b)]||{t:'card',c:PALETTE[hash(b.name)%PA
 function setStyle(o){var m=styles();m[key(pvB)]=Object.assign(styleOf(pvB),o);store(SK,JSON.stringify(m));syncStyle();renderFrame();}
 async function page(b,l){
   var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),st=styleOf(b);
-  var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),ph=await photos(c);
+  var k=key(b)+'|'+l,g=gdata(k),gp=g?await gphotos(k,g):[];
+  if(g)b=Object.assign({},b,{name:g.name||b.name,addr:g.address||b.addr,phone:g.phone||b.phone,hours:(g.hours||[]).join('; ')||b.hours,web:g.website||b.web,ig:g.instagram||b.ig,gmaps:g.mapsUrl||b.gmaps});
+  var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),ph=gp.length?gp:await photos(c);
+  if(!wa&&g&&/^\+?34[67]\d{8}$/.test(tel))wa=tel.replace('+','');
   var rgb=function(i){var v=parseInt(st.c.slice(i,i+2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},fg=(.2126*rgb(1)+.7152*rgb(3)+.0722*rgb(5))>.3?'#1d1020':'#fff';
   var btn=function(k,u,x){return u?'<a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ic" style="background:'+BTN_ICONS[k][0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+BTN_ICONS[k][1]+'</svg></span><span>'+x+'</span></a>':'';};
   var ok=function(u){return /^https?:\/\//.test(u||'')?u:'';};
   tpl=st.t;
-  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}</style></head><body><main>'
-  +'<header><div><small class="note">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small><h1>'+esc(b.name)+'</h1><p class="lead">'+esc(cat)+'</p></div></header>'+(ph[0]?'<img class="hero" src="'+esc(ph[0].src)+'" alt="'+esc(cat)+'">':'')
+  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.14);text-align:left}.rv p{margin:0 0 6px}</style></head><body><main>'
+  +'<header><div><small class="note">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small><h1>'+esc(b.name)+'</h1><p class="lead">'+esc((g&&g.bio)||cat)+'</p>'+(g&&g.rating?'<p><b>★ '+esc(g.rating)+'</b> · '+esc(g.count)+' '+t('reseñas en Google','Google reviews')+'</p>':'')+'</div></header>'+(ph[0]?'<img class="hero" src="'+esc(ph[0].src)+'" alt="'+esc(cat)+'">':'')
   +'<nav class="actions">'+btn('wa',wa&&'https://wa.me/'+wa,'WhatsApp')+btn('call',tel&&'tel:'+tel,t('Llamar','Call'))+btn('mail',b.email&&'mailto:'+b.email,'Email')+btn('pin',gMapsUrl(b),t('Cómo llegar','Find us'))+btn('ig',ok(b.ig),'Instagram')+btn('web',ok(b.web),t('Web','Website'))+'</nav>'
-  +'<section><h2>'+t('Qué ofrecemos','What we offer')+'</h2><small class="note">'+t('Ejemplo, a personalizar','Example, to be personalised')+'</small><ul>'+offer(c,es)+'</ul></section>'
-  +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small class="note">'+t('Fotos ilustrativas','Illustrative photos')+'</small><div class="gallery">'+ph.slice(1).map(function(p){return '<img src="'+esc(p.src)+'" alt="">';}).join('')+'</div></section>':'')
+  +(g?((g.reviews||[]).length?'<section><h2>'+t('Lo que dicen los clientes','What customers say')+'</h2><small class="note">'+t('Reseñas de Google','Google reviews')+'</small>'+g.reviews.map(function(r){return '<div class="rv"><p>'+esc(r.text.length>260?r.text.slice(0,257)+'…':r.text)+'</p><small>★ '+esc(r.rating)+' · '+esc(r.author)+'</small></div>';}).join('')+'</section>':'')
+    :'<section><h2>'+t('Qué ofrecemos','What we offer')+'</h2><small class="note">'+t('Ejemplo, a personalizar','Example, to be personalised')+'</small><ul>'+offer(c,es)+'</ul></section>')
+  +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small class="note">'+(gp.length?t('Fotos de Google Maps','Photos from Google Maps'):t('Fotos ilustrativas','Illustrative photos'))+'</small><div class="gallery">'+ph.slice(1).map(function(p){return '<img src="'+esc(p.src)+'" alt="">';}).join('')+'</div></section>':'')
   +(b.hours?'<section><h2>'+t('Horario','Opening hours')+'</h2><p>'+esc(b.hours).replace(/;\s*/g,'<br>')+'</p></section>':'')
   +'<section class="where">'+(b.addr?'<p>📍 '+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon))+'&output=embed"></iframe></section>'
-  +'</main><footer class="foot">'+(ph.length?'<details><summary>'+t('Créditos de fotos','Photo credits')+'</summary>'+ph.map(function(p){return '<div><a href="'+esc(p.page)+'">'+esc((p.by||'Wikimedia Commons')+', '+p.lic)+'</a></div>';}).join('')+'</details>':'')+'<p><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></p></footer></body></html>';
+  +'</main><footer class="foot">'+(ph.length&&!gp.length?'<details><summary>'+t('Créditos de fotos','Photo credits')+'</summary>'+ph.map(function(p){return '<div><a href="'+esc(p.page)+'">'+esc((p.by||'Wikimedia Commons')+', '+p.lic)+'</a></div>';}).join('')+'</details>':'')+'<p><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></p></footer></body></html>';
 }
 function tar(data){
   var e=new TextEncoder(),h=new Uint8Array(512),put=function(o,s){h.set(e.encode(s),o);},oct=function(o,n,len){put(o,n.toString(8).padStart(len-1,'0')+'\0');};
@@ -6528,7 +6532,7 @@ async function publish(){
   var token=store('poppage_surge_token');if(!token){tok.open=true;tok.scrollIntoView({block:'nearest'});f3[2].focus();return;}
   btn.disabled=true;out.textContent='Publishing…';
   try{
-    var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode(await page(b,LANG));
+    var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode((await pend[key(b)+'|'+LANG],await page(b,LANG)));
     var gz=await new Response(tar(data).stream().pipeThrough(new CompressionStream('gzip'))).blob();
     var f=new FormData();f.set('slug',s);f.set('token',token);f.set('fileCount',1);f.set('projectSize',data.length);f.set('archive',gz,'site.tar.gz');
     var r=await fetch(API+'/api/publish-surge',{method:'POST',body:f}),txt=await r.text();
@@ -6645,6 +6649,51 @@ function syncStyle(){if(!pvB)return;var st=styleOf(pvB);sel.value=st.t;col.value
 sel.onchange=function(){if(sel.value!=='random')return setStyle({t:sel.value});var any=function(a){return a[Math.floor(Math.random()*a.length)];};setStyle({t:any(THEMES)[0],c:any(PALETTE)});};
 col.onchange=function(){setStyle({c:col.value});};
 var box=document.getElementById('sendBox');btn=document.createElement('button');btn.type='button';btn.className='btn';out=document.createElement('p');out.style.overflowWrap='anywhere';btn.onclick=publish;box.insertBefore(out,box.children[2]);box.insertBefore(btn,out);box.insertBefore(sty,btn);box.insertBefore(tok,btn);box.insertBefore(lab,btn);
+/* Real business data from Google Maps, through the Gatit worker (the Google key stays in Cloudflare) */
+var GW='https://git.paniaguai.workers.dev',GK='elx_gdata',gmem={},gpics={},pend={},gtried={};
+function gdata(k){if(gmem[k])return gmem[k];try{return JSON.parse(store(GK)||'{}')[k]||null;}catch(e){return null;}}
+function gsave(k,d){gmem[k]=d;delete gpics[k];var m={};try{m=JSON.parse(store(GK)||'{}');}catch(e){}m[k]=d;store(GK,JSON.stringify(m));}
+function shrink(blob){return createImageBitmap(blob).then(function(im){var f=Math.min(1,900/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*f);cv.height=Math.round(im.height*f);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.78);});}
+function gphotos(k,d){
+  if(!gpics[k])gpics[k]=Promise.all((d.photos||[]).slice(0,4).map(function(n){return fetch(GW+'/?img='+encodeURIComponent(n)).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(shrink).then(function(u){return {src:u};}).catch(function(){return null;});})).then(function(a){var ok=a.filter(Boolean);if(!ok.length)delete gpics[k];return ok;});
+  return gpics[k];
+}
+var STOP=/^(bar|cafe|cafeteria|restaurante|peluqueria|salon|centro|clinica|tienda|taller|estudio|the|los|las|del|and)$/;
+function words(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>2&&!STOP.test(w);});}
+function sameName(a,b){var x=words(a),y=words(b);if(!x.length||!y.length)return String(a).trim().toLowerCase()===String(b).trim().toLowerCase();return x.some(function(w){return y.indexOf(w)>-1;});}
+function autoQuery(b){return b.gmaps||'https://www.google.com/maps/search/'+encodeURIComponent(b.name)+'/@'+(+b.lat).toFixed(6)+','+(+b.lon).toFixed(6)+',17z';}
+var gbox=document.createElement('div');gbox.style.cssText='margin:10px 0';
+gbox.innerHTML='<label>'+(LANG==='es'?'Datos de Google Maps':'Google Maps data')+'<input type="text" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:4px 0;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d" placeholder="'+(LANG==='es'?'Pega el enlace de Google Maps o nombre y ciudad':'Paste the Google Maps link, or name and city')+'"></label><button type="button" class="btn">📍 '+(LANG==='es'?'Rellenar desde Google':'Fill from Google')+'</button><p role="status" style="overflow-wrap:anywhere;margin:6px 0;font-size:14px"></p>';
+var gin=gbox.querySelector('input'),ggo=gbox.querySelector('button'),gst=gbox.querySelector('p');
+function say(t){gst.textContent=t;}
+function found(d){var es=LANG==='es';return '✅ '+d.name+' · '+d.address+' · '+(d.photos||[]).length+(es?' fotos, ':' photos, ')+(d.reviews||[]).length+(es?' reseñas':' reviews');}
+function gload(b,q,manual){
+  var l=LANG,k=key(b)+'|'+l,es=l==='es',mine=function(){return pvB&&key(pvB)===key(b);};
+  say(es?'Buscando en Google…':'Searching Google…');ggo.disabled=true;
+  var use=async function(d){
+    if(d.website&&!d.instagram){try{var w=await (await fetch(GW+'/?site='+encodeURIComponent(d.website)+'&lang='+l)).json();if(w.instagram)d.instagram=w.instagram;if((w.description||'').length>String(d.bio||'').length)d.bio=w.description;}catch(e){}}
+    gsave(k,d);await gphotos(k,d);
+  };
+  var job=pend[k]=fetch(GW+'/?q='+encodeURIComponent(q)+'&lang='+l).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw new Error(d.error||'HTTP '+r.status);return d;});}).then(async function(d){
+    if(!manual&&!sameName(b.name,d.name)){
+      if(!mine())return;
+      say((es?'Google devuelve «':'Google returns “')+d.name+(es?'»':'”')+' ('+d.address+')'+(es?'. No parece este negocio: pega su enlace de Google Maps.':'. It does not look like this business: paste its Google Maps link.'));return;
+    }
+    await use(d);
+    if(mine()){say(found(d));renderFrame();}
+  }).catch(function(e){if(mine())say((es?'Sin datos de Google: ':'No Google data: ')+e.message);}).then(function(){if(pend[k]===job)delete pend[k];if(mine())ggo.disabled=false;});
+  return job;
+}
+ggo.onclick=function(){if(!pvB||pvB.id==='shared')return;var q=gin.value.trim()||autoQuery(pvB);gload(pvB,q,!!gin.value.trim());};
+gin.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ggo.click();}};
+box.insertBefore(gbox,sty);
+var gLast=null,prevSend=refreshSend;refreshSend=function(f){
+  prevSend(f);
+  if(!pvB||pvB.id==='shared'||box.hidden)return;
+  var k=key(pvB)+'|'+LANG;if(k===gLast)return;gLast=k;
+  gin.value=pvB.gmaps||'';var d=gdata(k);ggo.disabled=!!pend[k];
+  if(d)say(found(d));else if(!gtried[k]){gtried[k]=1;gload(pvB,autoQuery(pvB),false);}else say('');
+};
 })();
 })();
 </script>
