@@ -6327,6 +6327,82 @@ window.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('mAR').
   },{passive:false});
 })();
 window.__elx={get map(){return map;},get results(){return results;},select:select,openPreview:openPreview};
+/* Sample site on Surge: its link replaces the preview link in proposals */
+(function(){
+var API='https://map.paniaguai.workers.dev',K='elx_surge_sites',btn,out;
+var mem={};function all(){var m={};try{m=JSON.parse(store(K)||'{}');}catch(e){}return Object.assign(m,mem);}
+function key(b){return String(leadKeyOf(b));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function hash(s){for(var h=0,i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function slug(b){return (b.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'web')+'-'+hash(key(b)).toString(36).slice(0,5);}
+function page(b,l){
+  var es=l==='es',t=function(a,e){return es?a:e;},cat=catLabelL(catOf(b),l),h=hash(b.name)%360,tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=String(b.wa||'').replace(/\D/g,'');
+  var a=function(u,x){return '<a class="b" href="'+esc(u)+'" target="_blank" rel="noopener">'+x+'</a>';};
+  var sec=function(n,x){return x?'<section><h2>'+n+'</h2>'+x+'</section>':'';};
+  var q=encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon));
+  return '<!doctype html><html lang="'+l+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'
+  +'body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#fff9ee;color:#2b241d;text-align:center}header,section,footer{padding:32px 24px;max-width:640px;margin:auto}header{background:hsl('+h+' 75% 90%);border-radius:0 0 32px 32px}h1{font:700 2.4rem/1.15 Georgia,serif;margin:8px 0}h2{font-family:Georgia,serif}.b{display:inline-block;margin:6px;padding:13px 22px;border-radius:99px;background:hsl('+h+' 60% 32%);color:#fff;text-decoration:none;font-weight:700}iframe{width:100%;height:280px;border:0;border-radius:20px}small{display:block;opacity:.75}</style>'
+  +'<header><small>'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small><h1>'+esc(b.name)+'</h1><p>'+esc(cat)+'</p>'
+  +(tel?a('tel:'+tel,t('Llamar','Call')):'')+(wa?a('https://wa.me/'+wa,'WhatsApp'):'')+a(gMapsUrl(b),t('Ver en Google','View on Google'))+'</header>'
+  +sec(t('Horario','Opening hours'),b.hours?'<p>'+esc(b.hours).replace(/;\s*/g,'<br>')+'</p>':'')
+  +sec(t('Dónde estamos','Find us'),(b.addr?'<p>'+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+q+'&output=embed"></iframe>'+a('https://www.google.com/maps/dir/?api=1&destination='+q,t('Cómo llegar','Directions')))
+  +sec(t('Síguenos','Follow us'),[['Instagram',b.ig],['Facebook',b.fb]].filter(function(s){return /^https:\/\//.test(s[1]||'');}).map(function(s){return a(s[1],s[0]);}).join(''))
+  +'<footer><a href="https://wa.me/'+CONFIG.WA+'">'+t('¿Quieres esta web? Escríbenos','Want this website? Message us')+'</a></footer>';
+}
+function tar(data){
+  var e=new TextEncoder(),h=new Uint8Array(512),put=function(o,s){h.set(e.encode(s),o);},oct=function(o,n,len){put(o,n.toString(8).padStart(len-1,'0')+'\0');};
+  put(0,'project/index.html');oct(100,420,8);oct(108,0,8);oct(116,0,8);oct(124,data.length,12);oct(136,Math.floor(Date.now()/1000),12);put(148,'        ');h[156]=48;put(257,'ustar\x0000');
+  put(148,h.reduce(function(s,x){return s+x;},0).toString(8).padStart(6,'0')+'\0 ');
+  return new Blob([h,data,new Uint8Array((512-data.length%512)%512+1024)]);
+}
+async function publish(){
+  var b=pvB;if(!b||b.id==='shared')return;
+  var token=store('poppage_surge_token');if(!token){tok.scrollIntoView({block:'nearest'});f3[2].focus();return;}
+  btn.disabled=true;out.textContent='Publishing…';
+  try{
+    var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode(page(b,LANG));
+    var gz=await new Response(tar(data).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    var f=new FormData();f.set('slug',s);f.set('token',token);f.set('fileCount',1);f.set('projectSize',data.length);f.set('archive',gz,'site.tar.gz');
+    var r=await fetch(API+'/api/publish-surge',{method:'POST',body:f}),txt=await r.text();
+    var ev=txt.split('\n').map(function(x){try{return JSON.parse(x);}catch(e){return {};}});
+    if(!r.ok||ev.some(function(x){return x.type==='error';})||!ev.some(function(x){return x.type==='info';})){throw new Error((ev[0]&&typeof ev[0].error==='string'&&ev[0].error)||'Surge error '+r.status);}
+    store('poppage_surge_token',token);
+    mem[key(b)]='https://'+s+'.surge.sh';store(K,JSON.stringify(all()));
+    show();try{refreshSend(true);}catch(e){console.error(e);}out.scrollIntoView({block:'nearest'});
+  }catch(e){out.textContent='Not published: '+e.message;}
+  btn.disabled=false;
+}
+function cleanDom(v){return String(v).toLowerCase().replace(/^https?:\/\//,'').replace(/\.surge\.sh.*$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);}
+function show(){var u=pvB&&all()[key(pvB)];if(pvB)dom.value=u?cleanDom(u):slug(pvB);var st='display:inline-block;margin:8px 4px 0;padding:11px 18px;border:0;border-radius:99px;font:700 15px system-ui;text-decoration:none;cursor:pointer;';
+  out.innerHTML=u?'<span style="display:block;background:#e9f9ec;color:#17321f;border-radius:14px;padding:14px;text-align:center"><b>'+T('¡Publicado!','Published!')+'</b><br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:#0b57d0">'+esc(u)+'</a><br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="'+st+'background:#17753a;color:#fff">'+T('Abrir web','Open site')+'</a><button type="button" style="'+st+'background:#fff;color:#17321f">'+T('Copiar enlace','Copy link')+'</button></span>':'';
+  var c=out.querySelector('button');if(c)c.onclick=function(){navigator.clipboard.writeText(u).then(function(){c.textContent=T('Copiado','Copied');});};btn.textContent=u?'🔄 Update Surge site':'🚀 Publish sample site';}
+var oldLink=previewLink;previewLink=function(b,l){return all()[key(b)]||oldLink(b,l);};
+var oldMsg=buildChannelMsg;buildChannelMsg=function(b,ch,lang,found){var m=oldMsg(b,ch,lang,found);return ch==='mail'?m+'\n\nGoogle: '+gMapsUrl(b):m;};
+var last=null,oldSend=refreshSend;refreshSend=function(f){oldSend(f);if(pvB&&key(pvB)!==last){last=key(pvB);out.textContent='';show();}};
+var es=LANG==='es',T=function(a,e){return es?a:e;},tok=document.createElement('div');
+tok.style.cssText='background:#fff6e0;color:#2b241d;border-radius:14px;padding:14px;margin:10px 0';
+var inp='display:block;width:100%;box-sizing:border-box;padding:12px;margin:4px 0 10px;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d';
+tok.innerHTML='<b>'+T('¿No tienes token de Surge? Consíguelo en 1 clic','No Surge token? Get one in 1 click')+'</b><label style="display:block;margin-top:8px">Email<input type="email" autocomplete="email" placeholder="you@gmail.com" style="'+inp+'"></label><label>'+T('Nueva contraseña de Surge','New Surge password')+'<input type="password" autocomplete="new-password" style="'+inp+'"></label><p style="font-size:13px">'+T('Elige una contraseña nueva para Surge, no la de tu correo. Si ya tienes cuenta, usa la suya. El email y la contraseña pasan por el servidor de EasyLandX hasta Surge y no se guardan.','Choose a new password for Surge, not your email password. If you already have an account, use its password. Your email and password go through the EasyLandX server to Surge and are not saved.')+'</p><button type="button" class="btn p">'+T('Obtener token gratis','Get free Surge token')+'</button><p role="status"></p><label>'+T('O pega tu token','Or paste your token')+'<textarea rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';font-family:monospace;word-break:break-all;resize:none"></textarea></label><small></small>';
+var f3=tok.querySelectorAll('input,textarea'),cnt=tok.querySelector('small'),go=tok.querySelector('button'),note=tok.querySelector('[role=status]');
+function count(){var n=f3[2].value.length;cnt.textContent=n?T('Token guardado, '+n+' caracteres','Token saved, '+n+' characters'):'';}
+f3[2].value=store('poppage_surge_token')||'';count();
+f3[2].oninput=function(){f3[2].value=f3[2].value.replace(/\s/g,'');store('poppage_surge_token',f3[2].value);count();};
+go.onclick=async function(){
+  go.disabled=true;note.textContent='…';
+  try{
+    var r=await fetch(API+'/api/surge-token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f3[0].value.trim(),password:f3[1].value})});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok||!d.ok)throw new Error(d.error||'HTTP '+r.status);
+    store('poppage_surge_token',d.token);f3[2].value=d.token;count();f3[1].value='';
+    note.textContent=d.verified?T('Token guardado. Ya puedes publicar.','Token saved. You can publish now.'):T('Token guardado. Revisa tu correo y confirma tu cuenta de Surge antes de publicar.','Token saved. Check your email and verify your Surge account before publishing.');
+  }catch(e){note.textContent=e.message;}
+  go.disabled=false;
+};
+var lab=document.createElement('label');lab.style.cssText='display:block;margin:10px 0';
+lab.innerHTML=T('Nombre del dominio','Domain name')+'<span style="display:flex;align-items:center;gap:6px"><input type="text" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d">.surge.sh</span>';
+var dom=lab.querySelector('input');
+var box=document.getElementById('sendBox');btn=document.createElement('button');btn.type='button';btn.className='btn';out=document.createElement('p');out.style.overflowWrap='anywhere';btn.onclick=publish;box.insertBefore(out,box.children[2]);box.insertBefore(btn,out);box.insertBefore(tok,btn);box.insertBefore(lab,btn);
+})();
 })();
 </script>
 
