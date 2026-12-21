@@ -6396,6 +6396,20 @@ function show(){var u=pvB&&all()[key(pvB)];if(pvB)dom.value=u?cleanDom(u):slug(p
   out.innerHTML=u?'<span style="display:block;background:#e9f9ec;color:#17321f;border-radius:14px;padding:14px;text-align:center"><b>'+T('¡Publicado!','Published!')+'</b><br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:#0b57d0">'+esc(u)+'</a><br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="'+st+'background:#17753a;color:#fff">'+T('Abrir web','Open site')+'</a><button type="button" style="'+st+'background:#fff;color:#17321f">'+T('Copiar enlace','Copy link')+'</button></span>':'';
   var c=out.querySelector('button');if(c)c.onclick=function(){navigator.clipboard.writeText(u).then(function(){c.textContent=T('Copiado','Copied');});};btn.textContent=u?'🔄 Update Surge site':'🚀 Publish sample site';}
 var oldLink=previewLink;previewLink=function(b,l){return all()[key(b)]||oldLink(b,l);};
+/* Every proposal message carries one link: the published Surge site, or else the sector example */
+function msgUrl(b,l){return all()[key(b)]||exampleUrlForL(b,l);}
+var oldFill=fillTpl;fillTpl=function(t,b,lang,found){
+  var u=msgUrl(b,lang),used=false;
+  t=String(t).split('\n').map(function(line){
+    if(!/\{(link|example)\}/.test(line))return line;
+    if(used)return null;
+    used=true;var one=false;
+    return line.replace(/\{(link|example)\}/g,function(){if(one)return '';one=true;return u;});
+  }).filter(function(x){return x!==null;}).join('\n');
+  if(!used)t+='\n'+u;
+  return oldFill(t,b,lang,found);
+};
+var oldPitch=pitch;pitch=function(b,l){return oldPitch(b,l).replace(previewLink(b,l),msgUrl(b,l));};
 var oldMsg=buildChannelMsg;buildChannelMsg=function(b,ch,lang,found){var m=oldMsg(b,ch,lang,found);return ch==='mail'?m+'\n\nGoogle: '+gMapsUrl(b):m;};
 var last=null,oldSend=refreshSend;refreshSend=function(f){oldSend(f);if(pvB&&key(pvB)!==last){last=key(pvB);out.textContent='';show();}};
 var es=LANG==='es',T=function(a,e){return es?a:e;},tok=document.createElement('details');
