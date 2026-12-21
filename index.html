@@ -2346,7 +2346,7 @@ $('btnClear').onclick=function(){
   var n=showSaved?Object.keys(saved).length:results.length;if(!n)return;
   if(!confirm(showSaved?T('Remove all {0} saved businesses?',n):T('Clear all {0} businesses from the list? Businesses you added by hand will be removed too.',n)))return;
   if(showSaved){saved={};persistSaved();}
-  else{ACC=[];try{localStorage.removeItem('elx_acc');}catch(e){}}
+  else{ACC=[];try{localStorage.removeItem('elx_acc');}catch(e){}accWrite();}
   results=[];IMP=showSaved?IMP:[];capped=false;cur=null;setSel(null);pushData();
   renderList();
   if(!showSaved)emptyMsg('Pick what to look for','Choose a category above or type something like "bakery" or "yoga".');
@@ -5770,15 +5770,31 @@ function readFileText(f){
 /* The list of businesses is kept (ACC) and saved in this browser (localStorage 'elx_acc'): new searches are ADDED to it,
    and nothing is removed until the user clears it or removes a business. It comes back after refreshing the page. */
 var ACC=[],ACC_MAX=3000,_accT=null;
-function accSave(){
-  clearTimeout(_accT);
-  _accT=setTimeout(function(){
-    var a=ACC.slice(-ACC_MAX);
-    for(var i=0;i<4;i++){
-      try{localStorage.setItem('elx_acc',JSON.stringify(a));return;}catch(e){a=a.slice(Math.floor(a.length/2));}   // storage full: keep the newest half
-    }
-  },700);
+var _accDb=null,_accLoad=null,_accWarn=false;
+function accDb(){
+  return _accDb||(_accDb=new Promise(function(res){
+    try{var r=indexedDB.open('elx_list',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=r.onblocked=function(){res(null);};}catch(e){res(null);}
+  }));
 }
+function accWrite(){
+  clearTimeout(_accT);_accT=null;
+  (_accLoad||Promise.resolve()).then(accDb).then(function(db){
+    var a=ACC.slice(-ACC_MAX);
+    function fallback(){
+      try{localStorage.setItem('elx_acc',JSON.stringify(a));}
+      catch(e){if(!_accWarn){_accWarn=true;toast(LANG==='es'?'No se pudo guardar la lista: el navegador no tiene espacio. Expórtala.':'Could not save the list: the browser is out of space. Export it.');}}
+    }
+    if(!db)return fallback();
+    try{
+      var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(a,'acc');
+      tx.oncomplete=function(){try{localStorage.removeItem('elx_acc');}catch(e){}};
+      tx.onabort=fallback;
+    }catch(e){fallback();}
+  });
+}
+function accSave(){clearTimeout(_accT);_accT=setTimeout(accWrite,700);}
+window.addEventListener('pagehide',function(){if(_accT)accWrite();});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&_accT)accWrite();});
 function accAdd(list){
   var ix={};ACC.forEach(function(b,i){ix[b.id]=i;});
   (list||[]).forEach(function(b){
@@ -5789,10 +5805,25 @@ function accAdd(list){
   accSave();
 }
 function accDrop(id){ACC=ACC.filter(function(x){return x.id!==id;});accSave();}
+function accRead(){
+  var ls=null;try{ls=JSON.parse(localStorage.getItem('elx_acc')||'null');}catch(e){}
+  if(ls)return Promise.resolve(ls);   // old format, or the fallback copy: it is the newest
+  return accDb().then(function(db){return new Promise(function(res){
+    if(!db)return res([]);
+    try{var q=db.transaction('kv').objectStore('kv').get('acc');q.onsuccess=function(){res(q.result||[]);};q.onerror=function(){res([]);};}catch(e){res([]);}
+  });});
+}
 function accRestore(){
-  try{var a=JSON.parse(store('elx_acc')||'[]');if(Array.isArray(a))ACC=a.filter(function(b){return b&&b.id&&b.lat!=null&&b.lon!=null;});}catch(e){ACC=[];}
-  if(!ACC.length)return;
-  accDist();results=ACC.slice();pushData();renderList();
+  _accLoad=accRead().then(function(a){
+    if(!Array.isArray(a))return;
+    var have={};ACC.forEach(function(b){have[b.id]=1;});   // anything added while loading stays
+    var old=a.filter(function(b){return b&&b.id&&b.lat!=null&&b.lon!=null&&!have[b.id];});
+    if(!old.length)return;
+    ACC=old.concat(ACC);accDist();
+    if(!showSaved&&!showLeads){results=ACC.slice();pushData();renderList();}
+    var geo=old.filter(function(b){return !b.hasPos&&b.geoQ;});   // addresses still waiting to be placed
+    if(geo.length){IMP=IMP.concat(geo);impGeoPush(geo);}
+  }).catch(function(e){console.error('[EasyLandX Map] restore failed',e);});
 }
 function accDist(){var c=map?map.getCenter():{lat:CONFIG.CENTER[1],lng:CONFIG.CENTER[0]};ACC.forEach(function(b){b.d=haversine(c.lat,c.lng,b.lat,b.lon);});}
 function withImp(list){
