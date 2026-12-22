@@ -6508,7 +6508,16 @@ section{padding:6px 22px}h2{font-size:1.1rem;color:${ink}}li{padding:12px;margin
 }
 var SK='elx_surge_style';
 var smem={};function styles(){var m={};try{m=JSON.parse(store(SK)||'{}');}catch(e){}return Object.assign(m,smem);}
-function styleOf(b){return styles()[key(b)]||{t:'card',c:PALETTE[hash(b.name)%PALETTE.length]};}
+/* A business seen for the first time gets the next style from a shuffled deck, so Next always brings a different look.
+   It is then saved, so the same business keeps it in the preview and when published. Sites published earlier stay as they were. */
+var deck=[];
+function nextTheme(){if(!deck.length){deck=THEMES.map(function(x){return x[0];});for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t;}}return deck.pop();}
+function styleOf(b){
+  var k=key(b),m=styles();if(m[k])return m[k];
+  var st={t:'card',c:PALETTE[hash(b.name)%PALETTE.length]};
+  if(!all()[k]){st.t=nextTheme();m[k]=smem[k]=st;store(SK,JSON.stringify(m));}
+  return st;
+}
 function setStyle(o){var m=styles();m[key(pvB)]=smem[key(pvB)]=Object.assign(styleOf(pvB),o);store(SK,JSON.stringify(m));syncStyle();renderFrame();}
 async function page(b,l){
   var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),st=styleOf(b);
