@@ -6545,7 +6545,7 @@ async function page(b,l){
   var btn=function(k,u,x){return u?'<a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ic" style="background:'+BTN_ICONS[k][0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+BTN_ICONS[k][1]+'</svg></span><span>'+x+'</span></a>':'';};
   var ok=function(u){return /^https?:\/\//.test(u||'')?u:'';};
   tpl=st.t;
-  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.14);text-align:left}.rv p{margin:0 0 6px}li{overflow-wrap:anywhere}</style></head><body><main>'
+  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title><style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.14);text-align:left}.rv p{margin:0 0 6px}li{overflow-wrap:anywhere}body{padding-bottom:96px}.dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -4px 18px #0003}.dock a{flex:1;max-width:220px;min-width:0;padding:12px 4px;border-radius:99px;text-align:center;font:700 14px/1.3 system-ui,sans-serif;text-decoration:none;text-shadow:none;background:'+st.c+';color:'+fg+'}</style></head><body><main>'
   +'<header><div><small class="note">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</small>'+top+'<h1>'+esc(b.name)+'</h1><p class="lead">'+esc(about)+'</p>'+(g&&g.rating?'<p><b>★ '+esc(g.rating)+'</b> · '+esc(g.count)+' '+t('reseñas en Google','Google reviews')+'</p>':'')+'</div></header>'+(ph[0]?'<img class="hero" src="'+esc(ph[0].src)+'" alt="'+esc(cat)+'">':'')
   +'<nav class="actions">'+btn('wa',wa&&'https://wa.me/'+wa,'WhatsApp')+btn('call',tel&&'tel:'+tel,t('Llamar','Call'))+btn('mail',b.email&&'mailto:'+b.email,'Email')+btn('pin',gMapsUrl(b),t('Cómo llegar','Find us'))+btn('ig',ig&&'https://instagram.com/'+ig,'Instagram')+btn('web',b.web&&ok(siteUrl(b.web)),t('Web','Website'))+'</nav>'
   +list(t('Destacados','Highlights'),extras.map(esc))+list(t('Qué ofrecemos','What we offer'),svcs.map(esc))
@@ -6553,22 +6553,47 @@ async function page(b,l){
   +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small class="note">'+(gp.length?t('Fotos de Google Maps','Photos from Google Maps'):t('Fotos de su web o redes','Photos from their website or social media'))+'</small><div class="gallery">'+ph.slice(1).map(function(p){return '<img src="'+esc(p.src)+'" alt="">';}).join('')+'</div></section>':'')
   +(hours.length?'<section><details><summary style="cursor:pointer;font-weight:700;padding:10px">🕒 '+t('Ver horario','Opening hours')+'</summary><ul>'+hours.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><small class="note">'+t('Puede variar en festivos.','Hours may differ on holidays.')+' <a href="'+esc(b.gmaps||gMapsUrl(b))+'" target="_blank" rel="noopener">'+t('Consulta en Google Maps','Check on Google Maps')+'</a></small></details></section>':'')+list(t('Contacto','Contact'),contact)
   +'<section class="where">'+(b.addr?'<p>📍 '+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon))+'&output=embed"></iframe></section>'
-  +'</main><footer class="foot">'+''+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a id="want" target="_blank" rel="noopener" href="https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t('¡Hola! Quiero una web como esta: ','Hi! I want a website like this: ')+b.name)+'" style="display:block;max-width:340px;margin:14px auto;padding:14px 18px;background:#2bff8a;color:#06121f;border:2px solid #06121f;border-radius:10px;box-shadow:4px 4px 0 #06121f;font:800 17px system-ui,sans-serif;text-decoration:none;text-shadow:none">💬 '+t('Quiero una web como esta','I want a website like this')+'</a></p><script>(function(){var a=document.getElementById("want");if(/^https?:/.test(location.protocol))a.href+=encodeURIComponent("\\n"+location.origin+location.pathname);if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))a.removeAttribute("target");else a.href=a.href.replace(/wa\\.me\\/(\\d+)\\?/,"web.whatsapp.com/send?phone=$1&")})()<\/script></footer></body></html>';
+  +'</main><nav class="dock">'+(wa?'<a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" style="background:#137a41;color:#fff">💬 WhatsApp</a>':'')+(tel?'<a href="tel:'+esc(tel)+'">📞 '+t('Llamar','Call')+'</a>':'')+'<a href="'+esc(gMapsUrl(b))+'" target="_blank" rel="noopener">📍 '+t('Cómo llegar','Find us')+'</a></nav><footer class="foot">'+''+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a id="want" target="_blank" rel="noopener" href="https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t('¡Hola! Quiero una web como esta: ','Hi! I want a website like this: ')+b.name)+'" style="display:block;max-width:340px;margin:14px auto;padding:14px 18px;background:#2bff8a;color:#06121f;border:2px solid #06121f;border-radius:10px;box-shadow:4px 4px 0 #06121f;font:800 17px system-ui,sans-serif;text-decoration:none;text-shadow:none">💬 '+t('Quiero una web como esta','I want a website like this')+'</a></p><script>(function(){var a=document.getElementById("want");if(/^https?:/.test(location.protocol))a.href+=encodeURIComponent("\\n"+location.origin+location.pathname);if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))a.removeAttribute("target");else a.href=a.href.replace(/wa\\.me\\/(\\d+)\\?/,"web.whatsapp.com/send?phone=$1&")})()<\/script></footer></body></html>';
 }
-function tar(data){
+/* The picture WhatsApp shows with the link: first photo (or the style colour) with the business name */
+async function shareImage(b,html,l){
+  var cv=document.createElement('canvas');cv.width=1200;cv.height=630;var x=cv.getContext('2d');
+  x.fillStyle=styleOf(b).c;x.fillRect(0,0,1200,630);
+  var m=html.match(/<img class="hero" src="([^"]+)"/);
+  if(m)await new Promise(function(done){var im=new Image(),end=setTimeout(done,8000);if(!/^data:/.test(m[1]))im.crossOrigin='anonymous';
+    im.onload=function(){clearTimeout(end);var f=Math.max(1200/im.width,630/im.height);x.drawImage(im,(1200-im.width*f)/2,(630-im.height*f)/2,im.width*f,im.height*f);done();};
+    im.onerror=function(){clearTimeout(end);done();};im.src=m[1].replace(/&amp;/g,'&');});
+  var g=x.createLinearGradient(0,200,0,630);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');x.fillStyle=g;x.fillRect(0,0,1200,630);
+  x.fillStyle='#fff';x.textAlign='center';x.font='800 72px system-ui,sans-serif';
+  var lines=[''];String(b.name).split(/\s+/).forEach(function(w){var i=lines.length-1,n=lines[i]?lines[i]+' '+w:w;if(x.measureText(n).width>1080&&lines[i])lines.push(w);else lines[i]=n;});
+  lines=lines.slice(0,2);lines.forEach(function(t,i){x.fillText(t,600,505-(lines.length-1-i)*82,1100);});
+  x.font='600 38px system-ui,sans-serif';x.fillText(l==='es'?'👉 Mira tu web':'👉 Take a look at your website',600,575);
+  var blob=await new Promise(function(done){cv.toBlob(done,'image/jpeg',.82);});
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function shareTags(b,html,site,l){
+  var title=esc(b.name),desc=l==='es'?'Mira tu web':'Take a look at your website';
+  var tags='<meta property="og:type" content="website"><meta property="og:url" content="'+site+'/"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta name="description" content="'+desc+'"><meta property="og:image" content="'+site+'/og.jpg?v='+Date.now()+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">';
+  return html.replace('</title>',function(){return '</title>'+tags;});
+}
+function tar(files){
+  var parts=[];files.forEach(function(f){parts.push(tarHead(f[0],f[1]),f[1],new Uint8Array((512-f[1].length%512)%512));});
+  parts.push(new Uint8Array(1024));return new Blob(parts);
+}
+function tarHead(name,data){
   var e=new TextEncoder(),h=new Uint8Array(512),put=function(o,s){h.set(e.encode(s),o);},oct=function(o,n,len){put(o,n.toString(8).padStart(len-1,'0')+'\0');};
-  put(0,'project/index.html');oct(100,420,8);oct(108,0,8);oct(116,0,8);oct(124,data.length,12);oct(136,Math.floor(Date.now()/1000),12);put(148,'        ');h[156]=48;put(257,'ustar\x0000');
+  put(0,'project/'+name);oct(100,420,8);oct(108,0,8);oct(116,0,8);oct(124,data.length,12);oct(136,Math.floor(Date.now()/1000),12);put(148,'        ');h[156]=48;put(257,'ustar\x0000');
   put(148,h.reduce(function(s,x){return s+x;},0).toString(8).padStart(6,'0')+'\0 ');
-  return new Blob([h,data,new Uint8Array((512-data.length%512)%512+1024)]);
+  return h;
 }
 async function publish(){
   var b=pvB;if(!b||b.id==='shared')return;
   var token=store('poppage_surge_token')||f3[2].value;if(!token){tok.open=true;tok.scrollIntoView({block:'nearest'});f3[2].focus();return;}
   btn.disabled=true;out.textContent='Publishing…';
   try{
-    var s=cleanDom(dom.value)||slug(b),data=new TextEncoder().encode((await pend[key(b)+'|'+LANG],await page(b,LANG)));
-    var gz=await new Response(tar(data).stream().pipeThrough(new CompressionStream('gzip'))).blob();
-    var f=new FormData();f.set('slug',s);f.set('token',token);f.set('fileCount',1);f.set('projectSize',data.length);f.set('archive',gz,'site.tar.gz');
+    var s=cleanDom(dom.value)||slug(b),html=(await pend[key(b)+'|'+LANG],await page(b,LANG)),img=await shareImage(b,html,LANG),data=new TextEncoder().encode(shareTags(b,html,'https://'+s+'.surge.sh',LANG));
+    var gz=await new Response(tar([['index.html',data],['og.jpg',img]]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    var f=new FormData();f.set('slug',s);f.set('token',token);f.set('fileCount',2);f.set('projectSize',data.length+img.length);f.set('archive',gz,'site.tar.gz');
     var r=await fetch(API+'/api/publish-surge',{method:'POST',body:f}),txt=await r.text();
     var ev=txt.split('\n').map(function(x){try{return JSON.parse(x);}catch(e){return {};}});
     if(!r.ok||ev.some(function(x){return x.type==='error';})||!ev.some(function(x){return x.type==='info';})){throw new Error((ev[0]&&typeof ev[0].error==='string'&&ev[0].error)||'Surge error '+r.status);}
