@@ -261,7 +261,8 @@ form{padding:8px 16px 4px;display:grid;gap:8px}
 .pill.t{background:var(--teal);border-color:var(--teal);color:#fff}
 .pill.c{background:var(--coral);border-color:var(--coral);color:#fff}
 .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);min-height:0}
-#sendBox .modeActs,#sTplBtn{display:none!important}
+#pubList{flex:none;margin:0 16px 8px;border:1px solid #06121f;border-radius:14px;background:rgba(255,255,255,.85);color:#06121f;font-size:.82rem}#pubList summary{cursor:pointer;font-weight:700;padding:9px 12px}#pubList ul{list-style:none;margin:0;padding:0 12px 6px;max-height:32vh;overflow:auto}#pubList li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #0002}#pubList li span{flex:1;min-width:0;overflow-wrap:anywhere}#pubList a{font-weight:700;color:inherit}#pubList button{font:inherit;border:1px solid #06121f;border-radius:99px;background:#fff;color:#06121f;padding:4px 10px;cursor:pointer}#side.indetail #pubList{display:none}
+#sendBox .modeActs,#sTplBtn,#pAR{display:none!important}
 .canvas{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:18px;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(circle at 30% 20%,#fff2dc,#ffe4e0 55%,#e5f3ff)}
 .device{height:100%;max-height:820px;aspect-ratio:9/18.5;background:#fff;border-radius:34px;border:10px solid #fff;box-shadow:0 0 0 1.5px #d9d2c3,0 30px 70px rgba(29,43,42,.25);overflow:hidden;transition:aspect-ratio .3s,max-width .3s}
 .device.desk{aspect-ratio:16/10;height:auto;width:min(100%,980px);border-radius:16px;border-width:6px}
@@ -931,6 +932,7 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
     </div>
   </div>
   <div class="leadbar" id="leadbar"></div>
+  <details id="pubList" hidden><summary></summary><ul></ul></details>
   <div class="clearrow" id="clearRow" hidden><button type="button" id="btnClear">🗑 Clear all</button> <button type="button" id="btnFind">🔎 Find data</button> <span class="expgrp"><button type="button" id="btnExpCsv">⬇ CSV</button><button type="button" id="btnExpJson">⬇ JSON</button><button type="button" id="btnExpVcf">⬇ VCF</button></span></div>
   <div class="lhead"><span class="n" id="count"></span><button class="sl" id="btnSaved" type="button" hidden>★ Saved (0)</button></div>
   <section id="list"></section>
@@ -1013,7 +1015,7 @@ body.dragfile .imp,.imp.drop{background:var(--n-green); border-style:solid; box-
     <button class="pill" id="pPrev" aria-label="Previous business">‹ Prev</button><span id="pPos" style="font-size:.78rem;font-weight:700;color:var(--mute);min-width:44px;text-align:center"></span><button class="pill" id="pNext" aria-label="Next business">Next ›</button><button class="pill play" id="pPlay" type="button" aria-pressed="false" aria-label="Auto-play businesses" hidden><span id="pPlayI">▶</span> <span id="pPlayTxt">Play</span></button>
     <div class="t"><span id="pTitle"></span></div>
     <button class="pill t" id="pAR"><span class="arLong">📱 See it in 3D at your shop</span><span class="arShort">📱 See it in 3D</span></button>
-    <button class="pill" id="pEx" type="button"><span class="exLong">🌐 See a real example ↗</span><span class="exShort">🌐 Real example ↗</span></button>
+    <button class="pill" id="pEx" type="button"><span class="exLong">🌐 See example ↗</span><span class="exShort">🌐 See example ↗</span></button>
     <button class="pill" id="pCopy">🔗 Copy link</button>
     <span id="pSend" class="sendgrp" title="Send to business" hidden><button class="pill" id="pSendWa" type="button" style="background:var(--green);border-color:var(--green);color:#fff">💬 WhatsApp</button><button class="pill" id="pSendIg" type="button" style="background:#c13584;border-color:#c13584;color:#fff">📸 Instagram</button><button class="pill" id="pSendFb" type="button" style="background:#0a7cff;border-color:#0a7cff;color:#fff">👍 Facebook</button><button class="pill" id="pSendMail" type="button" style="background:var(--teal);border-color:var(--teal);color:#fff">✉️ Email</button></span>
     <button class="pill c" id="pWa">💬 I want this Web & App</button>
@@ -1127,7 +1129,7 @@ Object.assign(CAT_ES,{petstore:'Tiendas de mascotas',nails:'Salón de uñas y ma
 Object.assign(CAT_ES,{"carrepair": "Taller mecánico", "bike": "Tienda de bicicletas", "driving": "Autoescuela", "boutique": "Boutique y moda", "gift": "Regalos y decoración", "books": "Librería", "toys": "Juguetería", "interior": "Interiorismo y muebles", "trades": "Fontanería, electricidad y oficios", "locksmith": "Cerrajería", "tailor": "Sastrería y arreglos", "laundry": "Lavandería y tintorería", "language": "Academia de idiomas", "coworking": "Coworking", "herbal": "Herbolario y salud natural", "escape": "Escape room y experiencias"});
 ES['Sketch created for {0}']='Boceto creado para {0}';ES['Message us']='Escríbenos';
 ES['Draft built from your current brand and content. Photos will be swapped for your final ones.']='Boceto creado a partir de la identidad y los contenidos actuales de tu negocio. Las fotos se sustituirán por las definitivas.';
-ES['🌐 See a real example ↗']='🌐 Ver ejemplo real ↗';ES['🌐 Real example ↗']='🌐 Ejemplo real ↗';
+ES['🌐 See example ↗']='🌐 Ver ejemplo ↗';ES['🌐 See example ↗']='🌐 Ver ejemplo ↗';
 function T(k){var s=(LANG==='es'&&ES[k]!=null)?ES[k]:k;for(var i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join(arguments[i]);return s;}
 function lbl(c){return LANG==='es'?(CAT_ES[c.id]||c.label):c.label;}
 var TITLE_EN=document.title,DESC_EN=(document.querySelector('meta[name=description]')||{getAttribute:function(){return '';}}).getAttribute('content');
@@ -1153,7 +1155,7 @@ var STATIC=[
 ['#btnImp','title','Choose a CSV, JSON or VCF file, or drop it here. Every business in it is added to the list. Recognised columns: name, category, phone, WhatsApp, website, Instagram, Facebook, email, address, latitude, longitude.'],['#impHint',0,'Drop a CSV here or tap the button. Useful columns: name, phone, website, @instagram, address.']
 ];
 function applyStatic(){
-  var pe=$('pEx');if(pe)pe.innerHTML='<span class="exLong">'+esc(T('🌐 See a real example ↗'))+'</span><span class="exShort">'+esc(T('🌐 Real example ↗'))+'</span>';
+  var pe=$('pEx');if(pe)pe.innerHTML='<span class="exLong">'+esc(T('🌐 See example ↗'))+'</span><span class="exShort">'+esc(T('🌐 See example ↗'))+'</span>';
   var pa=$('pAR');if(pa)pa.innerHTML='<span class="arLong">'+esc(T('📱 See it in 3D at your shop'))+'</span><span class="arShort">'+esc(T('📱 See it in 3D'))+'</span>';
   STATIC.forEach(function(r){var el=document.querySelector(r[0]);if(!el)return;var v=T(r[2]);if(r[1])el.setAttribute(r[1],v);else el.textContent=v;});
   if(typeof updPlayBtn==='function')updPlayBtn();
@@ -6596,7 +6598,7 @@ async function publish(){
     var ev=txt.split('\n').map(function(x){try{return JSON.parse(x);}catch(e){return {};}});
     if(!r.ok||ev.some(function(x){return x.type==='error';})||!ev.some(function(x){return x.type==='info';})){throw new Error((ev[0]&&typeof ev[0].error==='string'&&ev[0].error)||'Surge error '+r.status);}
     store('poppage_surge_token',token);
-    mem[key(b)]='https://'+s+'.surge.sh';store(K,JSON.stringify(all()));
+    mem[key(b)]='https://'+s+'.surge.sh';store(K,JSON.stringify(all()));pubNote(key(b),b.name);
     show();try{refreshSend(true);}catch(e){console.error(e);}out.scrollIntoView({block:'nearest'});
   }catch(e){out.textContent='Not published: '+e.message;}
   btn.disabled=false;
@@ -6706,6 +6708,25 @@ function syncStyle(){if(!pvB)return;var st=styleOf(pvB);sel.value=st.t;col.value
 sel.onchange=function(){if(sel.value!=='random')return setStyle({t:sel.value});var any=function(a){return a[Math.floor(Math.random()*a.length)];};setStyle({t:any(THEMES)[0],c:any(PALETTE)});};
 col.onchange=function(){setStyle({c:col.value});};
 var box=document.getElementById('sendBox');btn=document.createElement('button');btn.type='button';btn.className='btn';out=document.createElement('p');out.style.overflowWrap='anywhere';btn.onclick=publish;box.insertBefore(out,box.children[2]);box.insertBefore(btn,out);box.insertBefore(sty,btn);box.insertBefore(tok,btn);box.insertBefore(lab,btn);
+/* Dropdown with every site published from this browser */
+var MK='elx_surge_meta',pmem={};
+function pubMeta(){var m={};try{m=JSON.parse(store(MK)||'{}');}catch(e){}return Object.assign(m,pmem);}
+function pubNote(k,name){var m=pubMeta();m[k]=pmem[k]={n:name,d:Date.now()};store(MK,JSON.stringify(m));pubDraw();}
+function pubDraw(){
+  var el=$('pubList'),es=LANG==='es',links=all(),m=pubMeta(),ks=Object.keys(links).sort(function(a,b){return ((m[b]||{}).d||0)-((m[a]||{}).d||0);});
+  el.hidden=!ks.length;
+  el.querySelector('summary').textContent=(es?'🌐 Webs publicadas':'🌐 Published sites')+' ('+ks.length+')';
+  var ul=el.querySelector('ul');ul.textContent='';
+  ks.forEach(function(k){
+    var u=links[k],info=m[k]||{},li=document.createElement('li'),sp=document.createElement('span'),a=document.createElement('a'),sm=document.createElement('small'),c=document.createElement('button');
+    a.href=u;a.target='_blank';a.rel='noopener';a.textContent=info.n||u.replace(/^https:\/\/|\.surge\.sh$/g,'').replace(/-[a-z0-9]{3,6}$/,'').replace(/-/g,' ');
+    sm.textContent=(info.d?new Date(info.d).toLocaleDateString(es?'es-ES':'en-GB')+' · ':'')+u.replace('https://','');sm.style.display='block';
+    sp.appendChild(a);sp.appendChild(sm);
+    c.type='button';c.textContent=es?'Copiar':'Copy';c.onclick=function(){navigator.clipboard.writeText(u).then(function(){c.textContent='✅';},function(){prompt(es?'Copia el enlace':'Copy the link',u);});};
+    li.appendChild(sp);li.appendChild(c);ul.appendChild(li);
+  });
+}
+pubDraw();$('pubList').querySelector('summary').addEventListener('click',pubDraw);
 /* Real business data from Google Maps, through the Gatit worker (the Google key stays in Cloudflare) */
 var GW='https://git.paniaguai.workers.dev',GK='elx_gdata',gmem={},gpics={},pend={},gtried={};
 function gdata(k){if(gmem[k])return gmem[k];try{return JSON.parse(store(GK)||'{}')[k]||null;}catch(e){return null;}}
