@@ -3475,11 +3475,7 @@ function copyText(t){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Copied to clipboard');},function(){toast('Could not copy');});}
   else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied to clipboard');}catch(e){toast('Could not copy');}ta.remove();}
 }
-function pitch(b,lang){
-  var l=previewLink(b,lang),me=myName(),sg=signOf(lang);
-  if(lang==='es')return (me?'Hola, soy '+me+' 👋 ':'Hola! 👋 ')+'Vi '+b.name+' y he preparado una idea de Web & App para ti. Es una vista previa, sin datos ni pagos. '+l+'\n¿Te gusta cómo se ve en el móvil? Si te agrada, la dejamos lista, de cortesía.\n'+sg;
-  return (me?'Hi, I\u2019m '+me+' 👋 ':'Hi! 👋 ')+'I came across '+b.name+' and put together a Web & App idea for you. It is just a preview, no data or payments. '+l+'\nDo you like how it looks on your phone? If it works for you, we can have it ready, no commitment.\n'+sg;
-}
+function pitch(b,lang){return fillTpl(tplBuild('wa',lang,varIdOf(b)),b,lang,'');}
 $('side').addEventListener('click',function(){});
 /* ===== Mobile bottom sheet: drag the handle (or the title) to any height ===== */
 var sheetH=null;   // null = CSS default (60% of the screen)
@@ -4859,34 +4855,21 @@ function sectOf(b){
   for(var i=0;i<GROUPS.length;i++){if((GROUPS[i].m||[]).indexOf(c.id)>-1)return SECT_G[GROUPS[i].id]||'';}
   return '';
 }
-// Three rotating variants. Each says we saw the business, shows the example and ends with one question.
-var VERB={book:['reserven','book'],appt:['pidan cita','book an appointment'],quote:['pidan presupuesto','ask for a quote'],order:['hagan pedidos','order'],signup:['se apunten','sign up']};
-function tplBuild(ch,lang,id,sect){
-  var es=lang==='es',i=es?0:1,n=SECT[sect]?SECT[sect].n[i]:(es?'contactos':'enquiries'),v=VERB[sect]?VERB[sect][i]:(es?'contacten':'get in touch'),txt,ask;
-  var social=ch==='ig'||ch==='fb',hello=ch==='mail'?'{hello}':ch==='sms'?'{hiS}':'{hi}';
-  if(id==='first'){
-    txt=es?'He visto {name} y creo que puede causar una primera impresión aún mejor en el móvil. Mira este ejemplo.':'I’ve seen {name} and I think it could make an even better first impression on phones. Have a look at this example.';
-    ask=es?'¿Te enseño cómo quedaría el tuyo?':'Shall I show you how yours would look?';
-  }else if(id==='easy'){
-    txt=es?'He visto {name} y he pensado en cómo facilitar que tus clientes '+v+' en un solo toque. Mira este ejemplo.':'I’ve seen {name} and thought about how to help your customers '+v+' in one tap. Have a look at this example.';
-    ask=es?'¿Quieres ver una versión para tu negocio?':'Would you like to see a version for your business?';
-  }else if(social){
-    txt=es?'He visto {name} y tengo una idea de web para ti. Así se vería en un negocio como el tuyo.':'I’ve seen {name} and I have a website idea for you. This is how it could look for a business like yours.';
-    ask=es?'¿Te gusta la idea?':'Do you like the idea?';
-  }else if(ch==='sms'){
-    txt=es?'He visto {name} y tengo una idea de web para ti. Mírala aquí':'I’ve seen {name} and I have a website idea for you. See it here';
-    ask=es?'¿Te preparo la tuya?':'Shall I prepare yours?';
-  }else{
-    txt=es?'He visto {name} y he pensado en cómo conseguir más '+n+' desde el móvil. '+(ch==='mail'?'Te dejo un ejemplo solo para mirar, sin datos ni pagos.':'Este es un ejemplo para un negocio como el tuyo.'):'I’ve seen {name} and thought about how to get more '+n+' from phones. '+(ch==='mail'?'Here’s an example just to look at, no data or payments.':'Here’s an example for a business like yours.');
-    ask=ch==='mail'?(es?'¿Te preparo una muestra personalizada, de cortesía?':'Shall I prepare a personalised sample for you, free of charge?'):(es?'¿Te preparo una muestra personalizada?':'Shall I prepare a personalised sample for you?');
-  }
-  if(ch==='sms')return hello+' '+txt+' {example} '+ask+' {sign}';
-  if(ch==='mail'){
-    if(id!=='contacts')txt+=es?' Es solo para mirar, sin datos ni pagos.':' It’s just to look at, no data or payments.';
-    return (es?'Asunto: Una idea para {name}':'Subject: An idea for {name}')+'\n\n'+hello+'\n\n'+txt+'\n{example}\n\n'+ask+(es?' Basta con responder a este correo.':' Just reply to this email.')+'\n{sign}';
-  }
-  return hello+' 👋\n'+txt+'\n{example}\n\n'+ask+(social?' 🙂':'')+'\n{sign}';
+// Three rotating variants (A, B, C). Same greeting, closing and signature; only the opening line changes.
+var FIRST_PUB={
+ es:{contacts:'He preparado, de cortesía, esta web de ejemplo para {name}:',first:'He visto {name} y he preparado, de cortesía, esta web de ejemplo:',easy:'Esta es una web de ejemplo para {name}, hecha de cortesía:'},
+ en:{contacts:'I’ve prepared this sample website for {name}, as a courtesy:',first:'I saw {name} and, as a courtesy, prepared this sample website:',easy:'Here is a sample website for {name}, made as a courtesy:'}};
+var FIRST_EX={
+ es:{contacts:'Para {name}, este es un ejemplo de web de un negocio como el tuyo:',first:'He visto {name} y quiero enseñarte este ejemplo de web de un negocio como el tuyo:',easy:'Así podría verse la web de {name}. Este es el ejemplo de un negocio parecido:'},
+ en:{contacts:'For {name}, here is a sample website from a business like yours:',first:'I saw {name} and wanted to show you this sample website from a business like yours:',easy:'This is how a website for {name} could look. Here is the example of a similar business:'}};
+function firstMsg(set,ch,lang,id,tag){
+  var es=lang==='es',mail=ch==='mail',sms=ch==='sms',txt=set[es?'es':'en'][id]||set[es?'es':'en'].contacts;
+  var hello=mail?'{hello}':sms?'{hiS}':'{hi} 👋';
+  var close=es?'Si te gusta la idea, '+(mail?'responde':'contesta')+' «sí» y vemos los próximos pasos.':'If you like the idea, reply “yes” and we’ll go over the next steps.';
+  if(sms)return hello+' '+txt+' '+tag+' '+close+' {sign}';
+  return (mail?(es?'Asunto: Web de ejemplo para {name}':'Subject: Sample website for {name}')+'\n\n'+hello+'\n\n':hello+'\n')+txt+'\n'+tag+'\n\n'+close+'\n{sign}';
 }
+function tplBuild(ch,lang,id){return firstMsg(FIRST_EX,ch,lang,id,'{example}');}
 var TPL_DEF={};
 CHANNELS.forEach(function(ch){TPL_DEF[ch]={es:tplBuild(ch,'es','contacts'),en:tplBuild(ch,'en','contacts')};});
 function varHash(x){var h=5381;x=String(x||'');for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h;}
@@ -6626,6 +6609,7 @@ var oldFill=fillTpl;fillTpl=function(t,b,lang,found){
 var oldPitch=pitch;pitch=function(b,l){return oldPitch(b,l).replace(previewLink(b,l),msgUrl(b,l));};
 /* Published page: it is already theirs, so no sector example, no questions, no requests. Templates you edited yourself are not touched. */
 function pubTpl(ch,lang,kind,id){
+  if(kind==='first')return firstMsg(FIRST_PUB,ch,lang,id,'{link}');
   var es=lang==='es',mail=ch==='mail',sms=ch==='sms',close,txt,subj;
   var hello=mail?'{hello}':sms?'{hiS}':'{hi} 👋';
   if(kind==='yes'){
