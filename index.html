@@ -8389,6 +8389,58 @@ async function genericPage(b,l){
   +'<section class="where">'+(b.addr?'<p>📍 '+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon))+'&output=embed"></iframe></section>'
   +'</main><nav class="dock">'+(wa?'<a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" style="background:#137a41;color:#fff">💬 WhatsApp</a>':'')+(tel?'<a href="tel:'+esc(tel)+'">📞 '+t('Llamar','Call')+'</a>':'')+'<a href="'+esc(gMapsUrl(b))+'" target="_blank" rel="noopener">📍 '+t('Cómo llegar','Find us')+'</a></nav><footer class="foot">'+''+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a id="want" target="_blank" rel="noopener" href="https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t('¡Hola! Quiero una web como esta: ','Hi! I want a website like this: ')+b.name)+'" style="display:block;max-width:340px;margin:14px auto;padding:14px 18px;background:#2bff8a;color:#06121f;border:2px solid #06121f;border-radius:10px;box-shadow:4px 4px 0 #06121f;font:800 17px system-ui,sans-serif;text-decoration:none;text-shadow:none">💬 '+t('Quiero una web como esta','I want a website like this')+'</a></p><p style="margin:18px auto 0;padding:0 20px;font-size:11px;line-height:1.4;opacity:.65">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</p><script>(function(){var a=document.getElementById("want");if(/^https?:/.test(location.protocol))a.href+=encodeURIComponent("\\n"+location.origin+location.pathname);if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))a.removeAttribute("target");else a.href=a.href.replace(/wa\\.me\\/(\\d+)\\?/,"web.whatsapp.com/send?phone=$1&")})()<\/script></footer></body></html>';
 }
+/* The generic design's elements (buttons, highlights, services, hours, gallery, reviews, map, bottom bar), added to every Gatit design.
+   In the browser each one takes the design's colours, fonts and button shape, and steps aside if the design already shows it. */
+function elxExtrasRun(){
+  var D=document,X=D.getElementById('elx-x'),dock=D.getElementById('elx-dock');if(!X)return;
+  function rgb(c){var m=String(c).match(/[\d.]+/g);return m&&(m.length<4||+m[3]>.6)?m.slice(0,3).map(Number):null;}
+  var cta=D.querySelector('a.xmain')||[].filter.call(D.querySelectorAll('a[href*="wa.me"],button.btn,a.btn,a.b,.cta a'),function(a){return !X.contains(a)&&!(dock&&dock.contains(a))&&rgb(getComputedStyle(a).backgroundColor);})[0];
+  var vars=function(k,v){X.style.setProperty(k,v);if(dock)dock.style.setProperty(k,v);};
+  if(cta){var s=getComputedStyle(cta);if(rgb(s.backgroundColor)){vars('--a',s.backgroundColor);vars('--on',s.color);}vars('--r',s.borderRadius);}
+  var h=[].filter.call(D.querySelectorAll('h2,h1'),function(e){return !X.contains(e);})[0];if(h)vars('--hf',getComputedStyle(h).fontFamily);
+  /* text colour must read well on the page behind the block */
+  var el=X.parentNode,bg=null;while(el&&el.nodeType===1&&!(bg=rgb(getComputedStyle(el).backgroundColor)))el=el.parentNode;
+  bg=bg||[255,255,255];var light=(bg[0]*299+bg[1]*587+bg[2]*114)/1000>140;
+  X.style.background='rgb('+bg.join(',')+')';X.style.color=light?'#1c1620':'#f7f4f8';
+  var norm=function(t){return String(t).replace(/\s+/g,' ').trim().toLowerCase();};
+  var rest=D.body.cloneNode(true);[].forEach.call(rest.querySelectorAll('#elx-x,#elx-dock,script,style'),function(e){e.remove();});rest=norm(rest.textContent);
+  [].forEach.call(X.querySelectorAll('[data-probe]'),function(e){var p=norm(e.getAttribute('data-probe'));if(p&&rest.indexOf(p)>-1)e.remove();});
+  if(!dock)return;
+  var has=[].some.call(D.body.querySelectorAll('*'),function(e){if(dock.contains(e)||e===dock)return false;var c=getComputedStyle(e);return (c.position==='fixed'||c.position==='sticky')&&parseInt(c.bottom,10)<=40&&e.offsetHeight>30&&e.offsetHeight<160;});
+  if(has)dock.remove();else D.body.style.paddingBottom=(dock.offsetHeight+8)+'px';
+}
+function elxExtras(html,o){
+  var es=o.es,t=function(a,e){return es?a:e;};
+  var btn=function(k,u,x){return u?'<a class="ex-btn" href="'+esc(u)+'" target="_blank" rel="noopener"><i style="background:'+BTN_ICONS[k][0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+BTN_ICONS[k][1]+'</svg></i><span>'+x+'</span></a>':'';};
+  var sec=function(title,inner,probe,note){return '<div class="ex-sec"'+(probe?' data-probe="'+esc(probe)+'"':'')+'><h2>'+title+'</h2>'+(note?'<small>'+note+'</small>':'')+inner+'</div>';};
+  var list=function(items){return '<ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';};
+  var out='<div class="ex-actions">'+btn('wa',o.wa&&'https://wa.me/'+o.wa,'WhatsApp')+btn('call',o.tel&&'tel:'+o.tel,t('Llamar','Call'))+btn('mail',o.mail&&'mailto:'+o.mail,'Email')+btn('pin',o.maps,t('Cómo llegar','Find us'))+btn('ig',o.ig,'Instagram')+btn('web',o.web,t('Web','Website'))+'</div>';
+  if(o.extras.length)out+=sec(t('Destacados','Highlights'),list(o.extras),o.extras[0]);
+  if(o.services.length)out+=sec(t('Qué ofrecemos','What we offer'),list(o.services),o.services[0].split(/\s+[-–—]\s+/)[0]);
+  if(o.reviews.length)out+=sec(t('Lo que dicen los clientes','What customers say'),o.reviews.map(function(r){return '<blockquote>'+esc(r)+'</blockquote>';}).join(''),o.reviews[0].slice(0,40),t('Reseñas de Google','Google reviews'));
+  var rest=o.photos.slice(1).filter(function(p){return html.indexOf(p)<0&&html.indexOf(esc(p))<0;});
+  if(rest.length)out+=sec(t('Galería','Gallery'),'<div class="ex-gal">'+rest.map(function(p){return '<img src="'+esc(p)+'" alt="">';}).join('')+'</div>');
+  if(o.hours.length)out+=sec('🕒 '+t('Horario','Opening hours'),list(o.hours),o.hours[0]);
+  out+='<div class="ex-sec">'+(o.addr?'<p>📍 '+esc(o.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(o.query)+'&output=embed"></iframe></div>';
+  var dock='<nav id="elx-dock">'+(o.wa?'<a href="https://wa.me/'+esc(o.wa)+'" target="_blank" rel="noopener">💬 WhatsApp</a>':'')+(o.tel?'<a href="tel:'+esc(o.tel)+'">📞 '+t('Llamar','Call')+'</a>':'')+'<a href="'+esc(o.maps)+'" target="_blank" rel="noopener">📍 '+t('Cómo llegar','Find us')+'</a></nav>';
+  var a=o.color,n=parseInt(a.slice(1),16),on=((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>140?'#111':'#fff';
+  var v='--a:'+a+';--on:'+on+';--r:14px';
+  var css='<style>.xsoc{flex-wrap:wrap}#elx-x,#elx-dock{box-sizing:border-box;clear:both;width:100%;font-family:inherit}#elx-x *,#elx-dock *{box-sizing:border-box}#elx-x{padding:28px max(18px,calc((100% - 720px)/2));text-align:center;line-height:1.5;position:relative;z-index:1}'
+   +'#elx-x .ex-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#elx-x .ex-btn{display:flex;align-items:center;gap:10px;margin:0;padding:11px 14px;background:transparent;color:inherit;border:2px solid var(--a);border-radius:var(--r);font-weight:700;text-decoration:none;box-shadow:none}'
+   +'#elx-x .ex-btn i{display:flex;flex:none;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center}#elx-x .ex-btn svg{width:17px;height:17px;fill:#fff}'
+   +'#elx-x .ex-sec{display:block;margin:30px 0 0;padding:0;background:none;border:0;color:inherit}#elx-x h2{font-family:var(--hf,inherit);font-size:1.45rem;line-height:1.2;margin:0 0 10px;padding:0;color:inherit;background:none;border:0;text-align:center;transform:none}#elx-x h2::before,#elx-x h2::after,#elx-x li::before,#elx-x li::after{content:none}'
+   +'#elx-x small{display:block;opacity:.7;margin:0 0 8px}#elx-x ul{list-style:none;margin:0;padding:0;display:block}#elx-x li{display:block;margin:0;padding:11px 6px;border:0;border-bottom:1px solid rgba(128,128,128,.35);background:none;color:inherit}'
+   +'#elx-x blockquote{margin:0 0 10px;padding:16px;border:2px solid var(--a);border-radius:min(var(--r),22px);background:none;color:inherit;font-style:normal}#elx-x p{margin:0 0 10px;color:inherit}'
+   +'#elx-x .ex-gal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#elx-x .ex-gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:min(var(--r),22px)}#elx-x iframe{display:block;width:100%;height:240px;border:0;border-radius:min(var(--r),22px)}'
+   +'#elx-dock{display:flex;gap:8px;position:fixed;left:0;bottom:0;z-index:50;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(20,16,26,.92);margin:0}#elx-dock a{flex:1;display:block;margin:0;padding:12px 4px;border-radius:var(--r);background:var(--a);color:var(--on);font:700 14px/1.2 system-ui,sans-serif;text-align:center;text-decoration:none;white-space:nowrap}</style>';
+  var block=css+'<div id="elx-x" style="'+v+'">'+out+'</div>';
+  var f=html.lastIndexOf('<footer'),m=html.lastIndexOf('</main>'),end=html.lastIndexOf('</body>');
+  var at=f>-1&&f>m?f:end;
+  var tail=dock.replace('<nav id="elx-dock"','<nav id="elx-dock" style="'+v+'"')+'<script>('+elxExtrasRun.toString()+')();<\/script>';
+  html=html.slice(0,at)+block+html.slice(at);
+  end=html.lastIndexOf('</body>');
+  return html.slice(0,end)+tail+html.slice(end);
+}
 async function gatitPage(b,l){
   var es=l==='es',c=catOf(b),st=pickOf(b);
   var k=key(b)+'|'+l,g=isPro()?gdata(k):null,gp=g?await gphotos(k,g):[];
@@ -8398,15 +8450,17 @@ async function gatitPage(b,l){
   if(!wa&&g&&/^\+?34[67]\d{8}$/.test(tel))wa=tel.replace('+','');
   var ig=igHandleOf(b),fb=fbOf(b),web=b.web?siteUrl(b.web):'';
   var extras=(b.extra||[]).map(function(x){return EXTRA_LAB[x]?EXTRA_LAB[x][es?0:1]:'';}).filter(Boolean);
-  var svcs=((br&&br.s)||[]).filter(function(x){return !JUNK_SVC.test(String(x).trim());}).slice(0,8).concat(extras);
+  var svcs=((br&&br.s)||[]).filter(function(x){return !JUNK_SVC.test(String(x).trim());}).slice(0,8);
   var rows=parseHours(b.hours,l),hours=rows?rows.map(function(r){return r[0]+': '+r[1];}):String(b.hours||'').split(/;\s*/).filter(Boolean);
   var one=function(x){return String(x||'').replace(/\s+/g,' ').trim();};
   var revs=((g&&g.reviews)||[]).slice(0,4).map(function(r){var t=one(r.text);return t?(t.length>260?t.slice(0,257)+'…':t)+' — '+one(r.author):'';}).filter(Boolean);
   var G=elxGatit(),type=gatitType(b)||c.id,color=st.c||(G.types[type]?G.types[type].color:'#1a73e8');
   shot={c:color,img:ph[0]||''};
-  var html=G.page({lang:es?'es':'en',name:one(b.name),bio:(g&&g.bio)||b.desc||'',services:svcs.map(one).join('\n'),hours:hours.map(one).join('\n'),
+  var html=G.page({lang:es?'es':'en',name:one(b.name),bio:(g&&g.bio)||b.desc||'',services:svcs.concat(extras).map(one).join('\n'),hours:hours.map(one).join('\n'),
     tel:tel,wa:wa||'',addr:one(b.addr),maps:gMapsUrl(b),rating:g&&g.rating?g.rating+(g.count?' · '+g.count:''):'',reviews:revs.join('\n'),
     color:color,tpl:'original',btype:type,web:/^https?:\/\//i.test(web)?web:'',ig:ig?'https://www.instagram.com/'+ig+'/':'',fb:fb,lookx:'',more:'',gsrc:'',photos:ph});
+  html=elxExtras(html,{es:es,color:color,wa:wa||'',tel:tel,mail:emailOf(b),maps:gMapsUrl(b),ig:ig?'https://www.instagram.com/'+ig+'/':'',web:/^https?:\/\//i.test(web)?web:fb,addr:one(b.addr),query:b.name+' '+(b.addr||b.lat+','+b.lon),
+    extras:extras,services:svcs.map(one),reviews:revs,hours:hours.map(one),photos:ph});
   return html.replace(/<meta name="description"[^>]*>/i,'').replace('<head>','<head><meta name="robots" content="noindex,nofollow">');
 }
 /* The picture WhatsApp shows with the link: first photo (or the style colour) with the business name */
