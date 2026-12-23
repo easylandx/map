@@ -3128,12 +3128,17 @@ function gEnrich(b){
    2) otherwise DuckDuckGo results, read through the free r.jina.ai page reader. Results are cached in this browser. */
 (function(){var X={'💬 Copy message and open Facebook':'💬 Copiar mensaje y abrir Facebook','No Facebook page known for this business. The message will be copied so you can paste it in their chat.':'No hay página de Facebook conocida. El mensaje se copiará para pegarlo en su chat.','Email: {0}':'Email: {0}','No email known: the email app opens without a recipient.':'No hay email conocido: el correo se abre sin destinatario.','No email known. Add the recipient in your email app.':'No hay email conocido. Añade el destinatario en tu app de correo.','Email us':'Escríbenos','Facebook':'Facebook','Possible website':'Posible web','Verify before contacting':'verifícalo antes de contactar','No website found on the web':'No se encontró web en internet','Search on Google':'Buscar en Google','🔎 Find data':'🔎 Buscar datos','Found (website, email or social): {0} of {1}':'Encontrados (web, email o redes): {0} de {1}','Instagram (found on the web)':'Instagram (encontrado en la web)','Facebook (found on the web)':'Facebook (encontrado en la web)','WhatsApp (found on the web)':'WhatsApp (encontrado en la web)','Finding details {0} of {1}':'Buscando datos {0} de {1}','Tap to stop':'Toca para detener','Stopped. Found: {0}':'Detenido. Encontrados: {0}','Found (website or email): {0} of {1}':'Encontrados (web o email): {0} de {1}','Email (found on the web)':'Email (encontrado en la web)','Nothing to search here.':'Nada que buscar aquí.'};Object.keys(X).forEach(function(k){if(ES[k]==null)ES[k]=X[k];});})();
 STATIC.push(['#btnFind',0,'🔎 Find data']);
+/* Directories, aggregators and social networks: never offered as the official website. Edit these lists to add more. */
+var WEB_BLOCK=['facebook','instagram','tiktok','twitter','x','linkedin','youtube','pinterest','tripadvisor','yelp','foursquare','google','goo','bing','duckduckgo','wikipedia','paginasamarillas','infobel','cylex','europages','guiaempresas','einforma','axesor','infoempresa','telefonos','11870','opentable','thefork','eltenedor','booksy','treatwell','fresha','doctoralia','wallapop','milanuncios','idealista','fotocasa','airbnb','booking','expedia','trustpilot','mapquest','waze','apple','openstreetmap','yellowpages','pagesjaunes','linktr','linktree','beacons','wa','whatsapp','tumblr','blogspot','wordpress','tiendanube','todoexpertos','habitissimo','dondeir','cybo','nicelocal','streetdir','hotfrog','brownbook','tupalo','vymaps','restaurantguru','menupix','sluurpy','unilocal','madridalacarta','tuugo','yably','opendi','misterwhat','top-rated','starofservice','cronoshare','kompass','empresite','citiservi','firmania','yalwa','vulka','qdq','glovoapp','justeat','ubereats'];
+var WEB_BLOCK_PATHS=['tavily.com/knowledge'];
+var GBLOCK=new RegExp('(^|\\.)('+WEB_BLOCK.join('|')+')\\.[a-z.]+$','i');
+function badWeb(u){var l=String(u||'').toLowerCase();return GBLOCK.test(hostOf(u))||WEB_BLOCK_PATHS.some(function(x){return l.indexOf(x)>-1;});}
 var GUESS={};try{GUESS=JSON.parse(store('elx_guess5')||'null');if(!GUESS){GUESS=JSON.parse(store('elx_guess4')||'{}')||{};Object.keys(GUESS).forEach(function(k){if(!GUESS[k]||!GUESS[k].u)delete GUESS[k];});}}catch(e){GUESS={};}   // old "not found" results are searched again
+Object.keys(GUESS).forEach(function(k){if(GUESS[k]&&GUESS[k].u&&badWeb(GUESS[k].u))delete GUESS[k];});
 function saveGuess(){try{store('elx_guess5',JSON.stringify(GUESS));}catch(e){}}
 function guessLine(b){var g=b.guess;if(!g)return '';var parts=[];if(g.u&&b.status!=='web')parts.push('🔎 '+hostOf(g.u));if(g.e&&!b.email)parts.push('✉️ '+g.e);if(g.wa&&!hasWa(b))parts.push('💬');if(g.ig)parts.push('📸');if(g.fb)parts.push('👍');return parts.length?'<small style="color:var(--teal);font-weight:700">'+esc(parts.join(' · '))+'</small>':'';}
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return String(u||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0];}}
-var GBLOCK=/(^|\.)(facebook|instagram|tiktok|twitter|x|linkedin|youtube|pinterest|tripadvisor|yelp|foursquare|google|goo|bing|duckduckgo|wikipedia|paginasamarillas|infobel|cylex|europages|guiaempresas|einforma|axesor|infoempresa|telefonos|11870|opentable|thefork|eltenedor|booksy|treatwell|fresha|doctoralia|wallapop|milanuncios|idealista|fotocasa|airbnb|booking|expedia|trustpilot|mapquest|waze|apple|openstreetmap|yellowpages|pagesjaunes|linktr|linktree|beacons|wa|whatsapp|tumblr|blogspot|wordpress|tiendanube|todoexpertos|habitissimo|dondeir|cybo|nicelocal|streetdir|hotfrog|brownbook|tupalo|vymaps|restaurantguru|menupix|sluurpy)\.[a-z.]+$/i;
-function nameTokens(n){return String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(function(w){return w.length>2&&!/^(the|and|los|las|del|que|por|con|para|spa|slc|sl)$/.test(w);});}
+function nameTokens(n){return String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(function(w){return w.length>2&&!/^(the|and|los|las|del|que|por|con|para|spa|slc|sl|slu|sau|sa|scp)$/.test(w);});}
 // Does the host / handle text h contain the name word w as a whole word (optionally with generic words like "madrid" or "studio")?
 // "premier" must NOT match "premierleague": a short name inside a longer unrelated word is a wrong match.
 var GENW=/^(?:the|el|la|los|las|madrid|spain|espana|es|estetica|beauty|salon|peluqueria|barberia|barber|clinica|clinic|studio|estudio|centro|center|spa|nails|unas|hair|official|oficial|shop|tienda|group|grupo|[0-9]+)+$/;
@@ -3146,7 +3151,7 @@ function nameHit(h,w){
   return (pre===''||GENW.test(pre))&&(post===''||GENW.test(post));
 }
 function scoreHit(b,r){
-  var host=hostOf(r.u);if(GBLOCK.test(host))return 0;
+  var host=hostOf(r.u);if(badWeb(r.u))return 0;
   var toks=nameTokens(b.name);if(!toks.length)return 0;
   var hn=normName(host.split('.')[0]),all=normName(b.name),hay=normName((r.t||'')+' '+(r.s||'')),sc=0;
   var strong=all.length>3&&(nameHit(hn,all)||(hn.length>4&&all.indexOf(hn)===0));
@@ -3154,7 +3159,7 @@ function scoreHit(b,r){
   if(strong)sc+=3;
   var inHost=toks.filter(function(w){return nameHit(hn,w);}).length,inTxt=toks.filter(function(w){return hay.indexOf(w)>-1;}).length;
   sc+=inHost/toks.length*2+inTxt/toks.length;
-  var city=String(b.addr||'').split(',').pop().trim();if(city.length>2&&hay.indexOf(normName(city))>-1)sc+=0.5;
+  var city=String(b.addr||$('qWhere').value||'').split(',').pop().replace(/\d+/g,'').trim();if(city.length>2&&hay.indexOf(normName(city))>-1)sc+=0.5;
   return sc;
 }
 function webQuery(b){var city=String(b.addr||'').split(',').pop().trim(),w=$('qWhere').value.trim();return '"'+b.name+'" '+(city||w||'')+' web oficial';}
@@ -3230,12 +3235,32 @@ function searchSocial(b,needIg,needFb){
   },function(){return {};});
 }
 // Website search: Tavily through our Worker (the key stays there), free DuckDuckGo reader as a backup. An empty answer counts as a failure.
-var webAsked={};
+var webAsked={},WEB_TTL=30*864e5,WEB_MAX=100;   // Tavily answers are kept 30 days to save credits
+function webCacheRead(){try{return JSON.parse(store('elx_webq1')||'{}')||{};}catch(e){return {};}}
+function webCacheKey(q){return String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function webCacheSave(k,list){
+  var c=webCacheRead();c[k]=[Date.now(),list.map(function(x){return {u:x.u,t:String(x.t||'').slice(0,120),s:String(x.s||'').slice(0,200)};})];
+  Object.keys(c).sort(function(a,b){return c[b][0]-c[a][0];}).slice(WEB_MAX).forEach(function(x){delete c[x];});
+  store('elx_webq1',JSON.stringify(c));
+}
+/* Other places where the business shows up (social networks and directories): links for the user, never its website */
+function pickAlso(b,list){
+  var toks=nameTokens(b.name),seen={},out=[];if(!toks.length)return out;
+  (list||[]).forEach(function(r){
+    var h=hostOf(r.u),hay=normName((r.t||'')+' '+r.u);
+    if(out.length>=6||seen[h]||!/^https?:\/\//i.test(r.u)||!badWeb(r.u)||/(^|\.)(google|goo|bing|duckduckgo|wikipedia|wa|whatsapp|tavily)\./i.test(h))return;
+    if(!toks.every(function(w){return hay.indexOf(w)>-1;}))return;
+    seen[h]=1;out.push(r.u);
+  });
+  return out;
+}
 function searchWeb(q){
   if(webAsked[q])return webAsked[q];
+  var ck=webCacheKey(q),hit=webCacheRead()[ck];
+  if(hit&&Date.now()-hit[0]<WEB_TTL)return Promise.resolve(hit[1]);
   var full=function(l){if(!l||!l.length)throw new Error('empty');return l;};
   return webAsked[q]=fetch('https://map.paniaguai.workers.dev/api/find-web?q='+encodeURIComponent(q))
-    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){return full(j.results);})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){var l=full(j.results);webCacheSave(ck,l);return l;})
     .catch(function(){return searchDDG(q).then(full);})
     .catch(function(e){delete webAsked[q];throw e;});
 }
@@ -3245,11 +3270,12 @@ function guessWeb(b,force){
   var key=b.id,hasSite=!!(b.web||b.status==='web');
   if(!force&&GUESS[key]!==undefined){var g=GUESS[key];b.guess=g||0;return Promise.resolve(false);}
   if(b.guess&&!force)return Promise.resolve(false);
-  var failed=false,pw;
+  var failed=false,pw,also=[];
   if(hasSite)pw=Promise.resolve(null);
   else{
     var q=webQuery(b),ps=searchWeb(q);
     pw=ps.then(function(list){
+      also=pickAlso(b,list);
       var best=null,bs=0;
       list.forEach(function(r){var sc=scoreHit(b,r);if(sc>bs){bs=sc;best=r;}});
       if(best&&bs>=1.6){var m=best.u.match(/^(https?:\/\/[^\/]+)/i);return{u:m?m[1]:best.u,t:String(best.t||'').slice(0,70),sc:+bs.toFixed(1)};}
@@ -3270,7 +3296,8 @@ function guessWeb(b,force){
       var nIg=!o.ig&&!haveIg,nFb=!o.fb&&!haveFb;
       return (nIg||nFb?searchSocial(b,nIg,nFb):Promise.resolve({})).then(function(sc){
         if(sc.ig)o.ig=sc.ig;if(sc.fb)o.fb=sc.fb;
-        b.guess=(o.u||o.e||o.ig||o.fb||o.wa)?o:0;
+        if(also.length)o.also=also;
+        b.guess=(o.u||o.e||o.ig||o.fb||o.wa||o.also)?o:0;
         GUESS[key]=b.guess;saveGuess();
         if(b.guess&&(b.guess.u||b.guess.ig)&&b.brand===null){b.brand=undefined;enrichBrand(b).then(function(){if(pvB===b&&!$('mPrev').hidden){brandNote(b);setBrandTheme(brandOf(b));applyBrandTheme();buildThemes();renderFrame();}});}
         return true;
@@ -6816,9 +6843,32 @@ function webLine(b){
   var es=LANG==='es',t=function(a,e){return es?a:e;},d=isPro()?gdata(key(b)+'|'+LANG):null,sure=(d&&d.website)||b.web,u=sure||(b.guess&&b.guess.u);
   var a=function(h,x){return '<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(x)+'</a>';};
   var look=a('https://www.google.com/search?q='+encodeURIComponent(b.name+' '+(b.addr||'')),t('Comprobar en Google','Check on Google'));
-  if(u&&/^https?:\/\//i.test(siteUrl(u)))wst.innerHTML=(sure?'🌐 '+t('Tiene web: ','Has a website: '):'🔎 '+t('Posible web (sin confirmar): ','Possible website (unconfirmed): '))+a(siteUrl(u),hostOf(siteUrl(u)));
+  if(u&&/^https?:\/\//i.test(siteUrl(u)))wst.innerHTML=(sure?'🌐 '+t('Tiene web: ','Has a website: '):'🔎 '+t('Candidato a confirmar: ','Candidate to confirm: '))+a(siteUrl(u),hostOf(siteUrl(u)))+(sure?'':'<span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" data-web="yes" style="font-size:16px">✅ '+t('Es su web','That is their website')+'</button><button type="button" class="btn" data-web="no" style="font-size:16px">✖ '+t('No es','Not theirs')+'</button></span>');
   else if(wbusy[b.id])wst.textContent=t('Comprobando si tiene web…','Checking for a website…');
-  else wst.innerHTML=(b.guess===undefined?'⚠️ '+t('No se ha podido comprobar la web. ','Could not check for a website. '):'🚫 '+t('No se ha encontrado web. ','No website found. '))+look;
+  else wst.innerHTML=(b.guess===undefined?'⚠️ '+t('No se ha podido comprobar la web. ','Could not check for a website. '):'🚫 '+t('No se ha encontrado web propia. ','No website of their own found. '))+look;
+  wst.innerHTML+=alsoLine(b);
+}
+wst.onclick=function(e){
+  var soc=e.target.getAttribute&&e.target.getAttribute('data-soc');
+  if(soc&&pvB){var r=cfNormalize(soc,e.target.getAttribute('data-u'));if(r.ok){(OVR[pvB.id]||(OVR[pvB.id]={}))[soc]=r.v;saveOvr();cfApply(pvB,soc,r.v);cfFill(pvB);renderList();renderFrame();}return;}
+  var k=e.target.getAttribute&&e.target.getAttribute('data-web'),b=pvB;if(!k||!b||!b.guess||!b.guess.u)return;
+  var val=k==='yes'?siteUrl(b.guess.u):'';
+  (OVR[b.id]||(OVR[b.id]={})).web=val;saveOvr();cfApply(b,'web',val);
+  if(!val){GUESS[b.id]=b.guess;saveGuess();}
+  cfFill(b);renderList();renderFrame();
+};
+function alsoLine(b){
+  var es=LANG==='es',hit=webCacheRead()[webCacheKey(webQuery(b))],list=(b.guess&&b.guess.also)||pickAlso(b,hit&&hit[1]),g=b.guess||{},html='';
+  [['ig','Instagram',/instagram\.com/i],['fb','Facebook',/facebook\.com/i]].forEach(function(n){
+    var k=n[0],mine=b[k]||(n[2].test(b.social||'')?b.social:''),u=mine||g[k];
+    if(!u)list.some(function(x){var f=extractSocial(x)[k];if(f)u=f;return !!f;});
+    list=list.filter(function(x){return !n[2].test(x);});
+    if(!u)return;
+    if(k==='ig'&&!/^https?:/i.test(u))u='https://www.instagram.com/'+String(u).replace(/^@/,'');
+    html+='<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><a href="'+esc(siteUrl(u))+'" target="_blank" rel="noopener">'+(k==='ig'?'📸 ':'👍 ')+n[1]+'</a>'+(mine?'':'<button type="button" class="btn" data-soc="'+k+'" data-u="'+esc(u)+'" style="font-size:16px">✅ '+(es?'Es suyo':'That is theirs')+'</button>')+'</span>';
+  });
+  if(list.length)html+='<span style="display:block;margin-top:6px">'+(es?'También aparece en: ':'Also listed on: ')+list.map(function(x){return '<a href="'+esc(x)+'" target="_blank" rel="noopener">'+esc(hostOf(x))+'</a>';}).join(' · ')+'</span>';
+  return html;
 }
 function webCheck(b){
   if(!wdone[b.id]){wdone[b.id]=wbusy[b.id]=1;
