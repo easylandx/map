@@ -6125,10 +6125,37 @@ function elxRun(C){
   all('input[data-in]').forEach(function(i){i.addEventListener('input',function(){sel[i.getAttribute('data-in')]=i.value;paint();});});
   paint();
 }
-/* "Creado por EasyLandX" + "Quiero una web como esta": the same block on every design proposal */
+/* "Creado por EasyLandX" + "Quiero una web como esta": the same block on every design proposal.
+   It takes each design's own colours, font and button shape. */
+function elxCreditRun(){
+  var D=document,a=D.getElementById('elx-want'),box=D.getElementById('elx-credit');if(!a||!box)return;
+  if(/^https?:/.test(location.protocol))a.href+=encodeURIComponent('\n'+location.origin+location.pathname);
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))a.removeAttribute('target');
+  else a.href=a.href.replace(/wa\.me\/(\d+)\?/,'web.whatsapp.com/send?phone=$1&');
+  function rgb(c){var m=String(c).match(/[\d.]+/g);return m&&(m.length<4||+m[3]>.6)?m.slice(0,3).map(Number):null;}
+  function paint(){
+    var el=box,bg=null;while(el&&el.nodeType===1&&!(bg=rgb(getComputedStyle(el).backgroundColor)))el=el.parentNode;
+    bg=bg||[255,255,255];
+    /* outside a footer: the text must read well on the page behind */
+    if(!box.closest('footer'))box.style.color=(bg[0]*299+bg[1]*587+bg[2]*114)/1000>140?'#1c1620':'#f7f4f8';
+    var list=[].slice.call(D.querySelectorAll('a.xmain,a.btn,button.btn,a.b,.cta a,a[href*="wa.me"]'));
+    for(var i=0;i<list.length;i++){
+      var x=list[i];if(x===a||x.closest('#elx-x,#elx-dock'))continue;
+      var c=getComputedStyle(x),k=rgb(c.backgroundColor);
+      if(!k||Math.abs(k[0]-bg[0])+Math.abs(k[1]-bg[1])+Math.abs(k[2]-bg[2])<90)continue;
+      a.style.background=c.backgroundColor;a.style.borderColor=c.backgroundColor;a.style.color=c.color;
+      a.style.borderRadius=c.borderRadius;a.style.fontFamily=c.fontFamily;break;
+    }
+  }
+  paint();addEventListener('load',paint);
+}
 function elxCredit(name,es){
-  var t=function(a,e){return es?a:e;},b={name:name};
-  return ''+''+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a id="elx-want" target="_blank" rel="noopener" href="https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t('¡Hola! Quiero una web como esta: ','Hi! I want a website like this: ')+b.name)+'" style="display:block;max-width:340px;margin:14px auto;padding:14px 18px;background:#2bff8a;color:#06121f;border:2px solid #06121f;border-radius:10px;box-shadow:4px 4px 0 #06121f;font:800 17px system-ui,sans-serif;text-decoration:none;text-shadow:none">💬 '+t('Quiero una web como esta','I want a website like this')+'</a></p><p style="margin:18px auto 0;padding:0 20px;font-size:11px;line-height:1.4;opacity:.65">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</p><script>(function(){var a=document.getElementById("elx-want");if(/^https?:/.test(location.protocol))a.href+=encodeURIComponent("\\n"+location.origin+location.pathname);if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))a.removeAttribute("target");else a.href=a.href.replace(/wa\\.me\\/(\\d+)\\?/,"web.whatsapp.com/send?phone=$1&")})()<\/script>';
+  var t=function(a,e){return es?a:e;};
+  return '<div id="elx-credit" style="display:block;width:100%;flex-basis:100%;grid-column:1/-1;box-sizing:border-box;text-align:center;padding:18px 16px 4px">'
+    +'<p style="margin:0 0 12px;color:inherit">'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">EasyLandX</a></p>'
+    +'<a id="elx-want" target="_blank" rel="noopener" href="https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t('¡Hola! Quiero una web como esta: ','Hi! I want a website like this: ')+name)+'" style="display:inline-block;margin:0;padding:13px 24px;background:transparent;color:inherit;border:2px solid currentColor;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none">💬 '+t('Quiero una web como esta','I want a website like this')+'</a>'
+    +'<p style="margin:14px 0 0;font-size:11px;line-height:1.4;opacity:.75;color:inherit">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</p></div>'
+    +'<script>('+elxCreditRun.toString()+')();<\/script>';
 }
 function pageHTML(b,t){
   var es=LANG==='es';function L(a,c){return es?a:c;}
@@ -8468,8 +8495,9 @@ async function gatitPage(b,l){
     extras:extras,services:svcs.map(one),reviews:revs,hours:hours.map(one),photos:ph});
   /* drop each design's own short credit, so it is not shown twice */
   html=html.replace(/(\s*·\s*)?<a href="https:\/\/easylandx\.github\.io\/?" target="_blank" rel="noopener">(?:Made by |Designed by )?EasyLandX<\/a>/g,'').replace(/<(small|p)><\/\1>/g,'');
-  var cr='<div style="clear:both;width:100%;box-sizing:border-box;background:#fff;color:#14212b;text-align:center;padding:28px 18px 96px;font:15px/1.5 system-ui,sans-serif">'+elxCredit(one(b.name),es)+'</div>';
-  var at=html.indexOf('<nav id="elx-dock"');if(at<0)at=html.lastIndexOf('</body>');
+  /* inside the design's own footer, so it wears its colours; designs without one get it at the end of the page */
+  var cr=elxCredit(one(b.name),es),at=html.lastIndexOf('</footer>');
+  if(at<0){at=html.indexOf('<nav id="elx-dock"');if(at<0)at=html.lastIndexOf('</body>');cr='<div style="clear:both;padding:0 0 84px">'+cr+'</div>';}
   html=html.slice(0,at)+cr+html.slice(at);
   return html.replace(/<meta name="description"[^>]*>/i,'').replace('<head>','<head><meta name="robots" content="noindex,nofollow">');
 }
