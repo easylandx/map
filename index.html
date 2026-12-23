@@ -6562,6 +6562,7 @@ async function page(b,l){
   var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),st=styleOf(b);
   var k=key(b)+'|'+l,g=isPro()?gdata(k):null,gp=g?await gphotos(k,g):[];
   if(g)b=Object.assign({},b,{name:g.name||b.name,addr:g.address||b.addr,phone:g.phone||b.phone,hours:(g.hours||[]).join('; ')||b.hours,web:g.website||b.web,ig:g.instagram||b.ig,gmaps:g.mapsUrl||b.gmaps});
+  if(!b.web&&b.guess&&b.guess.u)b=Object.assign({},b,{web:b.guess.u});   // website found by the free search
   var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),br=b.brand||null,ph=gp.length?gp:((br&&br.i)||[]).map(function(u){return {src:u};});
   var ig=igHandleOf(b),fb=fbOf(b),mail=emailOf(b),city=String(b.addr||'').indexOf(',')>-1?String(b.addr).split(',').pop().trim():'';
   var about=(g&&g.bio)||b.desc||(cat+(city?' '+t('en','in')+' '+city:''));
@@ -6782,6 +6783,21 @@ var gbox=document.createElement('div');gbox.id='gBox';gbox.style.cssText='margin
 gbox.innerHTML='<label>'+(LANG==='es'?'Datos de Google Maps':'Google Maps data')+'<input type="text" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:4px 0;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d" placeholder="'+(LANG==='es'?'Pega el enlace de Google Maps o nombre y ciudad':'Paste the Google Maps link, or name and city')+'"></label><button type="button" class="btn">📍 '+(LANG==='es'?'Rellenar desde Google':'Fill from Google')+'</button><p role="status" style="overflow-wrap:anywhere;margin:6px 0;font-size:14px"></p>';
 var gin=gbox.querySelector('input'),ggo=gbox.querySelector('button'),gst=gbox.querySelector('p');
 function say(t){gst.textContent=t;}
+/* Free website check (no Google Places credits), shown above the Google button */
+var wst=document.createElement('p'),wdone={},wbusy={};wst.style.cssText='overflow-wrap:anywhere;margin:6px 0;font-size:14px';gbox.insertBefore(wst,gbox.firstChild);
+function webLine(b){
+  var es=LANG==='es',t=function(a,e){return es?a:e;},d=isPro()?gdata(key(b)+'|'+LANG):null,sure=(d&&d.website)||b.web,u=sure||(b.guess&&b.guess.u);
+  var a=function(h,x){return '<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(x)+'</a>';};
+  var look=a('https://www.google.com/search?q='+encodeURIComponent(b.name+' '+(b.addr||'')),t('Comprobar en Google','Check on Google'));
+  if(u&&/^https?:\/\//i.test(siteUrl(u)))wst.innerHTML=(sure?'🌐 '+t('Tiene web: ','Has a website: '):'🔎 '+t('Posible web (sin confirmar): ','Possible website (unconfirmed): '))+a(siteUrl(u),hostOf(siteUrl(u)));
+  else if(wbusy[b.id])wst.textContent=t('Comprobando si tiene web…','Checking for a website…');
+  else wst.innerHTML=(b.guess===undefined?'⚠️ '+t('No se ha podido comprobar la web. ','Could not check for a website. '):'🚫 '+t('No se ha encontrado web. ','No website found. '))+look;
+}
+function webCheck(b){
+  if(!wdone[b.id]){wdone[b.id]=wbusy[b.id]=1;
+    guessWeb(b).catch(function(){}).then(function(){delete wbusy[b.id];if(pvB!==b||$('mPrev').hidden)return;if(!box.contains(document.activeElement))cfFill(b);renderFrame();});}
+  webLine(b);
+}
 function found(d){var es=LANG==='es';return '✅ '+d.name+' · '+d.address+' · '+(d.photos||[]).length+(es?' fotos, ':' photos, ')+(d.reviews||[]).length+(es?' reseñas':' reviews');}
 function gload(b,q,manual){
   var l=LANG,k=key(b)+'|'+l,es=l==='es',mine=function(){return pvB&&key(pvB)===key(b);};
@@ -6806,6 +6822,7 @@ box.insertBefore(gbox,sty);
 var gLast=null,prevSend=refreshSend;refreshSend=function(f){
   prevSend(f);
   if(!pvB||pvB.id==='shared'||box.hidden)return;
+  webCheck(pvB);
   var k=key(pvB)+'|'+LANG;if(k===gLast)return;gLast=k;
   gin.value=pvB.gmaps||'';var d=gdata(k);ggo.disabled=!!pend[k];
   say(d&&isPro()?found(d):'');
