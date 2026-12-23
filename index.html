@@ -8322,25 +8322,78 @@ header{padding:26px 22px 8px}h1{font-size:2.1rem;margin:0 0 8px;color:${ink};ove
 .hero{aspect-ratio:3/2}.actions{padding:14px 22px}.btn{background:${a};color:${fg};border-radius:99px}
 section{padding:6px 22px}h2{font-size:1.1rem;color:${ink}}li{padding:12px;margin:8px 0;border-radius:14px;background:${tint(10)}}.where{padding:6px 22px}`;
 }
-var SK='elx_gatit_style';
+var SK='elx_surge_style';
 var smem={};function styles(){var m={};try{m=JSON.parse(store(SK)||'{}');}catch(e){}return Object.assign(m,smem);}
-function styleOf(b){var m=styles()[key(b)]||{};return{t:isPro()&&m.t?m.t:'auto',c:m.c||''};}
-/* map category -> Gatit design. Categories not listed here use the design with the same name, else one is guessed from the business name. */
-var GT={beauty:'skin',restaurant:'food',pastry:'cakes',craft:'choco',choc:'choco',garden:'gardener',fitness:'trainer',leisure:'fitness',sport:'fitness',music:'piano',therapy:'psych',healthcare:'health',office:'pro',realestate:'realtor',tourism:'stay',pottery:'ceramic',pets:'groomer',petstore:'petshop',outdoor:'fitness',party:'parties',carrepair:'mechanic',bike:'shop',driving:'pro',gift:'gifts',local:'shop',trades:'pro',tailor:'pro',laundry:'pro',language:'lang',coworking:'pro',herbal:'shop',escape:'parties',nutrition:'nutri',wellcoach:'wellness',hypnosis:'hypno',dentist:'dental',photobooth:'booth',magic:'magician',hvac:'climate',moving:'movers',ski:'snow',horse:'equine',camping:'glamping',linkedin:'brand',emergency:'prepcoach',prepper:'prep',foodstore:'preserving',selfdefense:'selfdef',permaculture:'perma',lashes:'lash'};
-function gatitType(b){
-  var G=elxGatit(),c=catOf(b),id=c.id,st=styleOf(b);
-  if(st.t!=='auto'&&G.types[st.t])return st.t;
-  if(GT[id]&&G.types[GT[id]])return GT[id];
-  if(G.types[id])return id;
-  return G.detect(b.name)||'';
+/* A business seen for the first time gets the next style from a shuffled deck, so Next always brings a different look.
+   It is then saved, so the same business keeps it in the preview and when published. Sites published earlier stay as they were. */
+var deck=[];
+function nextTheme(){if(!deck.length){deck=THEMES.map(function(x){return x[0];}).filter(function(x){return isPro()||isFreeStyle(x);});for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t;}}return deck.pop();}
+function styleOf(b){
+  var k=key(b),m=styles();if(m[k])return isPro()||isFreeStyle(m[k].t)?m[k]:{t:'card',c:m[k].c};
+  var st={t:'card',c:PALETTE[hash(b.name)%PALETTE.length]};
+  if(!all()[k]){st.t=nextTheme();m[k]=smem[k]=st;store(SK,JSON.stringify(m));}
+  return st;
 }
-function setStyle(o){var m=styles(),k=key(pvB);m[k]=smem[k]=Object.assign({},m[k],o);store(SK,JSON.stringify(m));syncStyle();renderFrame();}
+function setStyle(o){var m=styles();m[key(pvB)]=smem[key(pvB)]=Object.assign(styleOf(pvB),o);store(SK,JSON.stringify(m));syncStyle();renderFrame();}
+var GS='elx_gatit_style';
+var gmemo={};function gsAll(){var m={};try{m=JSON.parse(store(GS)||'{}');}catch(e){}return Object.assign(m,gmemo);}
+function pickOf(b){var m=gsAll()[key(b)]||{},t=m.t||'auto';if(t!=='auto'&&t!=='generic'&&!isPro())t='auto';return{t:t,c:m.c||''};}
+function setPick(o){var m=gsAll(),k=key(pvB);m[k]=gmemo[k]=Object.assign({},m[k],o);store(GS,JSON.stringify(m));}
+var GT={beauty:'skin',restaurant:'food',pastry:'cakes',craft:'choco',choc:'choco',garden:'gardener',fitness:'trainer',leisure:'fitness',sport:'fitness',music:'piano',therapy:'psych',healthcare:'health',office:'pro',realestate:'realtor',tourism:'stay',pottery:'ceramic',pets:'groomer',petstore:'petshop',outdoor:'fitness',party:'parties',carrepair:'mechanic',bike:'shop',driving:'pro',gift:'gifts',local:'shop',trades:'pro',tailor:'pro',laundry:'pro',language:'lang',coworking:'pro',herbal:'shop',escape:'parties',nutrition:'nutri',wellcoach:'wellness',hypnosis:'hypno',dentist:'dental',photobooth:'booth',magic:'magician',hvac:'climate',moving:'movers',ski:'snow',horse:'equine',camping:'glamping',linkedin:'brand',emergency:'prepcoach',prepper:'prep',foodstore:'preserving',selfdefense:'selfdef',permaculture:'perma',lashes:'lash'};
+/* '' means the generic design: no type on the business, or generic picked by hand */
+function gatitType(b){
+  var p=pickOf(b).t,id=catOf(b).id;
+  if(p==='generic'||(p==='auto'&&id==='generic'))return '';
+  var G=elxGatit();
+  if(p!=='auto'&&G.types[p])return p;
+  if(GT[id]&&G.types[GT[id]])return GT[id];
+  return G.types[id]?id:'';
+}
 var shot={};   // colour and cover photo of the last page built, for the share picture
 async function page(b,l){
+  if(!gatitType(b)){var st=styleOf(b),h=await genericPage(b,l),m=h.match(/<img class="hero" src="([^"]+)"/);shot={c:st.c,img:m?m[1]:''};return h;}
+  return gatitPage(b,l);
+}
+async function genericPage(b,l){
   var es=l==='es',t=function(a,e){return es?a:e;},c=catOf(b),cat=catLabelL(c,l),st=styleOf(b);
   var k=key(b)+'|'+l,g=isPro()?gdata(k):null,gp=g?await gphotos(k,g):[];
   if(g)b=Object.assign({},b,{name:g.name||b.name,addr:g.address||b.addr,phone:g.phone||b.phone,hours:(g.hours||[]).join('; ')||b.hours,web:g.website||b.web,ig:g.instagram||b.ig,gmaps:g.mapsUrl||b.gmaps});
   if(!b.web&&b.guess&&b.guess.u)b=Object.assign({},b,{web:b.guess.u});   // website found by the free search
+  var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),br=b.brand||null,ph=gp.length?gp:((br&&br.i)||[]).map(function(u){return {src:u};});
+  var ig=igHandleOf(b),fb=fbOf(b),mail=emailOf(b),city=String(b.addr||'').indexOf(',')>-1?String(b.addr).split(',').pop().trim():'';
+  var about=(g&&g.bio)||b.desc||(cat+(city?' '+t('en','in')+' '+city:''));
+  var extras=(b.extra||[]).map(function(x){return EXTRA_LAB[x]?EXTRA_LAB[x][es?0:1]:'';}).filter(Boolean);
+  var svcs=((br&&br.s)||[]).filter(function(x){return !JUNK_SVC.test(String(x).trim());}).slice(0,8);
+  var list=function(title,items,note){return items.length?'<section><h2>'+title+'</h2>'+(note?'<small class="note">'+note+'</small>':'')+'<ul>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></section>':'';};
+  var link=function(u,x){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(x)+'</a>';};
+  var contact=[];
+  if(b.phone)contact.push('📞 '+link('tel:'+tel,String(b.phone).split(/[;,\/]/)[0].trim()));
+  if(mail)contact.push('✉️ '+link('mailto:'+mail,mail));
+  if(b.web)contact.push('🌐 '+link(siteUrl(b.web),hostOf(siteUrl(b.web))));
+  if(ig)contact.push('📸 '+link('https://instagram.com/'+ig,'@'+ig));
+  if(fb)contact.push('👍 '+link(fb,'Facebook'));
+  var rows=parseHours(b.hours,l),hours=rows?rows.map(function(r){return esc(r[0])+': '+esc(r[1]);}):String(b.hours||'').split(/;\s*/).filter(Boolean).map(esc);
+  var initials=String(b.name).split(/\s+/).filter(function(w){return w.length>2;}).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join('')||String(b.name).charAt(0).toUpperCase();
+  if(!wa&&g&&/^\+?34[67]\d{8}$/.test(tel))wa=tel.replace('+','');
+  var rgb=function(i){var v=parseInt(st.c.slice(i,i+2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},fg=(.2126*rgb(1)+.7152*rgb(3)+.0722*rgb(5))>.3?'#1d1020':'#fff';
+  var btn=function(k,u,x){return u?'<a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ic" style="background:'+BTN_ICONS[k][0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+BTN_ICONS[k][1]+'</svg></span><span>'+x+'</span></a>':'';};
+  var ok=function(u){return /^https?:\/\//.test(u||'')?u:'';};
+  tpl=st.t;
+  return '<!doctype html><html lang="'+l+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(b.name)+'</title>'+'<style>'+BASE+themeCss(st.c,fg)+'@media(min-width:900px){main{max-width:960px;margin-left:auto;margin-right:auto}}iframe{width:100%;height:240px;border:0;border-radius:14px}.note{display:block;font-size:.75rem;opacity:.8}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.14);text-align:left}.rv p{margin:0 0 6px}li{overflow-wrap:anywhere}img.hero,.gallery img{height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important}img.hero{display:block;max-width:100%}.gallery{align-items:start}body{padding-bottom:96px}.dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -4px 18px #0003}.dock a{flex:1;max-width:220px;min-width:0;padding:12px 4px;border-radius:99px;text-align:center;font:700 14px/1.3 system-ui,sans-serif;text-decoration:none;text-shadow:none;background:'+st.c+';color:'+fg+'}</style></head><body><main>'
+  +'<header><div><h1>'+esc(b.name)+'</h1><p class="lead">'+esc(about)+'</p>'+(g&&g.rating?'<p><b>★ '+esc(g.rating)+'</b> · '+esc(g.count)+' '+t('reseñas en Google','Google reviews')+'</p>':'')+'</div></header>'+(ph[0]?'<img class="hero" src="'+esc(ph[0].src)+'" alt="'+esc(cat)+'">':'')
+  +'<nav class="actions">'+btn('wa',wa&&'https://wa.me/'+wa,'WhatsApp')+btn('call',tel&&'tel:'+tel,t('Llamar','Call'))+btn('mail',b.email&&'mailto:'+b.email,'Email')+btn('pin',gMapsUrl(b),t('Cómo llegar','Find us'))+btn('ig',ig&&'https://instagram.com/'+ig,'Instagram')+btn('web',b.web&&ok(siteUrl(b.web)),t('Web','Website'))+'</nav>'
+  +list(t('Destacados','Highlights'),extras.map(esc))+list(t('Qué ofrecemos','What we offer'),svcs.map(esc))
+  +(g?((g.reviews||[]).length?'<section><h2>'+t('Lo que dicen los clientes','What customers say')+'</h2><small class="note">'+t('Reseñas de Google','Google reviews')+'</small>'+g.reviews.map(function(r){return '<div class="rv"><p>'+esc(r.text.length>260?r.text.slice(0,257)+'…':r.text)+'</p><small>★ '+esc(r.rating)+' · '+esc(r.author)+'</small></div>';}).join('')+'</section>':''):'')
+  +(ph.length>1?'<section><h2>'+t('Galería','Gallery')+'</h2><small class="note">'+(gp.length?t('Fotos de Google Maps','Photos from Google Maps'):t('Fotos de su web o redes','Photos from their website or social media'))+'</small><div class="gallery">'+ph.slice(1).map(function(p){return '<img src="'+esc(p.src)+'" alt="">';}).join('')+'</div></section>':'')
+  +(hours.length?'<section><details><summary style="cursor:pointer;font-weight:700;padding:10px">🕒 '+t('Ver horario','Opening hours')+'</summary><ul>'+hours.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><small class="note">'+t('Puede variar en festivos.','Hours may differ on holidays.')+' <a href="'+esc(b.gmaps||gMapsUrl(b))+'" target="_blank" rel="noopener">'+t('Consulta en Google Maps','Check on Google Maps')+'</a></small></details></section>':'')+list(t('Contacto','Contact'),contact)
+  +'<section class="where">'+(b.addr?'<p>📍 '+esc(b.addr)+'</p>':'')+'<iframe loading="lazy" title="Map" src="https://maps.google.com/maps?q='+encodeURIComponent(b.name+' '+(b.addr||b.lat+','+b.lon))+'&output=embed"></iframe></section>'
+  +'</main><nav class="dock">'+(wa?'<a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" style="background:#137a41;color:#fff">💬 WhatsApp</a>':'')+(tel?'<a href="tel:'+esc(tel)+'">📞 '+t('Llamar','Call')+'</a>':'')+'<a href="'+esc(gMapsUrl(b))+'" target="_blank" rel="noopener">📍 '+t('Cómo llegar','Find us')+'</a></nav><footer class="foot">'+''+'<p>'+t('Creado por','Created by')+' <a href="https://easylandx.github.io/" target="_blank" rel="noopener">EasyLandX</a></p><p><a id="want" target="_blank" rel="noopener" href="https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t('¡Hola! Quiero una web como esta: ','Hi! I want a website like this: ')+b.name)+'" style="display:block;max-width:340px;margin:14px auto;padding:14px 18px;background:#2bff8a;color:#06121f;border:2px solid #06121f;border-radius:10px;box-shadow:4px 4px 0 #06121f;font:800 17px system-ui,sans-serif;text-decoration:none;text-shadow:none">💬 '+t('Quiero una web como esta','I want a website like this')+'</a></p><p style="margin:18px auto 0;padding:0 20px;font-size:11px;line-height:1.4;opacity:.65">'+t('Muestra de diseño de EasyLandX. No es la web oficial.','EasyLandX design sample. Not the official website.')+'</p><script>(function(){var a=document.getElementById("want");if(/^https?:/.test(location.protocol))a.href+=encodeURIComponent("\\n"+location.origin+location.pathname);if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))a.removeAttribute("target");else a.href=a.href.replace(/wa\\.me\\/(\\d+)\\?/,"web.whatsapp.com/send?phone=$1&")})()<\/script></footer></body></html>';
+}
+async function gatitPage(b,l){
+  var es=l==='es',c=catOf(b),st=pickOf(b);
+  var k=key(b)+'|'+l,g=isPro()?gdata(k):null,gp=g?await gphotos(k,g):[];
+  if(g)b=Object.assign({},b,{name:g.name||b.name,addr:g.address||b.addr,phone:g.phone||b.phone,hours:(g.hours||[]).join('; ')||b.hours,web:g.website||b.web,ig:g.instagram||b.ig,gmaps:g.mapsUrl||b.gmaps});
+  if(!b.web&&b.guess&&b.guess.u)b=Object.assign({},b,{web:b.guess.u});
   var tel=String(b.phone||'').split(/[;,\/]/)[0].replace(/[^\d+]/g,''),wa=waDigits(b),br=b.brand||null,ph=gp.length?gp.map(function(p){return p.src;}):((br&&br.i)||[]).filter(safeUrl);
   if(!wa&&g&&/^\+?34[67]\d{8}$/.test(tel))wa=tel.replace('+','');
   var ig=igHandleOf(b),fb=fbOf(b),web=b.web?siteUrl(b.web):'';
@@ -8349,7 +8402,7 @@ async function page(b,l){
   var rows=parseHours(b.hours,l),hours=rows?rows.map(function(r){return r[0]+': '+r[1];}):String(b.hours||'').split(/;\s*/).filter(Boolean);
   var one=function(x){return String(x||'').replace(/\s+/g,' ').trim();};
   var revs=((g&&g.reviews)||[]).slice(0,4).map(function(r){var t=one(r.text);return t?(t.length>260?t.slice(0,257)+'…':t)+' — '+one(r.author):'';}).filter(Boolean);
-  var G=elxGatit(),type=gatitType(b),color=st.c||(G.types[type]?G.types[type].color:'#1a73e8');
+  var G=elxGatit(),type=gatitType(b)||c.id,color=st.c||(G.types[type]?G.types[type].color:'#1a73e8');
   shot={c:color,img:ph[0]||''};
   var html=G.page({lang:es?'es':'en',name:one(b.name),bio:(g&&g.bio)||b.desc||'',services:svcs.map(one).join('\n'),hours:hours.map(one).join('\n'),
     tel:tel,wa:wa||'',addr:one(b.addr),maps:gMapsUrl(b),rating:g&&g.rating?g.rating+(g.count?' · '+g.count:''):'',reviews:revs.join('\n'),
@@ -8501,19 +8554,35 @@ var oldFrame=renderFrame;renderFrame=function(){
   var b=pvB;page(b,LANG).then(function(h){
     if(n!==run||pvB!==b)return;
     var fix='<script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var u=a.getAttribute("href");if(u.charAt(0)==="#"){e.preventDefault();var x=document.getElementById(u.slice(1));if(x)x.scrollIntoView({behavior:"smooth"});}else if(/^https?:/i.test(u))a.target="_blank";});<\/script>';
-    var i=h.lastIndexOf('</body>');frame.srcdoc=i<0?h+fix:h.slice(0,i)+fix+h.slice(i);
+    h=h.replace(/<iframe[^>]*><\/iframe>/,'<p>📍 '+T('El mapa se ve en la web publicada','The map shows on the published site')+'</p>');var i=h.lastIndexOf('</body>');frame.srcdoc=i<0?h+fix:h.slice(0,i)+fix+h.slice(i);
   });
 };
 var sty=document.createElement('div');sty.id='styBox';sty.style.cssText='margin:10px 0';
-sty.innerHTML='<label>'+T('Diseño de la web','Website design')+'<span style="display:flex;gap:8px;margin-top:4px"><select style="flex:1;min-width:0;padding:12px;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d"></select><input type="color" aria-label="'+T('Color','Colour')+'" style="width:52px;height:46px;border:0;padding:0;background:none"></span></label>';
+sty.innerHTML='<label>'+T('Estilo de la web','Website style')+'<span style="display:flex;gap:8px;margin-top:4px"><select style="flex:1;min-width:0;padding:12px;border:1px solid #d9b96a;border-radius:10px;font:16px system-ui;background:#fff;color:#2b241d">'+'</select><input type="color" aria-label="'+T('Color','Colour')+'" style="width:52px;height:46px;border:0;padding:0;background:none"></span></label>';
 var sel=sty.querySelector('select'),col=sty.querySelector('input');
 function syncStyle(){
-  if(!pvB)return;var G=elxGatit(),st=styleOf(pvB),es2=LANG==='es'?0:1;
-  if(!sel.options.length)sel.innerHTML='<option value="auto">✨ '+T('Automático según el negocio','Automatic for this business')+'</option>'+G.groups.map(function(g){return '<optgroup label="'+esc(g.e+' '+g.l[es2])+'">'+g.t.map(function(k){return '<option value="'+k+'">'+esc(G.types[k].label[es2])+'</option>';}).join('')+'</optgroup>';}).join('');
-  sel.value=st.t;var ty=G.types[gatitType(pvB)];col.value=st.c||(ty?ty.color:'#1a73e8');
+  if(!pvB)return;var G=elxGatit(),n=LANG==='es'?0:1,p=pickOf(pvB),type=gatitType(pvB);
+  if(!sel.options.length){
+    var op=function(v,x){return '<option value="'+v+'">'+esc(x)+'</option>';};
+    sel.innerHTML=op('auto','✨ '+T('Automático según el negocio','Automatic for this business'))
+      +'<optgroup label="'+T('Diseño genérico','Generic design')+'">'+THEMES.map(function(x){return op('s:'+x[0],x[1]);}).join('')+op('s:random','🎲 '+T('Estilo aleatorio','Random theme'))+'</optgroup>'
+      +G.groups.map(function(g){return '<optgroup label="'+esc(g.e+' '+g.l[n])+'">'+g.t.map(function(k){return op(k,G.types[k].label[n]);}).join('')+'</optgroup>';}).join('');
+  }
+  sel.value=p.t==='generic'?'s:'+styleOf(pvB).t:p.t;
+  col.value=type?(p.c||G.types[type].color):styleOf(pvB).c;
 }
-sel.onchange=function(){if(sel.value!=='auto'&&!isPro()){syncStyle();return openUpg('styles');}setStyle({t:sel.value,c:''});};
-col.onchange=function(){setStyle({c:col.value});};
+sel.onchange=function(){
+  var v=sel.value;
+  if(v.indexOf('s:')===0){
+    var t=v.slice(2),o={t:t};
+    if(!isPro()&&!isFreeStyle(t)){syncStyle();return openUpg('styles');}
+    if(t==='random'){var any=function(a){return a[Math.floor(Math.random()*a.length)];};o={t:any(THEMES)[0],c:any(PALETTE)};}
+    setPick({t:'generic'});return setStyle(o);
+  }
+  if(v!=='auto'&&!isPro()){syncStyle();return openUpg('styles');}
+  setPick({t:v,c:''});syncStyle();renderFrame();
+};
+col.onchange=function(){if(!gatitType(pvB))return setStyle({c:col.value});setPick({c:col.value});renderFrame();};
 var box=document.getElementById('sendBox');btn=document.createElement('button');btn.type='button';btn.className='btn';out=document.createElement('p');out.style.overflowWrap='anywhere';btn.onclick=publish;box.insertBefore(out,box.children[2]);box.insertBefore(btn,out);box.insertBefore(sty,btn);box.insertBefore(tok,btn);box.insertBefore(lab,btn);
 /* Dropdown with every site published from this browser */
 var MK='elx_surge_meta',pmem={};
