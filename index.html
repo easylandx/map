@@ -6339,7 +6339,14 @@ window.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('mAR').
 window.__elx={get map(){return map;},get results(){return results;},select:select,openPreview:openPreview};
 /* ===== Map Pro: unlock window, code check, locks. The unlock is saved only in this browser. ===== */
 var PRO_STRIPE='https://buy.stripe.com/dRmdR8fqLeth86WeYw0Jq0p',PRO_CODE='map',proMem=false;
-function isPro(){return proMem||store('elx_map_pro')==='1';}
+/* The unlock is kept in localStorage AND a cookie AND IndexedDB: localStorage is shared by every app on this domain and can be full. */
+function proCookie(){try{return /(?:^|;\s*)elx_map_pro=1(?:;|$)/.test(document.cookie);}catch(e){return false;}}
+function proDB(write){try{var o=indexedDB.open('elx_map_pro',1);o.onupgradeneeded=function(){o.result.createObjectStore('k');};
+  o.onsuccess=function(){var db=o.result;try{var t=db.transaction('k',write?'readwrite':'readonly'),st=t.objectStore('k');
+    if(write)st.put('1','pro');else{var g=st.get('pro');g.onsuccess=function(){if(g.result==='1'&&!proMem){proMem=true;savePro();refreshPro();}};}
+    t.oncomplete=t.onabort=function(){db.close();};}catch(e){db.close();}};}catch(e){}}
+function savePro(){store('elx_map_pro','1');try{document.cookie='elx_map_pro=1; max-age=34560000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}proDB(true);}
+function isPro(){if(!proMem&&(store('elx_map_pro')==='1'||proCookie()))proMem=true;return proMem;}
 function isFreeStyle(t){return t==='card'||t==='pastel'||t==='notebook';}
 function openUpg(why){
   var es=LANG==='es',L=function(en,e){return es?e:en;},pro=isPro(),d=$('upg');
@@ -6355,7 +6362,7 @@ function refreshPro(){document.body.classList.toggle('pro',isPro());$('proBtn').
 function placePro(){var a=$('rubiBan'),r=a&&a.getBoundingClientRect();if(r&&r.width)$('proBtn').style.left=(r.right+8)+'px';}
 function unlock(code){
   if(String(code||'').trim().toLowerCase()!==PRO_CODE)return false;
-  proMem=true;store('elx_map_pro','1');refreshPro();if(pvB&&!$('mPrev').hidden)renderFrame();return true;
+  proMem=true;savePro();refreshPro();if(pvB&&!$('mPrev').hidden)renderFrame();return true;
 }
 function tryCode(){if(unlock($('ucode').value))openUpg();else $('umsg').textContent=LANG==='es'?'Ese código no es válido.':'That code is not valid.';}
 $('proBtn').onclick=function(){openUpg();};
@@ -6364,6 +6371,7 @@ $('upg').addEventListener('click',function(e){if(e.target===$('upg'))$('upg').cl
 $('upg').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='ucode'){e.preventDefault();tryCode();}});
 window.addEventListener('resize',placePro);window.addEventListener('load',placePro);window.addEventListener('storage',function(e){if(e.key==='elx_map_pro')refreshPro();});
 $('rubiBan').querySelector('img')&&$('rubiBan').querySelector('img').addEventListener('load',placePro);
+if(isPro())savePro();else proDB(false);
 refreshPro();
 /* ?code=map after payment */
 (function(){var q=new URLSearchParams(location.search);if(!q.has('code'))return;var ok=unlock(q.get('code'));q.delete('code');var qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);if(ok)openUpg();})();
