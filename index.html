@@ -6766,7 +6766,7 @@ function pubDraw(){
 }
 pubDraw();$('pubList').querySelector('summary').addEventListener('click',pubDraw);
 /* Real business data from Google Maps, through the Gatit worker (the Google key stays in Cloudflare) */
-var GW='https://git.paniaguai.workers.dev',GK='elx_gdata',gmem={},gpics={},pend={},gtried={};
+var GW='https://git.paniaguai.workers.dev',GK='elx_gdata',gmem={},gpics={},pend={};
 function gdata(k){if(gmem[k])return gmem[k];try{return JSON.parse(store(GK)||'{}')[k]||null;}catch(e){return null;}}
 function gsave(k,d){gmem[k]=d;delete gpics[k];var m={};try{m=JSON.parse(store(GK)||'{}');}catch(e){}m[k]=d;store(GK,JSON.stringify(m));}
 function shrink(blob){return createImageBitmap(blob).then(function(im){var f=Math.min(1,900/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*f);cv.height=Math.round(im.height*f);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.78);});}
@@ -6808,7 +6808,7 @@ var gLast=null,prevSend=refreshSend;refreshSend=function(f){
   if(!pvB||pvB.id==='shared'||box.hidden)return;
   var k=key(pvB)+'|'+LANG;if(k===gLast)return;gLast=k;
   gin.value=pvB.gmaps||'';var d=gdata(k);ggo.disabled=!!pend[k];
-  if(d&&isPro())say(found(d));else if(isPro()&&!gtried[k]){gtried[k]=1;gload(pvB,autoQuery(pvB),false);}else say('');
+  say(d&&isPro()?found(d):'');
 };
 })();
 })();
